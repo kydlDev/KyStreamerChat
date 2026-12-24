@@ -5,21 +5,22 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 **In development: not released yet.**
 
 ## Features
-Working now:
-- The Twitch chat of a channel in a box in the game. Type the channel name, no login needed
-- A light grey behind the text, as strong as you like, and it never takes a click: clicks always go to the game
+- The Twitch, YouTube and Kick chat of a channel together in one box. Type the channel names, no login needed
+- BTTV, 7TV and FFZ emotes, still and animated, and the platforms' own emotes. The lists are kept up to date while you play
+- Typed smileys such as `<3` and `:)` are shown as pictures on every platform
+- An icon before every name shows where the viewer writes, and a green sword marks the moderators
+- A light grey behind the text and a dark plate behind every name, both as strong as you like
+- The box never takes a click: clicks always go to the game
 - Three layouts: in place of Valheim's chat, above it, or one box for both chats
 - Always visible, or faded out 15, 30, 45 or 60 seconds after the newest message
 - Messages a moderator deletes disappear from the box too
 
-Planned:
-- YouTube and Kick chat
-- BTTV, 7TV and FFZ emotes, still and animated
-
 ## How to use
 1. Install the mod. **KydlCore** is required; the mod manager installs it for you.
 2. Press **F6** in the game and open KyStreamerChat.
-3. Type the channel name in the Twitch settings.
+3. Type the channel name in the Twitch, YouTube or Kick settings, one or all of them.
+
+YouTube has a chat only while the channel is live. The emotes of a channel come from 7TV, BTTV and FFZ for Twitch, from BTTV for YouTube and from 7TV for Kick; the emotes everybody can use work on all three.
 
 ## Configuration
 `BepInEx/config/com.kydldev.KyStreamerChat.cfg` (or the in-game config manager):
@@ -27,7 +28,8 @@ Planned:
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
-| General | Enable Twitch | true | Shows the Twitch chat of the channel below |
+| General | Enable Twitch, Enable YouTube, Enable Kick | true | Shows the chat of the channel you typed for that platform |
+| General | Enable Emotes | true | Shows the emotes of BTTV, 7TV and FFZ as pictures; off: their words |
 | Chat Box | Layout | In place of game chat | In place of game chat, Above game chat or Tabs (one box for both chats) |
 | Chat Box | Tab View | All chats | Only for Tabs: All chats, Game chat only or Streamer chat only |
 | Chat Box | Fade Out | Always visible | How long the chat stays after the newest message |
@@ -35,8 +37,12 @@ Planned:
 | Chat Box | Width, Height | 100 | Size of the box in percent of Valheim's chat (30 to 400) |
 | Chat Box | Move Right, Move Up | 0 | Moves the box; negative numbers go left and down |
 | Chat Box | Background | 40 | How strong the grey behind the text is, in percent; 0 is none |
+| Chat Box | Name Background | 60 | How strong the dark plate behind a name is, in percent; 0 is none |
+| Chat Box | Icons | true | The platform before every name, and a green sword for moderators |
 | Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |
-| Twitch | Channel | empty | The channel name, for example mychannel |
+| Emotes | Animated | true | Off: emotes that move stand still |
+| Emotes | Size | 140 | Height of an emote in percent of the text (50 to 300) |
+| Twitch, YouTube, Kick | Channel | empty | The channel name, for example mychannel |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
 Edits to the file are picked up while the game runs.

@@ -11,11 +11,18 @@ Update this file with every feature and every new test.
 | Feature switches live (Enable Mod / Enable), no stale tabs | KydlCore.Core FeatureRegistry | - | feature-toggle | - | Automated |
 | Player config layout (Enable Mod, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
-| Chat box: messages, moderator deletes, clean text, name colours | ChatLogTests, ChatTextTests | - | twitch-lines | - | Unit automated; TestLab not run yet |
-| Chat box: three layouts, fading, place on the screen | ChatRulesTests | - | layouts | look of the box (user) | Unit automated; TestLab not run yet |
-| Chat box never takes a click | - | - | twitch-lines | click through it in game | TestLab not run yet |
-| Twitch: lines, channel name, retry wait | TwitchTests, CoreTests | - | twitch-lines | a real channel | Unit automated; TestLab not run yet |
-| Twitch: real connection in the game (TLS in the game's runtime) | - | - | - | - | Gap |
+| Chat box: messages, moderator deletes, clean text, name colours | ChatLogTests, ChatTextTests | - | twitch-lines | - | Automated |
+| Chat box: three layouts, fading, place on the screen | ChatRulesTests | - | layouts, visual-box | look of the box (user) | Automated + Manual |
+| Chat box never takes a click | - | - | twitch-lines, visual-box | click through it in game | Automated + Manual |
+| Twitch: lines, channel name, retry wait | TwitchTests, CoreTests | - | twitch-lines | a real channel | Automated |
+| Twitch: real connection in the game (TLS in the game's runtime) | - | - | twitch-live | - | Automated |
+| Kick and YouTube: channel names, messages, deletes, moderators | KickTests, YouTubeTests | - | visual-box | a real channel | Automated |
+| Kick and YouTube: real connections in the game | - | - | platforms-live | - | Automated |
+| Emotes: lists, order, changes while playing, GIF | EmoteTests, EmoteAddressTests, EmoteTextTests, JsonReaderTests, GifReaderTests | - | twitch-live | look of the emotes (user) | Automated + Manual |
+| Emotes: the news lines of 7TV and BTTV open in the game | EmoteTests | - | platforms-live | - | Automated |
+| Emotes: a real change by a streamer arrives while playing | - | - | - | add an emote on 7TV while playing | Gap |
+| Icons, moderator badge, plates behind the names | EmoteAddressTests, ChatLogTests | - | visual-box | look (user) | Automated + Manual |
+| A lost connection comes back by itself | CoreTests (waiting times) | - | - | switch the network off and on | Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |
