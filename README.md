@@ -7,7 +7,7 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 ## Features
 Working now:
 - The Twitch chat of a channel in a box in the game. Type the channel name, no login needed
-- The box has no background unless you want one, and never takes a click: clicks always go to the game
+- A light grey behind the text, as strong as you like, and it never takes a click: clicks always go to the game
 - Three layouts: in place of Valheim's chat, above it, or one box for both chats
 - Always visible, or faded out 15, 30, 45 or 60 seconds after the newest message
 - Messages a moderator deletes disappear from the box too
@@ -28,13 +28,13 @@ Planned:
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | General | Enable Twitch | true | Shows the Twitch chat of the channel below |
-| Chat Box | Layout | InPlaceOfGameChat | InPlaceOfGameChat, AboveGameChat or Tabs (one box for both chats) |
-| Chat Box | Tab View | AllChats | Only for Tabs: AllChats, GameChatOnly or StreamerChatOnly |
-| Chat Box | Fade Out | AlwaysVisible | How long the chat stays after the newest message |
+| Chat Box | Layout | In place of game chat | In place of game chat, Above game chat or Tabs (one box for both chats) |
+| Chat Box | Tab View | All chats | Only for Tabs: All chats, Game chat only or Streamer chat only |
+| Chat Box | Fade Out | Always visible | How long the chat stays after the newest message |
 | Chat Box | Text Size | 18 | Size of the text (10 to 48) |
 | Chat Box | Width, Height | 100 | Size of the box in percent of Valheim's chat (30 to 400) |
 | Chat Box | Move Right, Move Up | 0 | Moves the box; negative numbers go left and down |
-| Chat Box | Background | 0 | How dark the background is, in percent; 0 is none |
+| Chat Box | Background | 40 | How strong the grey behind the text is, in percent; 0 is none |
 | Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |
 | Twitch | Channel | empty | The channel name, for example mychannel |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
