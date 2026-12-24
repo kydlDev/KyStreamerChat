@@ -15,9 +15,28 @@ internal static class UiText
     {
         { "kystreamerchat_menu_title", "KyStreamerChat" },
         { "kystreamerchat_menu_footer", "Esc to close" },
-        { "kystreamerchat_box_sample", "The stream chat is shown here." }
+        { "kystreamerchat_box_sample", "The stream chat is shown here." },
+        { "kystreamerchat_tab_status", "Status" },
+        { "kystreamerchat_status_chats", "Chats" },
+        { "kystreamerchat_status_open", "Connected to {0}" },
+        { "kystreamerchat_status_opening", "Connecting to {0}" },
+        { "kystreamerchat_status_off", "Switched off" },
+        { "kystreamerchat_status_no_channel", "No channel name yet" },
+        { "kystreamerchat_status_bad_name", "This is not a channel name" },
+        { "kystreamerchat_status_not_live", "{0} is not live, the mod looks again every minute" },
+        { "kystreamerchat_status_no_chat", "The live stream of {0} has no chat" },
+        { "kystreamerchat_status_no_such_channel", "There is no channel named {0}" },
+        { "kystreamerchat_status_failed", "Not connected to {0}, the mod tries again: {1}" },
+        { "kystreamerchat_status_emotes", "Emotes" },
+        { "kystreamerchat_status_known", "Emotes ready to use" },
+        { "kystreamerchat_status_new_7tv", "New 7TV emotes" },
+        { "kystreamerchat_status_new_bttv", "New BTTV emotes" },
+        { "kystreamerchat_status_new_ffz", "New FFZ emotes" },
+        { "kystreamerchat_status_at_once", "Shown at once" },
+        { "kystreamerchat_status_later", "Shown within 5 minutes" },
+        { "kystreamerchat_status_reload", "Reload emotes" },
+        { "kystreamerchat_status_reload_note", "Loads all emotes again now, for example right after you added one." }
     };
-
 
     /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).
     internal static string English(string key)
