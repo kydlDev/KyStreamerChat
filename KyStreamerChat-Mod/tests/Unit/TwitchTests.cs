@@ -91,6 +91,17 @@ internal class TwitchTests
     }
 
     [Test]
+    public void WhatAViewerWritesWithASubscription_IsAMessage()
+    {
+        ChatEvent said = Read("@display-name=Ann;login=ann;msg-id=resub;subscriber=1 :tmi.twitch.tv USERNOTICE #c :a " +
+            "year!");
+        Assert.That(said.Kind, Is.EqualTo(ChatEventKind.Message));
+        Assert.That(new[] { said.Message.Author, said.Message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
+        Assert.That(Read("@login=ann :tmi.twitch.tv USERNOTICE #c :hi").Message.Author, Is.EqualTo("ann"));
+        Assert.That(Read("@login=ann;msg-id=sub :tmi.twitch.tv USERNOTICE #c").Kind, Is.EqualTo(ChatEventKind.Other));
+    }
+
+    [Test]
     public void Message_KnowsWhomItAnswers()
     {
         ChatMessage answer = Read("@reply-parent-user-login=chan :a!a@a PRIVMSG #chan :@chan hi").Message;

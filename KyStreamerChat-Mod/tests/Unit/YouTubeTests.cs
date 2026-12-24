@@ -125,6 +125,26 @@ public class YouTubeTests
     }
 
     [Test]
+    public void WhatAMemberWritesWithTheMembership_IsAMessage()
+    {
+        const string start = @"{""addChatItemAction"":{""item"":{""liveChatMembershipItemRenderer"":{""id"":""m"",";
+        const string name = @"""authorName"":{""simpleText"":""@Ann""}";
+        ChatMessage message = Chat(start + name + @",""message"":{""runs"":[{""text"":""a " +
+            @"year!""}]}}}}}").Events.Single().Message;
+        Assert.That(new[] { message.Author, message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
+        Assert.That(Chat(start + name + "}}}}").Events, Is.Empty, "a new member who writes nothing");
+    }
+
+    [Test]
+    public void LivePage_TellsTheNameViewersTag()
+    {
+        string page = $@"""channelId"":""{ChannelId}"" ""browseId"":""UCother"",""canonicalBaseUrl"":""/@Other"" " +
+                      $@"""browseId"":""{ChannelId}"",""canonicalBaseUrl"":""/@My.Name""";
+        Assert.That(YouTubePages.Live(Bytes(page)).Handle, Is.EqualTo("@My.Name"));
+        Assert.That(YouTubePages.Live(Bytes("nothing")).Handle, Is.Empty);
+    }
+
+    [Test]
     public void APaidMessage_ShowsTheAmount()
     {
         YouTubeAnswer answer = Chat(@"{""addChatItemAction"":{""item"":{""liveChatPaidMessageRenderer"":{""id"":""m"",

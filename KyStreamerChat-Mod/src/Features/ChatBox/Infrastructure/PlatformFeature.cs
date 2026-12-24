@@ -52,6 +52,10 @@ internal abstract class PlatformFeature
     internal abstract string Problem { get; }
 
     protected IClock Clock { get; }
+
+    /// The name viewers tag to reach the streamer.
+    protected virtual string TagName => Channel;
+
     protected abstract ConfigEntry<bool> Switch { get; }
     protected abstract ConfigEntry<string> ChannelSetting { get; }
     public string Id => Platform.ToString().ToLowerInvariant();
@@ -114,7 +118,7 @@ internal abstract class PlatformFeature
         {
             case ChatEventKind.Message:
                 happened.Message.At = Clock.Now;
-                happened.Message.IsForStreamer = Mentions.IsForStreamer(happened.Message, Channel);
+                happened.Message.IsForStreamer = Mentions.IsForStreamer(happened.Message, TagName);
                 _log.Add(happened.Message);
                 break;
             case ChatEventKind.MessageDeleted:

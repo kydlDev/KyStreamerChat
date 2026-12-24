@@ -103,6 +103,25 @@
       "label": "left the channel"
     },
     {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": ":tmi.twitch.tv RECONNECT"
+      },
+      "expect": "Reconnect",
+      "label": "Twitch asks for a new connection"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.twitch.status",
+        "contains": "Open #"
+      },
+      "timeout": 30,
+      "label": "the chat is connected again"
+    },
+    {
       "do": "cleanArena"
     }
   ],

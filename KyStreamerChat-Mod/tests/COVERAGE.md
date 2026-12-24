@@ -25,7 +25,8 @@ Update this file with every feature and every new test.
 | Subscriber icon, messages for the streamer | TwitchTests, KickTests, YouTubeTests, MentionsTests, ChatLogTests | - | visual-box | look (user) | Unit automated; TestLab not run yet |
 | Status page: what every chat does, Reload emotes | MentionsTests | - | hub-page, feature-toggle, platforms-live | press the button | Unit automated; TestLab not run yet |
 | Anything a viewer or a service sends is safe | ChatPropertyTests (FsCheck) | - | - | - | Automated |
-| A lost connection comes back by itself | CoreTests (waiting times) | - | - | switch the network off and on | Gap |
+| A connection that Twitch ends comes back by itself | CoreTests (waiting times) | - | twitch-live | - | TestLab not run yet |
+| The network goes away and comes back | CoreTests (waiting times) | - | - | switch the network off and on | Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

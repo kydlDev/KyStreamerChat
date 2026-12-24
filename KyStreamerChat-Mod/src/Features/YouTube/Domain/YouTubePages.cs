@@ -30,6 +30,9 @@ internal static class YouTubePages
     {
         string text = Encoding.UTF8.GetString(page);
         var answer = new YouTubeAnswer { Video = First(Video, text), ChannelId = First(Channel, text) };
+        var handle = new Regex($"\"browseId\":\"{answer.ChannelId}\",\"canonicalBaseUrl\":\"/(@[^\"/]{{1,60}})\"",
+            RegexOptions.CultureInvariant);
+        answer.Handle = First(handle, text);
         RuleLog.Verbose($"YouTubePages.Live: length={text.Length}, video={answer.Video}, channel={answer.ChannelId}");
         return answer;
     }

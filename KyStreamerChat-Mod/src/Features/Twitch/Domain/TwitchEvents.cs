@@ -1,6 +1,7 @@
 // TwitchEvents.cs - turns a line of the Twitch chat connection into what the mod does with it.
 
 using System;
+using System.Linq;
 using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Twitch.Domain;
@@ -21,6 +22,9 @@ internal static class TwitchEvents
         switch (irc.Command)
         {
             case "PRIVMSG":
+                result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(irc) };
+                break;
+            case "USERNOTICE" when irc.Text.Length > 0: // what a viewer writes with a subscription
                 result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(irc) };
                 break;
             case "CLEARMSG":
@@ -70,13 +74,13 @@ internal static class TwitchEvents
 
     private static ChatMessage Message(IrcMessage irc)
     {
-        string name = irc.Tag("display-name");
+        string[] names = { irc.Tag("display-name"), irc.Tag("login"), irc.Sender };
         var message = new ChatMessage
         {
             Platform = ChatPlatform.Twitch,
             Id = irc.Tag("id"),
             UserId = irc.Tag("user-id"),
-            Author = name.Length > 0 ? name : irc.Sender,
+            Author = names.FirstOrDefault(n => n.Length > 0) ?? "",
             Colour = irc.Tag("color"),
             Text = Plain(irc.Text),
             IsModerator = irc.Tag("mod") == "1",

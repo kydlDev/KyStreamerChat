@@ -36,6 +36,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
     private readonly HashSet<string> _seen = new();
     private WebAsk<YouTubeAnswer> _ask;
     private double _askAt;
+    private string _handle = "";
     private string _problem = "";
     private string _token = "";
     private string _version = "";
@@ -60,6 +61,10 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
     }
 
     internal override string Problem => _problem;
+
+    /// The player may have typed the channel's id, viewers tag the @name.
+    protected override string TagName => _handle.Length > 0 ? _handle : Channel;
+
     protected override ConfigEntry<bool> Switch => ModSettings.EnableYouTube;
     protected override ConfigEntry<string> ChannelSetting => ModSettings.YouTubeChannel;
 
@@ -128,6 +133,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
         _askAt = 0d;
         _video = "";
         _token = "";
+        _handle = "";
         _problem = "";
         _seen.Clear();
         _retry.Reset();
@@ -179,6 +185,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
         else if (answer.Video.Length > 0)
         {
             _video = answer.Video;
+            _handle = answer.Handle;
             Joined(answer.ChannelId);
         }
         else

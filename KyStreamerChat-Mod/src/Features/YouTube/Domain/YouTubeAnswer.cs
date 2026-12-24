@@ -14,6 +14,9 @@ internal sealed class YouTubeAnswer
     /// The channel's id.
     internal string ChannelId { get; set; } = "";
 
+    /// The channel's name with the @, the one viewers tag.
+    internal string Handle { get; set; } = "";
+
     /// Asks for the next part of the chat; empty = the chat is over.
     internal string Token { get; set; } = "";
 

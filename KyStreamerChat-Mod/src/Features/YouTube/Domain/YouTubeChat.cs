@@ -50,6 +50,8 @@ internal static class YouTubeChat
         JsonValue item = action["addChatItemAction"]["item"];
         JsonValue said = item["liveChatTextMessageRenderer"];
         said = said.Members == null ? item["liveChatPaidMessageRenderer"] : said;
+        JsonValue member = item["liveChatMembershipItemRenderer"]; // only some members write something with it
+        said = member["message"]["runs"].Items.Any() ? member : said;
         var result = new ChatEvent();
         if (said.Members != null)
         {
