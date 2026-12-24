@@ -100,6 +100,14 @@ internal class ChatRulesTests
     }
 
     [Test]
+    public void Place_KeepsItsSize_WhenTheScreenHasNone()
+    {
+        // Valheim's menu root is 0 x 0: the box was there, but nobody could see it (2026-12-24)
+        BoxRect box = BoxRules.Place(Game, new BoxRect(0f, 0f, 0f, 0f), false, new BoxWishes());
+        Assert.That(box.ToString(), Is.EqualTo(Game.ToString()));
+    }
+
+    [Test]
     public void Place_WorksOnAScreenMeasuredFromItsMiddle()
     {
         BoxRect screen = new(-960f, -540f, 1920f, 1080f);

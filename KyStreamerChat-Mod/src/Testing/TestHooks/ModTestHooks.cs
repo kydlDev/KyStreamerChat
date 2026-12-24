@@ -72,7 +72,8 @@ internal static class ModTestHooks
     private static string BoxText()
     {
         ChatBoxView view = ChatBoxFeature.Instance.View;
-        return view == null ? NoBox : view.Text;
+        string text = view == null ? NoBox : view.Text;
+        return text.Length == 0 ? "<empty>" : text;
     }
 
     /// Is the box on the screen, and which chats does the plan show?
@@ -80,7 +81,7 @@ internal static class ModTestHooks
     private static string BoxState()
     {
         ChatBoxFeature box = ChatBoxFeature.Instance;
-        return box.View == null ? NoBox : $"visible={box.View.Alpha > 0f}, {box.Plan}";
+        return box.View == null ? NoBox : $"visible={box.View.OnScreen}, {box.Plan}";
     }
 
     /// Nothing of the box can be hit by the mouse.

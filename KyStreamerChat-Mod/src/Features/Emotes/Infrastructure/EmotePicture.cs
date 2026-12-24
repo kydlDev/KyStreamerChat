@@ -17,7 +17,7 @@ namespace KyStreamerChat.Features.Emotes.Infrastructure;
 internal sealed class EmotePicture
 {
     private const int TimeoutSeconds = 30;
-    private const int MostPictures = 60;
+    private const int MostPictures = 120;
     private readonly bool _moves;
     private Task<GifSheet> _reading;
     private UnityWebRequest _request;

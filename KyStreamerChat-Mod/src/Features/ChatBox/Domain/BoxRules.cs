@@ -12,11 +12,20 @@ internal static class BoxRules
 {
     internal const float Gap = 8f;
     private const float Percent = 100f;
+    private const float Unknown = 100000f;
 
     internal static BoxRect Place(BoxRect game, BoxRect screen, bool above, BoxWishes wishes)
     {
-        float width = Math.Min(screen.Width, game.Width * wishes.WidthPercent / Percent);
-        float height = Math.Min(screen.Height, game.Height * wishes.HeightPercent / Percent);
+        float width = game.Width * wishes.WidthPercent / Percent;
+        float height = game.Height * wishes.HeightPercent / Percent;
+        if (screen.Width <= 0f || screen.Height <= 0f)
+        {
+            // a screen without a size says nothing: without this the box would shrink to nothing
+            screen = new BoxRect(Unknown / -2f, Unknown / -2f, Unknown, Unknown);
+        }
+
+        width = Math.Min(screen.Width, width);
+        height = Math.Min(screen.Height, height);
         float start = above ? game.Y + game.Height + Gap : game.Y;
         float x = Inside(game.X + wishes.MoveRight, screen.X, screen.X + screen.Width - width);
         float y = Inside(start + wishes.MoveUp, screen.Y, screen.Y + screen.Height - height);

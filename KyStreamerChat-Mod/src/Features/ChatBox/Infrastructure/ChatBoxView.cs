@@ -17,6 +17,7 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 /// </summary>
 internal sealed class ChatBoxView
 {
+    private const float LeastSide = 40f;
     private const float Padding = 6f;
     private const float PercentToAlpha = 0.01f;
 
@@ -30,6 +31,8 @@ internal sealed class ChatBoxView
 
     private readonly Image _background;
     private readonly RectTransform _box;
+    private readonly RectTransform _canvas;
+    private readonly Vector3[] _corners = new Vector3[4];
     private readonly EmoteLayer _emotes;
     private readonly RectTransform _gameWindow;
     private readonly CanvasGroup _group;
@@ -40,6 +43,7 @@ internal sealed class ChatBoxView
     internal ChatBoxView(Chat chat, EmotePictures pictures)
     {
         _gameWindow = chat.m_chatWindow;
+        _canvas = (RectTransform)_gameWindow.GetComponentInParent<Canvas>(true).rootCanvas.transform;
         _input = InputField?.GetValue(chat) as TMP_InputField;
         var root = new GameObject("KyStreamerChat box", typeof(RectTransform), typeof(CanvasGroup), typeof(Image),
             typeof(RectMask2D));
@@ -72,6 +76,11 @@ internal sealed class ChatBoxView
     internal string Text => _text.text;
     internal int Emotes => _emotes.Count;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
+
+    /// Really to be seen: shown, big enough for a line, with text in it, and inside the screen.
+    internal bool OnScreen => Alpha > 0f && _box.rect.width >= LeastSide && _box.rect.height >= LeastSide &&
+                              _text.textInfo.characterCount > 0 &&
+                              RectTransformUtility.RectangleContainsScreenPoint(_canvas, _box.position, null);
 
     internal bool SetText(string text)
     {
@@ -179,13 +188,17 @@ internal sealed class ChatBoxView
         return new BoxRect(at.x + rect.xMin, at.y + rect.yMin, rect.width, rect.height);
     }
 
+    // the parent of the chat window has no size of its own, so the whole canvas is measured in the parent's units
     private BoxRect ScreenRect()
     {
-        Rect rect = ((RectTransform)_gameWindow.parent).rect;
+        _canvas.GetWorldCorners(_corners);
+        Vector3 low = _gameWindow.parent.InverseTransformPoint(_corners[0]);
+        Vector3 high = _gameWindow.parent.InverseTransformPoint(_corners[2]);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatBoxView.ScreenRect", RuleLog.DetailSeconds, $"ChatBoxView.ScreenRect: rect={rect}");
+            ModLog.Every("ChatBoxView.ScreenRect", RuleLog.DetailSeconds, $"ChatBoxView.ScreenRect: {low} to {high}");
         }
-        return new BoxRect(rect.xMin, rect.yMin, rect.width, rect.height);
+
+        return new BoxRect(low.x, low.y, high.x - low.x, high.y - low.y);
     }
 }

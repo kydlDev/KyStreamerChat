@@ -131,13 +131,18 @@
       }
     },
     {
+      "do": "chat",
+      "text": "a player writes, the game chat comes to the front"
+    },
+    {
       "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyStreamerChat.box.state",
         "contains": "visible=False, stream=False"
       },
-      "timeout": 5
+      "timeout": 2,
+      "label": "the game's own chat comes to the front"
     },
     {
       "do": "picture"
