@@ -1,0 +1,22 @@
+{
+  "name": "KyStreamerChat",
+  "description": "KyStreamerChat: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers",
+  "requireMods": [
+    { "guid": "com.kydldev.KyStreamerChat", "minVersion": "1.0.0" },
+    { "guid": "com.kydldev.KydlCore", "minVersion": "1.3.0" }
+  ],
+  "configOverrides": [
+    { "guid": "com.kydldev.KyStreamerChat", "section": "General", "key": "Enable Mod", "value": "true" },
+    { "guid": "com.kydldev.KyStreamerChat", "section": "DebugLog", "key": "Enable", "value": "true" }
+  ],
+  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
+  "resetBetweenTests": true,
+  "tests": [
+    "startup-clean",
+    "hub-page",
+    "config-text",
+    "feature-toggle",
+    "example-command",
+    "f6-shots"
+  ]
+}

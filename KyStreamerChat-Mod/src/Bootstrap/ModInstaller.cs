@@ -1,0 +1,39 @@
+// ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
+
+using System.Collections.Generic;
+using BepInEx.Configuration;
+using KydlCore.Common;
+using KydlCore.Core;
+using KydlCore.Features.Hub.Contracts;
+using KyStreamerChat.Features.Example.Infrastructure;
+
+namespace KyStreamerChat.Bootstrap;
+
+/// <summary>
+///     Starts and stops the mod: its settings tab in the F6 menu and its features. How that works is KydlCore's
+///     KyModInstaller, which also has what a feature needs: Commands, Clock and Trace. A new feature = one line in
+///     CreateFeatures.
+/// </summary>
+internal sealed class ModInstaller : KyModInstaller
+{
+    private const int SettingsPlace = 100; // the last tab
+
+    internal ModInstaller(ConfigFile config) : base(Plugin.ModGuid, Plugin.ModName, config)
+    {
+        ModLog.Verbose($"ModInstaller: made for {Title}");
+    }
+
+    /// The running installer; null before Awake and after unload.
+    internal static ModInstaller Current => Find<ModInstaller>();
+
+    /// <inheritdoc />
+    protected override int SettingsOrder => SettingsPlace;
+
+    /// <inheritdoc />
+    protected override IEnumerable<IFeature> CreateFeatures()
+    {
+        IFeature[] features = { new ExampleFeature(this) };
+        ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
+        return features;
+    }
+}

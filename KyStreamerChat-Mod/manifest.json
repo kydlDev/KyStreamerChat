@@ -1,0 +1,10 @@
+{
+  "name": "KyStreamerChat",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "TBD - ask the user and update this line.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360",
+    "KydlDev-KydlCore-1.3.0"
+  ]
+}
