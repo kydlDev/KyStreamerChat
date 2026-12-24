@@ -16,6 +16,7 @@
     <!-- CoreLog.Shown (KydlCore.Core) calls the one Shown body in the UI kit (KydlCore d83ac1a), as tests/Directory.Build.props links it -->
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Ui\ShownText.cs" Link="Kydl\Ui\ShownText.cs" />
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity. Add single files instead if a layer drags in the engine. -->
+    <Compile Include="..\..\src\Core\**\*.cs" Link="Mod\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

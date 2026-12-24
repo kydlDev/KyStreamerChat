@@ -173,7 +173,6 @@ internal sealed class TwitchFeature : IFeature
     private void Connect()
     {
         _heardAt = _clock.Now;
-        RoomId = "";
         _connection.Open();
         _connection.Send("CAP REQ :twitch.tv/tags twitch.tv/commands");
         _connection.Send($"NICK justinfan{GuestNumber}"); // the name Twitch gives to readers without an account
@@ -183,11 +182,11 @@ internal sealed class TwitchFeature : IFeature
 
     private void Joined(string roomId)
     {
-        bool isNew = roomId.Length > 0 && RoomId != roomId;
+        bool isNew = roomId.Length > 0 && RoomId != roomId; // the same id: only the connection is a new one
+        _retry.Reset();
         if (isNew)
         {
             RoomId = roomId;
-            _retry.Reset();
             ModLog.Info($"Twitch chat: joined - channel={_channel}, room={RoomId}");
         }
 

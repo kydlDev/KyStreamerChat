@@ -26,6 +26,16 @@
       "label": "joined the channel"
     },
     {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.count",
+        "min": 100
+      },
+      "timeout": 45,
+      "label": "the emote lists of BTTV, 7TV and FFZ are loaded"
+    },
+    {
       "do": "setConfig",
       "values": {
         "Twitch/Channel": ""

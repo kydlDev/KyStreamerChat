@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using KyStreamerChat.Bootstrap;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
+using KyStreamerChat.Features.Emotes.Infrastructure;
 using KyStreamerChat.Features.Twitch.Infrastructure;
 
 namespace KyStreamerChat.Testing.TestHooks;
@@ -50,6 +51,13 @@ internal static class ModTestHooks
     private static string TwitchStatus()
     {
         return TwitchFeature.Instance.Status;
+    }
+
+    /// How many emotes of BTTV, 7TV and FFZ the mod knows now.
+    [TestHook("KyStreamerChat.emotes.count")]
+    private static int EmoteCount()
+    {
+        return EmoteFeature.Instance.Book.Count;
     }
 
     /// The text the chat box holds now.
