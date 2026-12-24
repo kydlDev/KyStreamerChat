@@ -2,7 +2,7 @@
   "name": "KyStreamerChat",
   "version_number": "1.0.0",
   "website_url": "",
-  "description": "TBD - ask the user and update this line.",
+  "description": "Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through chat box in the game, with BTTV, 7TV and FFZ emotes.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "KydlDev-KydlCore-1.3.0"

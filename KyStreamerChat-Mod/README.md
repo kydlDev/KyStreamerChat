@@ -1,9 +1,15 @@
 # KyStreamerChat
 
-TBD - ask the user and update this line.
+Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through chat box in the game, with BTTV, 7TV and FFZ emotes.
+
+**In development: not released yet.**
 
 ## Features
-- (fill in)
+Planned:
+- Twitch, YouTube and Kick chat of a streamer in one chat box in the game
+- BTTV, 7TV and FFZ emotes
+- Transparent, and clicks always go to the game, never to the chat box
+- Position and size are set in the F6 menu
 
 ## How to use
 - Requires **KydlCore** (installed automatically by the mod manager).

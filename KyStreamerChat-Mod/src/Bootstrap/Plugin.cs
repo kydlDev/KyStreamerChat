@@ -18,8 +18,8 @@ using UnityEngine;
 namespace KyStreamerChat.Bootstrap;
 
 /// <summary>
-///     KyStreamerChat: TBD - ask the user and update this line. Entry point. Order in Awake matters: log first, then
-///     the config (player settings), then text, then everything that uses them.
+///     KyStreamerChat: shows a streamer's Twitch, YouTube and Kick chat in the game. Entry point. Order in Awake
+///     matters: log first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an
