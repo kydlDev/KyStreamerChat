@@ -32,6 +32,6 @@ public class ChatLinesBenchmarks
     [Benchmark]
     public string Build()
     {
-        return ChatLines.Build(_log.Messages, true, false);
+        return ChatLines.Build(_log.Messages, true);
     }
 }

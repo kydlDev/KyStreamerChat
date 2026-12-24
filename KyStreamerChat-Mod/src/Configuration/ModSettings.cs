@@ -28,6 +28,8 @@ internal static class ModSettings
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
     internal static ConfigEntry<bool> EnableTwitch { get; private set; }
+    internal static ConfigEntry<bool> EnableYouTube { get; private set; }
+    internal static ConfigEntry<bool> EnableKick { get; private set; }
     internal static ConfigEntry<bool> EnableEmotes { get; private set; }
 
     // [Chat Box]
@@ -41,6 +43,7 @@ internal static class ModSettings
     internal static ConfigEntry<int> MoveUp { get; private set; }
     internal static ConfigEntry<int> Background { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
+    internal static ConfigEntry<bool> Icons { get; private set; }
 
     // [Emotes]
     internal static ConfigEntry<bool> AnimatedEmotes { get; private set; }
@@ -48,6 +51,12 @@ internal static class ModSettings
 
     // [Twitch]
     internal static ConfigEntry<string> TwitchChannel { get; private set; }
+
+    // [YouTube]
+    internal static ConfigEntry<string> YouTubeChannel { get; private set; }
+
+    // [Kick]
+    internal static ConfigEntry<string> KickChannel { get; private set; }
 
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
@@ -85,6 +94,10 @@ internal static class ModSettings
                 "stay in the world."));
         EnableTwitch = c.Bind("General", "Enable Twitch", true,
             "Shows the chat of the Twitch channel you typed in the Twitch settings.");
+        EnableYouTube = c.Bind("General", "Enable YouTube", true,
+            "Shows the live chat of the YouTube channel you typed in the YouTube settings.");
+        EnableKick = c.Bind("General", "Enable Kick", true,
+            "Shows the chat of the Kick channel you typed in the Kick settings.");
         EnableEmotes = c.Bind("General", "Enable Emotes", true,
             "Shows the emotes of BTTV, 7TV and FFZ as pictures. Off: their words are shown.");
         BindChatBox(c);
@@ -94,6 +107,12 @@ internal static class ModSettings
         TwitchChannel = c.Bind("Twitch", "Channel", "",
             "The name of the Twitch channel whose chat is shown, for example mychannel. No login is needed. Empty: " +
             "no Twitch chat.");
+        YouTubeChannel = c.Bind("YouTube", "Channel", "",
+            "The YouTube channel whose live chat is shown, for example @mychannel. No login is needed. The chat is " +
+            "there while the channel is live. Empty: no YouTube chat.");
+        KickChannel = c.Bind("Kick", "Channel", "",
+            "The name of the Kick channel whose chat is shown, for example mychannel. No login is needed. Empty: no " +
+            "Kick chat.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
@@ -133,6 +152,8 @@ internal static class ModSettings
             Range("Moves the box up, negative numbers down. It never leaves the screen.", -MostUp, MostUp));
         Background = c.Bind(section, "Background", DefaultBackground,
             Range("How strong the grey behind the text is, in percent. 0: no background.", 0, Opaque));
+        Icons = c.Bind(section, "Icons", true,
+            "Shows before every name which platform it is, and a shield for a moderator of the channel.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

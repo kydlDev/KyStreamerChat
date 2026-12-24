@@ -44,7 +44,8 @@ internal sealed class EmoteLayer
                 EmotePicture picture = _pictures.Numbered(number);
                 if (picture != null && picture.Ready && link.linkTextLength > 0)
                 {
-                    Put(picture, info.characterInfo, link, size * _text.fontSize);
+                    float height = picture.Place.Height > 0f ? picture.Place.Height : size;
+                    Put(picture, info.characterInfo, link, height * _text.fontSize);
                 }
             }
         }

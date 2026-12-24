@@ -9,11 +9,10 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 /// <summary>Builds the text of the chat box: one line per message, oldest first, the name in its colour.</summary>
 internal static class ChatLines
 {
-    /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>withPlatform</c> puts
-    /// the platform in front of the name (more than one platform is on). <c>withEmotes</c> turns the words of a viewer
-    /// into pictures; null = they stay words.
-    internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines, bool withPlatform,
-        Func<string, string> withEmotes = null)
+    /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>before</c> writes the
+    /// icons before a name, <c>said</c> turns the words of a viewer into pictures; null = no icons, only words.
+    internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines,
+        Func<ChatMessage, string> before = null, Func<ChatMessage, string> said = null)
     {
         var text = new StringBuilder();
         int lines = 0;
@@ -21,7 +20,7 @@ internal static class ChatLines
         {
             if (withGameLines || message.Platform != ChatPlatform.Game)
             {
-                text.Append(lines == 0 ? "" : "\n").Append(Line(message, withPlatform, withEmotes));
+                text.Append(lines == 0 ? "" : "\n").Append(Line(message, before, said));
                 lines++;
             }
         }
@@ -53,16 +52,15 @@ internal static class ChatLines
         return newest;
     }
 
-    private static string Line(ChatMessage message, bool withPlatform, Func<string, string> withEmotes)
+    private static string Line(ChatMessage message, Func<ChatMessage, string> before, Func<ChatMessage, string> said)
     {
         string line = message.Text; // a line of the game chat is formatted by the game already
         if (message.Platform != ChatPlatform.Game)
         {
-            string platform = withPlatform ? $"[{message.Platform}] " : "";
+            string icons = before == null ? "" : before(message);
             string colour = NameColour.Of(message.Colour, message.Author);
-            string said = TextCleaner.Clean(message.Text);
-            line = $"{platform}<color={colour}>{TextCleaner.Clean(message.Author)}</color>: " +
-                   (withEmotes == null ? said : withEmotes(said));
+            string words = said == null ? TextCleaner.Clean(message.Text) : said(message);
+            line = $"{icons}<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>: {words}";
         }
 
         if (RuleLog.IsOn())

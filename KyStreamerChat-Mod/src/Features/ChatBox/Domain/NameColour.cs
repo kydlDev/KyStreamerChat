@@ -11,7 +11,7 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 /// </summary>
 internal static class NameColour
 {
-    internal const double LeastBrightness = 0.45d;
+    internal const double LeastBrightness = 0.62d;
     private const int HexLength = 7;
     private const int Channels = 3;
     private const int CharactersPerChannel = 2;

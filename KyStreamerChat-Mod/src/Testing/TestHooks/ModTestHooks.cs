@@ -1,10 +1,16 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyStreamerChat suite.
 
+using System;
+using System.Text;
 using KydlCore.Common;
 using KyStreamerChat.Bootstrap;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Emotes.Infrastructure;
+using KyStreamerChat.Features.Emotes.Domain;
+using KyStreamerChat.Features.Kick.Infrastructure;
 using KyStreamerChat.Features.Twitch.Infrastructure;
+using KyStreamerChat.Features.YouTube.Domain;
+using KyStreamerChat.Features.YouTube.Infrastructure;
 
 namespace KyStreamerChat.Testing.TestHooks;
 
@@ -44,6 +50,48 @@ internal static class ModTestHooks
     private static string TwitchLine(string line)
     {
         return TwitchFeature.Instance.Handle(line).ToString();
+    }
+
+    /// Hands a raw message of Kick's chat line to the mod. Returns what the mod made of it.
+    [TestHook("KyStreamerChat.kick.line")]
+    private static string KickLine(string line)
+    {
+        return KickFeature.Instance.Handle(line).ToString();
+    }
+
+    /// Hands a part of a YouTube chat to the mod. Returns how many new events were in it.
+    [TestHook("KyStreamerChat.youtube.part")]
+    private static int YouTubePart(string part)
+    {
+        return YouTubeFeature.Instance.Take(YouTubeChat.Read(Encoding.UTF8.GetBytes(part)));
+    }
+
+    /// Hands a live message of 7TV or BTTV to the mod. Returns how many emotes changed.
+    [TestHook("KyStreamerChat.emotes.news")]
+    private static int EmoteNews(string service, string message)
+    {
+        return EmoteFeature.Instance.Hear((EmoteService)Enum.Parse(typeof(EmoteService), service), message);
+    }
+
+    /// The state of the emotes: how many, and the lines to 7TV and BTTV.
+    [TestHook("KyStreamerChat.emotes.status")]
+    private static string EmoteStatus()
+    {
+        return EmoteFeature.Instance.Status;
+    }
+
+    /// The YouTube chat, same form as the Twitch one.
+    [TestHook("KyStreamerChat.youtube.status")]
+    private static string YouTubeStatus()
+    {
+        return YouTubeFeature.Instance.Status;
+    }
+
+    /// The Kick chat, same form as the Twitch one.
+    [TestHook("KyStreamerChat.kick.status")]
+    private static string KickStatus()
+    {
+        return KickFeature.Instance.Status;
     }
 
     /// The Twitch connection: "Open #name room=123", "Closed # room=...", "Failed ...".

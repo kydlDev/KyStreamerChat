@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Core.Json;
+using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
 using NUnit.Framework;
 
@@ -109,23 +110,23 @@ public class EmoteTests
     public void Find_PrefersTheChannel_ThenTheStrongerService()
     {
         EmoteBook book = new();
-        book.Set(EmoteService.Ffz, false, new[] { Make(EmoteService.Ffz, "f", "Kek") });
+        book.Set(EmoteService.Ffz, ChatPlatform.Game, new[] { Make(EmoteService.Ffz, "f", "Kek") });
         Assert.That(book.Find("Kek").Id, Is.EqualTo("f"));
-        book.Set(EmoteService.SevenTv, false, new[] { Make(EmoteService.SevenTv, "s", "Kek") });
-        book.Set(EmoteService.Bttv, false, new[] { Make(EmoteService.Bttv, "b", "Kek") });
+        book.Set(EmoteService.SevenTv, ChatPlatform.Game, new[] { Make(EmoteService.SevenTv, "s", "Kek") });
+        book.Set(EmoteService.Bttv, ChatPlatform.Game, new[] { Make(EmoteService.Bttv, "b", "Kek") });
         Assert.That(book.Find("Kek").Id, Is.EqualTo("s"));
-        book.Set(EmoteService.Ffz, true, new[] { Make(EmoteService.Ffz, "c", "Kek") });
+        book.Set(EmoteService.Ffz, ChatPlatform.Twitch, new[] { Make(EmoteService.Ffz, "c", "Kek") });
         Assert.That(book.Find("Kek").Id, Is.EqualTo("c"));
         Assert.That(book.Count, Is.EqualTo(4));
         Assert.That(book.Find("kek"), Is.Null, "capital letters count");
     }
 
     [Test]
-    public void AnEmoteThatIsAddedWhileWatching_IsFoundAtOnce()
+    public void AnEmoteThatComesWhileWatching_IsFoundAtOnce()
     {
         EmoteBook book = new();
         int version = book.Version;
-        Assert.That(book.Add(Make(EmoteService.SevenTv, "1", "New")), Is.EqualTo(1));
+        Assert.That(book.Apply(Come("1", "New"), ChatPlatform.Kick), Is.EqualTo(1));
         Assert.That(book.Find("New").Id, Is.EqualTo("1"));
         Assert.That(book.Version, Is.GreaterThan(version));
     }
@@ -134,33 +135,93 @@ public class EmoteTests
     public void ANewName_ReplacesTheOldOne()
     {
         EmoteBook book = new();
-        book.Add(Make(EmoteService.SevenTv, "1", "Old"));
-        Assert.That(book.Add(Make(EmoteService.SevenTv, "1", "New")), Is.EqualTo(1));
+        book.Apply(Come("1", "Old"), ChatPlatform.Twitch);
+        book.Apply(new EmoteChange { Service = EmoteService.SevenTv, Id = "1", NewName = "New" }, ChatPlatform.Twitch);
         Assert.That(book.Find("Old"), Is.Null);
+        Assert.That(book.Find("New").Id, Is.EqualTo("1"));
+        Assert.That(book.Apply(Come("1", "Newest"), ChatPlatform.Twitch), Is.EqualTo(1));
     }
 
     [Test]
-    public void Remove_TakesTheEmoteOfThatServiceOnly()
+    public void AnEmoteThatLeaves_IsGoneFromItsListOnly()
     {
         EmoteBook book = new();
-        book.Add(Make(EmoteService.SevenTv, "1", "A"));
-        book.Add(Make(EmoteService.Bttv, "1", "B"));
-        int version = book.Version;
-        Assert.That(book.Remove(EmoteService.Bttv, "2"), Is.False);
-        Assert.That(book.Version, Is.EqualTo(version));
-        Assert.That(book.Remove(EmoteService.Bttv, "1"), Is.True);
+        book.Apply(Come("1", "A"), ChatPlatform.Twitch);
+        book.Apply(Come("1", "B"), ChatPlatform.Kick);
+        EmoteChange gone = new() { Service = EmoteService.SevenTv, Id = "1" };
+        Assert.That(book.Apply(gone, ChatPlatform.Kick), Is.Zero);
         Assert.That(book.Find("B"), Is.Null);
         Assert.That(book.Find("A"), Is.Not.Null);
+        Assert.That(book.Apply(gone, ChatPlatform.YouTube), Is.Zero);
     }
 
     [Test]
-    public void ForgetChannel_KeepsTheGlobalEmotes()
+    public void Forget_KeepsTheEmotesOfTheOthers()
     {
         EmoteBook book = new();
-        book.Set(EmoteService.Bttv, false, new[] { Make(EmoteService.Bttv, "g", "Global") });
-        book.Add(Make(EmoteService.Bttv, "c", "Channel"));
-        Assert.That(book.ForgetChannel(), Is.EqualTo(1));
+        book.Set(EmoteService.Bttv, ChatPlatform.Game, new[] { Make(EmoteService.Bttv, "g", "Global") });
+        book.Apply(Come("c", "Channel"), ChatPlatform.Twitch);
+        Assert.That(book.Forget(ChatPlatform.Twitch), Is.EqualTo(1));
         Assert.That(book.Find("Channel"), Is.Null);
         Assert.That(book.Find("Global"), Is.Not.Null);
+    }
+
+    [Test]
+    public void SevenTvNews_TellWhatCameLeftAndChanged()
+    {
+        const string news = @"{""op"":0,""d"":{""type"":""emote_set.update"",""body"":{""id"":""set1"",
+            ""pushed"":[{""key"":""emotes"",""value"":{""id"":""n1"",""name"":""New"",""data"":{""animated"":true}}}],
+            ""updated"":[{""key"":""emotes"",""old_value"":{""id"":""u1"",""name"":""Old""},""value"":{""id"":""u1"",
+                ""name"":""Changed""}}],
+            ""pulled"":[{""key"":""emotes"",""old_value"":{""id"":""p1"",""name"":""Gone""}},{""key"":""name""}]}}}";
+        List<EmoteChange> changes = EmoteChanges.SevenTv(JsonReader.Read(news));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(changes.Select(c => c.Id), Is.EqualTo(new[] { "p1", "n1", "u1" }));
+            Assert.That(changes.Select(c => c.Added?.Name), Is.EqualTo(new[] { null, "New", "Changed" }));
+            Assert.That(changes.Select(c => c.Source), Is.All.EqualTo("set1"));
+            Assert.That(changes[1].Added.IsAnimated, Is.True);
+            Assert.That(EmoteChanges.SevenTv(JsonReader.Read(@"{""op"":1,""d"":{""heartbeat_interval"":45000}" +
+                @"}")), Is.Empty);
+        }
+    }
+
+    [TestCase(@"{""name"":""emote_create"",""data"":{""emote"":{""id"":""a"",""code"":""New"",""imageType"":""gif""}" +
+        @",""channel"":""twitch:7""}}",
+        "a", "New", "")]
+    [TestCase(@"{""name"":""emote_update"",""data"":{""emote"":{""id"":""a"",""code"":""Other""},""channel"":""twitch" +
+        @":7""}}", "a", null,
+        "Other")]
+    [TestCase(@"{""name"":""emote_delete"",""data"":{""emoteId"":""a"",""channel"":""twitch:7""}}", "a", null, "")]
+    public void BttvNews_TellWhatHappened(string news, string id, string added, string newName)
+    {
+        EmoteChange change = EmoteChanges.Bttv(JsonReader.Read(news)).Single();
+        Assert.That(new[] { change.Id, change.Added?.Name, change.NewName, change.Source },
+            Is.EqualTo(new[] { id, added, newName, "twitch:7" }));
+        Assert.That(EmoteChanges.Bttv(JsonReader.Read(@"{""name"":""lookup_user""}")), Is.Empty);
+    }
+
+    [Test]
+    public void TheQuestions_AreReadableJson()
+    {
+        Assert.That(JsonReader.Read(EmoteChanges.SevenTvAsk("s1"))["d"]["condition"]["object_i" +
+            "d"].Text, Is.EqualTo("s1"));
+        Assert.That(JsonReader.Read(EmoteChanges.BttvAsk("7"))["data"]["name"].Text, Is.EqualTo("twitch:7"));
+    }
+
+    [TestCase("<3", "/9/")]
+    [TestCase(":)", "/1/")]
+    [TestCase(":-P", "/12/")]
+    [TestCase("hello", "")]
+    [TestCase(":x", "")]
+    public void Smileys_HaveAPicture(string word, string part)
+    {
+        Assert.That(Emoticons.Address(word), part.Length == 0 ? Is.Empty : Does.Contain(part));
+    }
+
+    private static EmoteChange Come(string id, string name)
+    {
+        return new EmoteChange { Service = EmoteService.SevenTv, Id = id, Added = Make(EmoteService.SevenTv, id,
+            name) };
     }
 }

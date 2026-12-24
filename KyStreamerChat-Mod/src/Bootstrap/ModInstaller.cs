@@ -9,7 +9,9 @@ using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Emotes.Domain;
 using KyStreamerChat.Features.Emotes.Infrastructure;
+using KyStreamerChat.Features.Kick.Infrastructure;
 using KyStreamerChat.Features.Twitch.Infrastructure;
+using KyStreamerChat.Features.YouTube.Infrastructure;
 
 namespace KyStreamerChat.Bootstrap;
 
@@ -37,9 +39,11 @@ internal sealed class ModInstaller : KyModInstaller
     protected override IEnumerable<IFeature> CreateFeatures()
     {
         var log = new ChatLog(); // every platform writes into it, the chat box shows it
-        var emotes = new EmoteFeature(new EmoteBook(), Clock);
-        IFeature[] features = { new ChatBoxFeature(log, Clock, emotes), new TwitchFeature(log, Clock),
-            emotes };
+        var twitch = new TwitchFeature(log, Clock);
+        var youTube = new YouTubeFeature(log, Clock);
+        var kick = new KickFeature(log, Clock);
+        var emotes = new EmoteFeature(new EmoteBook(), Clock, new PlatformFeature[] { twitch, youTube, kick });
+        IFeature[] features = { new ChatBoxFeature(log, Clock, emotes), twitch, youTube, kick, emotes };
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

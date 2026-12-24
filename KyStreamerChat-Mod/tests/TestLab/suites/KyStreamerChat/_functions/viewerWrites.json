@@ -2,17 +2,23 @@
   "params": [
     "who",
     "colour",
-    "text"
+    "text",
+    {
+      "mod": 0
+    },
+    {
+      "emotes": ""
+    }
   ],
   "actions": [
     {
       "do": "hook",
       "name": "KyStreamerChat.twitch.line",
       "args": {
-        "line": "@color={{colour}};display-name={{who}};id=lab-{{who}};user-id=lab-{{who}} :{{who}}!v@v PRIVMSG #lab :{{text}}"
+        "line": "@mod={{mod}};emotes={{emotes}};color={{colour}};display-name={{who}};id=lab-{{who}};user-id=lab-{{who}} :{{who}}!v@v PRIVMSG #lab :{{text}}"
       },
       "expect": "Message",
-      "label": "{{who}} writes in the stream chat"
+      "label": "{{who}} writes in the Twitch chat"
     }
   ]
 }

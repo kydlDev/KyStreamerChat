@@ -49,10 +49,30 @@
       "text": "äöü éè łó Жди 日本 😀 <3"
     },
     {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"App\\\\Events\\\\ChatMessageEvent\", \"channel\": \"chatrooms.1.v2\", \"data\": \"{\\\"id\\\": \\\"lab-k1\\\", \\\"content\\\": \\\"Kick says hi <3 [emote:37226:KEKW] and :)\\\", \\\"sender\\\": {\\\"id\\\": 5, \\\"username\\\": \\\"KickModerator\\\", \\\"identity\\\": {\\\"color\\\": \\\"#53E628\\\", \\\"badges\\\": [{\\\"type\\\": \\\"moderator\\\"}]}}}\"}"
+      },
+      "expect": "Message",
+      "label": "a Kick moderator writes"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.youtube.part",
+      "args": {
+        "part": "{\"continuationContents\": {\"liveChatContinuation\": {\"actions\": [{\"addChatItemAction\": {\"item\": {\"liveChatTextMessageRenderer\": {\"id\": \"lab-y1\", \"authorExternalChannelId\": \"UCy\", \"authorName\": {\"simpleText\": \"@YouTubeFan\"}, \"message\": {\"runs\": [{\"text\": \"YouTube says hi <3 \"}, {\"emoji\": {\"emojiId\": \"\\ud83e\\udd1e\", \"shortcuts\": [\":crossed_fingers:\"], \"image\": {\"thumbnails\": [{\"url\": \"https://fonts.gstatic.com/s/e/notoemoji/15.1/1f91e/72.png\"}]}}}, {\"text\": \" :D\"}]}}}}}, {\"addChatItemAction\": {\"item\": {\"liveChatTextMessageRenderer\": {\"id\": \"lab-y2\", \"authorName\": {\"simpleText\": \"@TubeModerator\"}, \"message\": {\"runs\": [{\"text\": \"I am a moderator there\"}]}, \"authorBadges\": [{\"liveChatAuthorBadgeRenderer\": {\"icon\": {\"iconType\": \"MODERATOR\"}}}]}}}}]}}}"
+      },
+      "expect": 2,
+      "label": "two YouTube viewers write"
+    },
+    {
       "do": "viewerWrites",
-      "who": "Odin",
+      "who": "TwitchModerator",
       "colour": "#DAA520",
-      "text": "last message, at the bottom"
+      "text": "last message, with Twitch's own <3",
+      "mod": 1,
+      "emotes": "9:32-33"
     },
     {
       "do": "wait",
@@ -62,6 +82,16 @@
         "contains": "visible=True, stream=True"
       },
       "timeout": 15
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.shown",
+        "min": 16
+      },
+      "timeout": 20,
+      "label": "the pictures of the messages are drawn"
     },
     {
       "do": "picture"

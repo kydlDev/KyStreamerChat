@@ -167,7 +167,7 @@ public class ArchitectureRulesTests
         {
             string infra = Path.Combine(feature, "Infrastructure");
             bool has = Directory.Exists(infra) && Directory.GetFiles(infra, "*.cs", SearchOption.AllDirectories)
-                .Any(f => Regex.IsMatch(File.ReadAllText(f), @":\s*IFeature\b"));
+                .Any(f => Regex.IsMatch(File.ReadAllText(f), @"class \w+ :[^{]*\bIFeature\b"));
             Assert.That(has, Is.True,
                 Path.GetFileName(feature) + ": Infrastructure/<X>Feature.cs implementing IFeature");
         }

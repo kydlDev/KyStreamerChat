@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
+using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
 
 namespace KyStreamerChat.Features.Emotes.Infrastructure;
@@ -13,8 +14,10 @@ namespace KyStreamerChat.Features.Emotes.Infrastructure;
 /// </summary>
 internal sealed class EmotePictures
 {
+    private const float IconHeight = 0.95f;
     private const int MostKept = 150;
     private const int MostLoading = 4;
+    private const string StillMark = " still";
     private readonly EmoteBook _book;
     private readonly Dictionary<string, EmotePicture> _byAddress = new();
     private readonly Dictionary<int, EmotePicture> _byNumber = new();
@@ -40,18 +43,45 @@ internal sealed class EmotePictures
         return _build;
     }
 
-    /// The place an emote needs; null when the word is no emote or its picture is not there yet.
-    internal EmotePlace Find(string word, bool animated)
+    /// The place the picture for a word of this message needs; null when it is no emote or the picture is not there
+    /// yet. The platform's own emotes come first, then the three services, then the smileys people type.
+    internal EmotePlace Find(string word, ChatMessage message, bool animated)
     {
-        ChatEmote emote = _book.Find(word);
-        EmotePicture picture = emote == null ? null : Get(emote, animated);
+        ChatEmote emote = null;
+        if (!message.Emotes.TryGetValue(word, out string address))
+        {
+            emote = _book.Find(word);
+            address = emote == null ? Emoticons.Address(word) : Address(emote, animated);
+        }
+
+        EmotePicture picture = address.Length == 0 ? null : Get(address, animated, emote != null && emote.OnTop);
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmotePictures.Find", RuleLog.StatusSeconds,
-                $"EmotePictures.Find: {word}, emote={emote != null}, ready={picture?.Ready}");
+                $"EmotePictures.Find: {word}, address='{address}', ready={picture?.Ready}");
         }
 
         return picture != null && picture.Ready ? picture.Place : null;
+    }
+
+    /// The place of one of the mod's own icons.
+    internal EmotePlace Icon(ChatIcon icon)
+    {
+        string key = icon.ToString();
+        if (!_byAddress.TryGetValue(key, out EmotePicture picture))
+        {
+            picture = new EmotePicture(new EmotePlace { Number = ++_lastNumber, Height = IconHeight }, icon);
+            Keep(key, picture);
+        }
+
+        picture.UsedIn = _build;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EmotePictures.Icon", RuleLog.StatusSeconds, $"EmotePictures.Icon: {key}, " +
+                $"{picture.Place.Number}");
+        }
+
+        return picture.Place;
     }
 
     /// The picture with this number; null when it has left.
@@ -110,23 +140,40 @@ internal sealed class EmotePictures
         return count;
     }
 
-    private EmotePicture Get(ChatEmote emote, bool animated)
+    private static string Address(ChatEmote emote, bool animated)
     {
         string address = animated && emote.IsAnimated ? emote.AnimatedUrl : emote.StillUrl;
-        if (!_byAddress.TryGetValue(address, out EmotePicture picture))
+        if (RuleLog.IsOn())
         {
-            picture = new EmotePicture(++_lastNumber, address, emote.OnTop);
-            _byAddress.Add(address, picture);
-            _byNumber.Add(_lastNumber, picture);
+            ModLog.Every("EmotePictures.Address", RuleLog.StatusSeconds, $"EmotePictures.Address: {address}");
+        }
+
+        return address;
+    }
+
+    private EmotePicture Get(string address, bool animated, bool onTop)
+    {
+        string key = animated ? address : address + StillMark;
+        if (!_byAddress.TryGetValue(key, out EmotePicture picture))
+        {
+            picture = new EmotePicture(new EmotePlace { Number = ++_lastNumber, OnTop = onTop }, address, animated);
+            Keep(key, picture);
         }
 
         picture.UsedIn = _build;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EmotePictures.Get", RuleLog.StatusSeconds, $"EmotePictures.Get: {address}");
+            ModLog.Every("EmotePictures.Get", RuleLog.StatusSeconds, $"EmotePictures.Get: {key}");
         }
 
         return picture;
+    }
+
+    private void Keep(string key, EmotePicture picture)
+    {
+        _byAddress.Add(key, picture);
+        _byNumber.Add(picture.Place.Number, picture);
+        ModLog.Verbose($"EmotePictures.Keep: {key} is {picture.Place.Number}, kept={_byNumber.Count}");
     }
 
     // pictures of the text on the screen never leave
@@ -139,7 +186,7 @@ internal sealed class EmotePictures
                          .Take(tooMany).ToList())
             {
                 _byNumber.Remove(old.Place.Number);
-                _byAddress.Remove(old.Address);
+                _byAddress.Remove(_byAddress.First(p => p.Value == old).Key);
                 old.Destroy();
             }
         }

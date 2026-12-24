@@ -31,6 +31,12 @@ public class ChatTextTests
     }
 
     [Test]
+    public void Tidy_LeavesTheSmileysReadable()
+    {
+        Assert.That(TextCleaner.Tidy(" I <3  you "), Is.EqualTo("I <3 you"));
+    }
+
+    [Test]
     public void Clean_CutsStackedAccents()
     {
         Assert.That(TextCleaner.Clean("a\u0301\u0302\u0303\u0304b\u0301"), Is.EqualTo("a\u0301\u0302b\u0301"));
@@ -69,7 +75,7 @@ public class ChatTextTests
     {
         string shown = NameColour.Of(dark, "Ann");
         Assert.That(Brightness(shown), Is.GreaterThanOrEqualTo(NameColour.LeastBrightness - 0.01d));
-        Assert.That(Brightness(shown), Is.LessThan(0.6d), "only as light as needed");
+        Assert.That(Brightness(shown), Is.LessThan(0.7d), "only as light as needed");
     }
 
     [Test]

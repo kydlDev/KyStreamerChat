@@ -27,6 +27,23 @@ internal sealed class JsonReader
         RuleLog.Verbose($"JsonReader: length={_text.Length}");
     }
 
+    /// The answer of a web address.
+    internal static JsonValue Read(byte[] answer)
+    {
+        JsonValue value = Read(Encoding.UTF8.GetString(answer));
+        RuleLog.Verbose($"JsonReader.Read: bytes={answer.Length}, members={value.Members?.Count ?? 0}");
+        return value;
+    }
+
+    /// The one value that starts at <c>from</c>; what follows it is left alone (a value inside a web page).
+    internal static JsonValue ReadPart(string text, int from)
+    {
+        var reader = new JsonReader(text) { _at = from };
+        JsonValue value = reader.ReadValue();
+        RuleLog.Verbose($"JsonReader.ReadPart: from {from} to {reader._at}, members={value.Members?.Count ?? 0}");
+        return value;
+    }
+
     internal static JsonValue Read(string text)
     {
         var reader = new JsonReader(text);

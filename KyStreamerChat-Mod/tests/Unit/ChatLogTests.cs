@@ -123,16 +123,16 @@ public class ChatLogTests
         ChatLog log = new();
         log.Add(Message("hi"));
         log.Add(Message("there"));
-        Assert.That(ChatLines.Build(log.Messages, false, false),
-            Is.EqualTo("<color=#FFFFFF>Ann</color>: hi\n<color=#FFFFFF>Ann</color>: there"));
+        Assert.That(ChatLines.Build(log.Messages, false),
+            Is.EqualTo("<color=#FFFFFF><b>Ann</b></color>: hi\n<color=#FFFFFF><b>Ann</b></color>: there"));
     }
 
     [Test]
-    public void Lines_NameThePlatform_WhenAsked()
+    public void Lines_ShowTheIconsBeforeTheName()
     {
         ChatLog log = new();
         log.Add(Message("hi", ChatPlatform.Kick));
-        Assert.That(ChatLines.Build(log.Messages, false, true), Does.StartWith("[Kick] <color="));
+        Assert.That(ChatLines.Build(log.Messages, false, m => $"[{m.Platform}] "), Does.StartWith("[Kick] <color="));
     }
 
     [Test]
@@ -141,8 +141,8 @@ public class ChatLogTests
         ChatLog log = new();
         log.Add(Message("<color=orange>Bob</color>: hey", ChatPlatform.Game));
         log.Add(Message("hi"));
-        Assert.That(ChatLines.Build(log.Messages, false, false), Does.Not.Contain("Bob"));
-        Assert.That(ChatLines.Build(log.Messages, true, false), Does.StartWith("<color=orange>Bob</color>: hey\n"));
+        Assert.That(ChatLines.Build(log.Messages, false), Does.Not.Contain("Bob"));
+        Assert.That(ChatLines.Build(log.Messages, true), Does.StartWith("<color=orange>Bob</color>: hey\n"));
     }
 
     [Test]

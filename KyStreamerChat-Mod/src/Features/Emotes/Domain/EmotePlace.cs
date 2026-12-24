@@ -11,6 +11,9 @@ internal sealed class EmotePlace
     /// Width divided by height.
     internal float Shape { get; set; } = 1f;
 
+    /// The height in text sizes; 0 = the size the player chose for emotes.
+    internal float Height { get; set; }
+
     /// Drawn on top of the emote before it.
     internal bool OnTop { get; set; }
 }

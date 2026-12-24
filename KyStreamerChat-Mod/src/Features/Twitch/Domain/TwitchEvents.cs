@@ -12,31 +12,31 @@ internal static class TwitchEvents
     private const string ActionStart = "\u0001ACTION ";
     private const char ActionEnd = '\u0001';
 
-    internal static TwitchEvent From(IrcMessage irc)
+    internal static ChatEvent From(IrcMessage irc)
     {
-        TwitchEvent result;
+        ChatEvent result;
         switch (irc.Command)
         {
             case "PRIVMSG":
-                result = new TwitchEvent { Kind = TwitchEventKind.Message, Message = Message(irc) };
+                result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(irc) };
                 break;
             case "CLEARMSG":
-                result = About(TwitchEventKind.MessageDeleted, irc.Tag("target-msg-id"));
+                result = About(ChatEventKind.MessageDeleted, irc.Tag("target-msg-id"));
                 break;
             case "CLEARCHAT":
                 result = Cleared(irc.Tag("target-user-id"));
                 break;
             case "ROOMSTATE":
-                result = About(TwitchEventKind.Joined, irc.Tag("room-id"));
+                result = About(ChatEventKind.Joined, irc.Tag("room-id"));
                 break;
             case "PING":
-                result = About(TwitchEventKind.Ping, irc.Text);
+                result = About(ChatEventKind.Ping, irc.Text);
                 break;
             case "RECONNECT":
-                result = About(TwitchEventKind.Reconnect, "");
+                result = About(ChatEventKind.Reconnect, "");
                 break;
             default:
-                result = About(TwitchEventKind.Other, irc.Command);
+                result = About(ChatEventKind.Other, irc.Command);
                 break;
         }
 
@@ -48,21 +48,21 @@ internal static class TwitchEvents
         return result;
     }
 
-    private static TwitchEvent Cleared(string userId)
+    private static ChatEvent Cleared(string userId)
     {
-        TwitchEventKind kind = userId.Length > 0 ? TwitchEventKind.UserCleared : TwitchEventKind.ChatCleared;
+        ChatEventKind kind = userId.Length > 0 ? ChatEventKind.UserCleared : ChatEventKind.ChatCleared;
         RuleLog.Verbose($"TwitchEvents.Cleared: returns {kind}");
         return About(kind, userId);
     }
 
-    private static TwitchEvent About(TwitchEventKind kind, string subject)
+    private static ChatEvent About(ChatEventKind kind, string subject)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Every("TwitchEvents.About", RuleLog.StatusSeconds,
                 $"TwitchEvents.About: kind={kind}, subject={subject}");
         }
-        return new TwitchEvent { Kind = kind, Subject = subject };
+        return new ChatEvent { Kind = kind, Subject = subject };
     }
 
     private static ChatMessage Message(IrcMessage irc)
@@ -75,8 +75,10 @@ internal static class TwitchEvents
             UserId = irc.Tag("user-id"),
             Author = name.Length > 0 ? name : irc.Sender,
             Colour = irc.Tag("color"),
-            Text = Plain(irc.Text)
+            Text = Plain(irc.Text),
+            IsModerator = irc.Tag("mod") == "1"
         };
+        TwitchEmotes.Find(irc.Tag("emotes"), message.Text, message.Emotes);
         if (RuleLog.IsOn())
         {
             RuleLog.Every("TwitchEvents.Message", RuleLog.StatusSeconds,

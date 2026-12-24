@@ -19,6 +19,31 @@ internal static class TextCleaner
     /// The text as it can go into the box: one line, no formatting, at most MostCharacters of the viewer's characters.
     internal static string Clean(string text)
     {
+        string clean = Escape(Tidy(text));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds, $"TextCleaner.Clean: length={clean.Length}");
+        }
+
+        return clean;
+    }
+
+    /// Formatting a viewer typed is shown as it was typed, it does nothing.
+    internal static string Escape(string text)
+    {
+        string plain = text.Replace("<", PlainBracket);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.Escape", RuleLog.StatusSeconds,
+                $"TextCleaner.Escape: length {text.Length} -> {plain.Length}");
+        }
+
+        return plain;
+    }
+
+    /// One line of at most MostCharacters, without stacked accents. Not safe to show yet: see Escape.
+    internal static string Tidy(string text)
+    {
         string source = Shorten(text ?? "");
         var clean = new StringBuilder(source.Length);
         int marks = 0;
@@ -34,8 +59,8 @@ internal static class TextCleaner
         string result = clean.ToString().Trim();
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds,
-                $"TextCleaner.Clean: length {source.Length} -> {result.Length}");
+            RuleLog.Every("TextCleaner.Tidy", RuleLog.StatusSeconds,
+                $"TextCleaner.Tidy: length {source.Length} -> {result.Length}");
         }
         return result;
     }
@@ -60,11 +85,7 @@ internal static class TextCleaner
 
     private static void Append(StringBuilder clean, char c)
     {
-        if (c == '<')
-        {
-            clean.Append(PlainBracket);
-        }
-        else if (char.IsControl(c) || char.IsWhiteSpace(c))
+        if (char.IsControl(c) || char.IsWhiteSpace(c))
         {
             AppendSpace(clean);
         }

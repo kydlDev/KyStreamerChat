@@ -23,7 +23,7 @@ internal sealed class ChatBoxFeature : IFeature
     private readonly ChatLog _log;
     private bool _running;
     private string _shown = "";
-    private (int, int, int, bool, bool, float) _shownState;
+    private (int, int, int, bool, bool, bool, float) _shownState;
     private ChatBoxView _view;
 
     /// The clock is the one of KyModInstaller: it stands still while the game is paused, and so does the fading.
@@ -147,14 +147,14 @@ internal sealed class ChatBoxFeature : IFeature
 
     private bool Refresh(bool choosing)
     {
-        (int, int, int, bool, bool, float) state = (_log.Version, _emotes.Book.Version, _emotes.Pictures.Version,
-            Plan.WithGameLines, ModSettings.AnimatedEmotes.Value, EmoteSize());
+        (int, int, int, bool, bool, bool, float) state = (_log.Version, _emotes.Book.Version, _emotes.Pictures.Version,
+            Plan.WithGameLines, ModSettings.AnimatedEmotes.Value, ModSettings.Icons.Value, EmoteSize());
         bool changed = _shownState != state;
         if (changed)
         {
             _shownState = state;
             _emotes.Pictures.BeginText();
-            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, false, WithEmotes);
+            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, ModSettings.Icons.Value ? Icons : null, Said);
         }
 
         string text = _shown.Length == 0 && choosing ? Loc.T("kystreamerchat_box_sample") : _shown;
@@ -171,14 +171,35 @@ internal sealed class ChatBoxFeature : IFeature
         return changed;
     }
 
-    private string WithEmotes(string said)
+    private string Icons(ChatMessage message)
     {
-        string written = EmoteText.Write(said, EmoteSize(),
-            word => _emotes.Pictures.Find(word, ModSettings.AnimatedEmotes.Value));
+        ChatIcon platform = message.Platform switch
+        {
+            ChatPlatform.YouTube => ChatIcon.YouTube,
+            ChatPlatform.Kick => ChatIcon.Kick,
+            _ => ChatIcon.Twitch
+        };
+        string icons = EmoteText.Icon(_emotes.Pictures.Icon(platform)) + " ";
+        icons += message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Moderator)) + " " : "";
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatBoxFeature.WithEmotes", RuleLog.StatusSeconds,
-                $"ChatBoxFeature.WithEmotes: length {said.Length} -> {written.Length}");
+            ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.Icons: {platform}, moderator={message.IsModerator}");
+        }
+
+        return icons;
+    }
+
+    private string Said(ChatMessage message)
+    {
+        string said = TextCleaner.Tidy(message.Text);
+        bool pictures = ModSettings.FeatureOn(ModSettings.EnableEmotes);
+        string written = EmoteText.Write(said, EmoteSize(),
+            word => pictures ? _emotes.Pictures.Find(word, message, ModSettings.AnimatedEmotes.Value) : null);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Said", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.Said: length {said.Length} -> {written.Length}");
         }
 
         return written;

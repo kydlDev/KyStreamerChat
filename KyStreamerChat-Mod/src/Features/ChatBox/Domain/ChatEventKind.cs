@@ -1,9 +1,9 @@
-// TwitchEventKind.cs - what a line of the Twitch chat connection means for the mod.
+// ChatEventKind.cs - what something a platform sent means for the mod.
 
-namespace KyStreamerChat.Features.Twitch.Domain;
+namespace KyStreamerChat.Features.ChatBox.Domain;
 
-/// <summary>What a line of the Twitch chat connection means for the mod.</summary>
-internal enum TwitchEventKind
+/// <summary>What something a platform sent means for the mod.</summary>
+internal enum ChatEventKind
 {
     /// Nothing the mod uses.
     Other,
@@ -23,9 +23,9 @@ internal enum TwitchEventKind
     /// The channel was joined; the event carries its id.
     Joined,
 
-    /// Twitch asks whether the connection is alive.
+    /// The platform asks whether the connection is alive.
     Ping,
 
-    /// Twitch will close the connection and asks for a new one.
+    /// The platform will close the connection and asks for a new one.
     Reconnect
 }

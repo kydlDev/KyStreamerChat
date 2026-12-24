@@ -18,17 +18,32 @@ internal sealed class EmotePicture
 {
     private const int TimeoutSeconds = 30;
     private const int MostPictures = 120;
-    private readonly bool _moves;
+    private readonly bool _animated;
+    private bool _asPicture;
     private Task<GifSheet> _reading;
     private UnityWebRequest _request;
     private GifSheet _sheet;
 
-    internal EmotePicture(int number, string address, bool onTop)
+    /// <c>animated</c>: false shows only the first picture of an emote that moves.
+    internal EmotePicture(EmotePlace place, string address, bool animated)
     {
         Address = address;
-        _moves = address.EndsWith(".gif", StringComparison.Ordinal);
-        Place = new EmotePlace { Number = number, OnTop = onTop };
-        ModLog.Verbose($"EmotePicture: {number} is {address}");
+        Place = place;
+        _animated = animated;
+        _asPicture = address.EndsWith(".png", StringComparison.Ordinal);
+        ModLog.Verbose($"EmotePicture: {place.Number} is {address}, animated={animated}");
+    }
+
+    /// An icon the mod drew itself: there at once.
+    internal EmotePicture(EmotePlace place, ChatIcon icon)
+    {
+        Address = icon.ToString();
+        Place = place;
+        var texture = new Texture2D(IconArt.Side, IconArt.Side, TextureFormat.RGBA32, true);
+        texture.SetPixelData(IconArt.Draw(icon), 0);
+        texture.Apply(true, true); // with smaller copies: it is drawn much smaller than it is
+        Take(texture, "");
+        ModLog.Verbose($"EmotePicture: {place.Number} is the icon {icon}");
     }
 
     internal string Address { get; }
@@ -43,7 +58,7 @@ internal sealed class EmotePicture
 
     internal bool Begin()
     {
-        _request = _moves ? UnityWebRequest.Get(Address) : UnityWebRequestTexture.GetTexture(Address, true);
+        _request = _asPicture ? UnityWebRequestTexture.GetTexture(Address, true) : UnityWebRequest.Get(Address);
         _request.timeout = TimeoutSeconds;
         _request.SendWebRequest();
         ModLog.Verbose($"EmotePicture.Begin: {Address}");
@@ -102,23 +117,32 @@ internal sealed class EmotePicture
         return had;
     }
 
+    // the address does not always say what kind of file comes: first the bytes, and when it is no GIF, as a picture
     private void FinishDownload()
     {
         bool worked = _request.result == UnityWebRequest.Result.Success;
         string problem = $"{_request.responseCode} {_request.error}";
-        if (worked && _moves)
+        byte[] file = worked && !_asPicture ? _request.downloadHandler.data : null;
+        Texture2D texture = worked && _asPicture ? DownloadHandlerTexture.GetContent(_request) : null;
+        _request.Dispose();
+        _request = null;
+        if (file != null && file.Length > 0 && file[0] == 'G')
         {
-            byte[] file = _request.downloadHandler.data;
-            _reading = Task.Run(() => GifSheet.Of(GifReader.Read(file, MostPictures)));
+            int most = _animated ? MostPictures : 1;
+            _reading = Task.Run(() => GifSheet.Of(GifReader.Read(file, most)));
+        }
+        else if (file != null)
+        {
+            _asPicture = true;
+            Begin();
         }
         else
         {
-            Take(worked ? DownloadHandlerTexture.GetContent(_request) : null, problem);
+            Take(texture, problem);
         }
 
-        _request.Dispose();
-        _request = null;
-        ModLog.Verbose($"EmotePicture.FinishDownload: {Address}, worked={worked}, moves={_moves}, failed={Failed}");
+        ModLog.Verbose($"EmotePicture.FinishDownload: {Address}, worked={worked}, moves={_reading != null}, " +
+            $"failed={Failed}");
     }
 
     private void FinishReading()

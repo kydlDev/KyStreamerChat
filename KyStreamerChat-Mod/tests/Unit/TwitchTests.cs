@@ -12,7 +12,7 @@ internal class TwitchTests
     private const string Said = "@badge-info=;color=#FF0000;display-name=Ann;id=m1;user-id=42 " +
                                 ":ann!ann@ann.tmi.twitch.tv PRIVMSG #chan :hello : world";
 
-    private static TwitchEvent Read(string line)
+    private static ChatEvent Read(string line)
     {
         return TwitchEvents.From(IrcParser.Parse(line));
     }
@@ -56,11 +56,11 @@ internal class TwitchTests
     [Test]
     public void Message_CarriesEverythingTheBoxNeeds()
     {
-        TwitchEvent said = Read(Said);
+        ChatEvent said = Read(Said);
         ChatMessage message = said.Message;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(said.Kind, Is.EqualTo(TwitchEventKind.Message));
+            Assert.That(said.Kind, Is.EqualTo(ChatEventKind.Message));
             Assert.That(message.Platform, Is.EqualTo(ChatPlatform.Twitch));
             Assert.That(message.Id, Is.EqualTo("m1"));
             Assert.That(message.UserId, Is.EqualTo("42"));
@@ -68,6 +68,27 @@ internal class TwitchTests
             Assert.That(message.Colour, Is.EqualTo("#FF0000"));
             Assert.That(message.Text, Is.EqualTo("hello : world"));
         }
+    }
+
+    [Test]
+    public void Message_KnowsTwitchsOwnEmotes_AndTheModerator()
+    {
+        ChatMessage message = Read("@mod=1;emotes=9:3-4/25:6-10,12-16 :a!a@a PRIVMSG #c :\U0001F600 x<3 Kappa " +
+            "Kappa").Message;
+        Assert.That(message.Emotes, Has.Count.EqualTo(2));
+        Assert.That(message.Emotes["<3"], Is.EqualTo("https://static-cdn.jtvnw.net/emoticons/v2/9/default/dark/2.0"));
+        Assert.That(message.Emotes.Keys, Does.Contain("Kappa"));
+        Assert.That(message.IsModerator, Is.True);
+    }
+
+    [TestCase("25:9-20")]
+    [TestCase("25:x-y")]
+    [TestCase("25")]
+    [TestCase("25:")]
+    [TestCase("")]
+    public void EmotePlacesThatMakeNoSense_AreLeftOut(string places)
+    {
+        Assert.That(Read($"@emotes={places} :a!a@a PRIVMSG #c :hello").Message.Emotes, Is.Empty);
     }
 
     [Test]
@@ -82,17 +103,17 @@ internal class TwitchTests
         Assert.That(Read(":bob!b@c PRIVMSG #chan :\u0001ACTION waves\u0001").Message.Text, Is.EqualTo("waves"));
     }
 
-    [TestCase("@login=ann;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #chan :hello", TwitchEventKind.MessageDeleted, "m1")]
-    [TestCase("@ban-duration=1;target-user-id=42 :tmi.twitch.tv CLEARCHAT #chan :ann", TwitchEventKind.UserCleared,
+    [TestCase("@login=ann;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #chan :hello", ChatEventKind.MessageDeleted, "m1")]
+    [TestCase("@ban-duration=1;target-user-id=42 :tmi.twitch.tv CLEARCHAT #chan :ann", ChatEventKind.UserCleared,
         "42")]
-    [TestCase("@room-id=7 :tmi.twitch.tv CLEARCHAT #chan", TwitchEventKind.ChatCleared, "")]
-    [TestCase("@room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #chan", TwitchEventKind.Joined, "7")]
-    [TestCase("PING :tmi.twitch.tv", TwitchEventKind.Ping, "tmi.twitch.tv")]
-    [TestCase(":tmi.twitch.tv RECONNECT", TwitchEventKind.Reconnect, "")]
-    [TestCase(":tmi.twitch.tv 001 x :Welcome", TwitchEventKind.Other, "001")]
-    public void Events_SayWhatHappened(string line, TwitchEventKind kind, string subject)
+    [TestCase("@room-id=7 :tmi.twitch.tv CLEARCHAT #chan", ChatEventKind.ChatCleared, "")]
+    [TestCase("@room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #chan", ChatEventKind.Joined, "7")]
+    [TestCase("PING :tmi.twitch.tv", ChatEventKind.Ping, "tmi.twitch.tv")]
+    [TestCase(":tmi.twitch.tv RECONNECT", ChatEventKind.Reconnect, "")]
+    [TestCase(":tmi.twitch.tv 001 x :Welcome", ChatEventKind.Other, "001")]
+    public void Events_SayWhatHappened(string line, ChatEventKind kind, string subject)
     {
-        TwitchEvent happened = Read(line);
+        ChatEvent happened = Read(line);
         Assert.That(happened.Kind, Is.EqualTo(kind));
         Assert.That(happened.Subject, Is.EqualTo(subject));
         Assert.That(happened.Message, Is.Null);

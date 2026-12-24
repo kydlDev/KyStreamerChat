@@ -1,5 +1,7 @@
 // ChatMessage.cs - one message of the chat box.
 
+using System.Collections.Generic;
+
 namespace KyStreamerChat.Features.ChatBox.Domain;
 
 /// <summary>
@@ -17,6 +19,12 @@ internal sealed class ChatMessage
     internal string Colour { get; set; } = "";
 
     internal string Text { get; set; } = "";
+
+    /// The author is a moderator of the channel.
+    internal bool IsModerator { get; set; }
+
+    /// The platform's own emotes in this message: the word in the text and the address of its picture.
+    internal Dictionary<string, string> Emotes { get; } = new();
 
     /// When it arrived, in seconds of the mod's clock.
     internal double At { get; set; }

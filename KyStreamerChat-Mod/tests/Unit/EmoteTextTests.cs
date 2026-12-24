@@ -80,6 +80,20 @@ public class EmoteTextTests
         Assert.That(Write("Kappa x Hat"), Is.EqualTo(Room("1", "0.5") + " x " + Room("3", "1")));
     }
 
+    [Test]
+    public void AWordThatIsNoEmote_KeepsItsFormattingAsText()
+    {
+        Assert.That(Write("<b> Kappa"), Is.EqualTo("<noparse><</noparse>b> " + Room("1", "0.5")));
+    }
+
+    [Test]
+    public void AnIcon_HasItsOwnHeight()
+    {
+        Assert.That(EmoteText.Icon(new EmotePlace { Number = 7, Height = 0.9f, Shape = 2f }), Is.EqualTo(Room("7",
+            "0.6")));
+        Assert.That(EmoteText.Icon(null), Is.Empty);
+    }
+
     [TestCase("1", new[] { 1 })]
     [TestCase("1,3,3", new[] { 1, 3, 3 })]
     [TestCase("https://x", new int[0])]
@@ -99,8 +113,8 @@ public class EmoteTextTests
         log.Add(new ChatMessage { Platform = ChatPlatform.Game, Text = "Kappa" });
         log.Add(new ChatMessage { Platform = ChatPlatform.Twitch, Author = "Kappa", Colour = "#FFFFFF", Text = "Kapp" +
             "a" });
-        Assert.That(ChatLines.Build(log.Messages, true, false, said => Write(said)),
-            Is.EqualTo("Kappa\n<color=#FFFFFF>Kappa</color>: " + Room("1", "0.5")));
+        Assert.That(ChatLines.Build(log.Messages, true, null, m => Write(m.Text)),
+            Is.EqualTo("Kappa\n<color=#FFFFFF><b>Kappa</b></color>: " + Room("1", "0.5")));
     }
 
     [Test]
@@ -149,8 +163,8 @@ public class EmoteTextTests
     public void Clear_LeavesNoEmote()
     {
         EmoteBook book = new();
-        book.Set(EmoteService.Bttv, false, new[] { new ChatEmote { Name = "a", Id = "1" } });
-        book.Set(EmoteService.Bttv, true, new[] { new ChatEmote { Name = "b", Id = "2" } });
+        book.Set(EmoteService.Bttv, ChatPlatform.Game, new[] { new ChatEmote { Name = "a", Id = "1" } });
+        book.Set(EmoteService.Bttv, ChatPlatform.Twitch, new[] { new ChatEmote { Name = "b", Id = "2" } });
         Assert.That(book.Clear(), Is.EqualTo(2));
         Assert.That(book.Count, Is.Zero);
     }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Emotes.Domain;
 
@@ -17,7 +18,20 @@ internal static class EmoteText
     private const string Unseen = "000";
     private const char Between = ',';
 
+    /// Room for one icon. Returns nothing when its picture is missing.
+    internal static string Icon(EmotePlace place)
+    {
+        string room = place == null ? "" : Room(new List<int> { place.Number }, place.Height * place.Shape);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("EmoteText.Icon", RuleLog.StatusSeconds, $"EmoteText.Icon: length={room.Length}");
+        }
+
+        return room;
+    }
+
     /// <c>size</c>: the height of an emote, measured in text sizes. <c>find</c>: null = no picture, the word stays.
+    /// <c>text</c> is tidy, but not escaped yet: a smiley such as &lt;3 has to be recognised first.
     internal static string Write(string text, float size, Func<string, EmotePlace> find)
     {
         var parts = new List<string>();
@@ -35,7 +49,7 @@ internal static class EmoteText
 
             if (place == null)
             {
-                parts.Add(word);
+                parts.Add(TextCleaner.Escape(word));
             }
             else
             {

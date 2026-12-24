@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using KydlCore.Common;
 using KydlCore.Core;
 using KyStreamerChat.Core;
+using KyStreamerChat.Integrations.Network;
 
 namespace KyStreamerChat.Features.Twitch.Infrastructure;
 
@@ -58,9 +59,9 @@ internal sealed class TwitchConnection
             CloseLater(_opening);
         }
 
-        Forget(_opening);
-        Forget(_reading);
-        Forget(_writing);
+        LeftTasks.Leave(_opening);
+        LeftTasks.Leave(_reading);
+        LeftTasks.Leave(_writing);
         _stream?.Dispose();
         _stream = null;
         _opening = null;
@@ -208,12 +209,5 @@ internal sealed class TwitchConnection
     {
         opening?.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
         ModLog.Verbose($"TwitchConnection.CloseLater: still opening={opening != null}");
-    }
-
-    // a task that is left behind fails when its stream closes: somebody has to look at that, or .NET reports it later
-    private static void Forget(Task task)
-    {
-        task?.ContinueWith(t => t.Exception?.Handle(_ => t.IsFaulted), TaskContinuationOptions.OnlyOnFaulted);
-        ModLog.Verbose($"TwitchConnection.Forget: status={(task == null ? "<none>" : task.Status.ToString())}");
     }
 }

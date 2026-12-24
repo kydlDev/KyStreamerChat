@@ -2,83 +2,93 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Emotes.Domain;
 
 /// <summary>
-///     Finds the emote for a word of the chat. When several services have the same word, an emote of the channel beats
-///     a global one, then 7TV beats BTTV and BTTV beats FFZ.
+///     Finds the emote for a word of the chat. When several services have the same word, an emote of a channel beats
+///     one for everybody, then 7TV beats BTTV and BTTV beats FFZ. The channels of all platforms share their emotes: it
+///     is the same streamer. <see cref="ChatPlatform.Game" /> stands for the emotes of everybody.
 /// </summary>
 internal sealed class EmoteBook
 {
-    private readonly Dictionary<string, ChatEmote>[] _channel = Shelves();
-    private readonly Dictionary<string, ChatEmote>[] _global = Shelves();
+    private readonly Dictionary<(EmoteService, ChatPlatform), Dictionary<string, ChatEmote>> _shelves = new();
+    private Dictionary<string, ChatEmote> _found;
 
     /// Counts every change, so a text is only built again when it has to be.
     internal int Version { get; private set; }
 
-    internal int Count => _channel.Concat(_global).Sum(shelf => shelf.Count);
+    internal int Count => _shelves.Values.Sum(shelf => shelf.Count);
 
     /// Replaces a whole list. Returns how many emotes it holds now.
-    internal int Set(EmoteService service, bool ofChannel, IEnumerable<ChatEmote> emotes)
+    internal int Set(EmoteService service, ChatPlatform owner, IEnumerable<ChatEmote> emotes)
     {
-        Dictionary<string, ChatEmote> shelf = Shelf(service, ofChannel);
-        shelf.Clear();
+        var shelf = new Dictionary<string, ChatEmote>();
         foreach (ChatEmote emote in emotes)
         {
             shelf[emote.Name] = emote;
         }
 
-        Version++;
-        RuleLog.Verbose($"EmoteBook.Set: {service}, channel={ofChannel}, emotes={shelf.Count}");
+        _shelves[(service, owner)] = shelf;
+        Changed();
+        RuleLog.Verbose($"EmoteBook.Set: {service} of {owner}, emotes={shelf.Count}");
         return shelf.Count;
     }
 
-    /// The channel got a new emote, or one got a new name, while the player watches.
-    internal int Add(ChatEmote emote)
+    /// A channel's emote came, left or got another name while the player watches. Returns how many the list holds now.
+    internal int Apply(EmoteChange change, ChatPlatform owner)
     {
-        Remove(emote.Service, emote.Id);
-        Dictionary<string, ChatEmote> shelf = Shelf(emote.Service, true);
-        shelf[emote.Name] = emote;
-        Version++;
-        RuleLog.Verbose($"EmoteBook.Add: {emote.Service} {emote.Name}, now {shelf.Count}");
-        return shelf.Count;
-    }
-
-    /// The channel removed an emote. Returns whether it was there.
-    internal bool Remove(EmoteService service, string id)
-    {
-        Dictionary<string, ChatEmote> shelf = Shelf(service, true);
-        string name = shelf.Values.FirstOrDefault(e => e.Id == id)?.Name;
-        bool removed = name != null && shelf.Remove(name);
-        Version += removed ? 1 : 0;
-        RuleLog.Verbose($"EmoteBook.Remove: {service} {id}, name={name ?? "<none>"}, removed={removed}");
-        return removed;
-    }
-
-    /// The player left the channel: only the global emotes stay. Returns how many are left.
-    internal int ForgetChannel()
-    {
-        foreach (Dictionary<string, ChatEmote> shelf in _channel)
+        if (!_shelves.TryGetValue((change.Service, owner), out Dictionary<string, ChatEmote> shelf))
         {
-            shelf.Clear();
+            shelf = new Dictionary<string, ChatEmote>();
+            _shelves[(change.Service, owner)] = shelf;
         }
 
-        Version++;
-        RuleLog.Verbose($"EmoteBook.ForgetChannel: left={Count}");
-        return Count;
+        ChatEmote old = shelf.Values.FirstOrDefault(e => e.Id == change.Id);
+        if (old != null)
+        {
+            shelf.Remove(old.Name);
+        }
+
+        ChatEmote now = change.Added;
+        if (now == null && old != null && change.NewName.Length > 0)
+        {
+            old.Name = change.NewName;
+            now = old;
+        }
+
+        if (now != null)
+        {
+            shelf[now.Name] = now;
+        }
+
+        Changed();
+        RuleLog.Verbose($"EmoteBook.Apply: {change.Service} of {owner}, {old?.Name ?? "<none>"} -> " +
+            $"{now?.Name ?? "<none>"}");
+        return shelf.Count;
+    }
+
+    /// The emotes of one platform's channel, or of everybody. Returns how many were taken away.
+    internal int Forget(ChatPlatform owner)
+    {
+        int before = Count;
+        foreach ((EmoteService, ChatPlatform) key in _shelves.Keys.Where(k => k.Item2 == owner).ToList())
+        {
+            _shelves.Remove(key);
+        }
+
+        Changed();
+        RuleLog.Verbose($"EmoteBook.Forget: {owner}, taken away={before - Count}");
+        return before - Count;
     }
 
     /// No emotes at all. Returns how many there were.
     internal int Clear()
     {
         int count = Count;
-        foreach (Dictionary<string, ChatEmote> shelf in _global)
-        {
-            shelf.Clear();
-        }
-
-        ForgetChannel();
+        _shelves.Clear();
+        Changed();
         RuleLog.Verbose($"EmoteBook.Clear: removed={count}");
         return count;
     }
@@ -86,50 +96,38 @@ internal sealed class EmoteBook
     /// The emote for this word, or null.
     internal ChatEmote Find(string word)
     {
-        ChatEmote found = Find(_channel, word) ?? Find(_global, word);
+        _found ??= Merge();
+        _found.TryGetValue(word, out ChatEmote emote);
         if (RuleLog.IsOn())
         {
             RuleLog.Every("EmoteBook.Find", RuleLog.StatusSeconds, $"EmoteBook.Find: {word} is " +
-                $"{found?.Id ?? "<none>"}");
+                $"{emote?.Id ?? "<none>"}");
         }
 
-        return found;
+        return emote;
     }
 
-    private static ChatEmote Find(Dictionary<string, ChatEmote>[] shelves, string word)
+    // all lists in one, the strongest written last
+    private Dictionary<string, ChatEmote> Merge()
     {
-        ChatEmote found = null;
-        for (int i = shelves.Length - 1; found == null && i >= 0; i--) // the last service is the strongest
+        var all = new Dictionary<string, ChatEmote>();
+        foreach (KeyValuePair<(EmoteService, ChatPlatform), Dictionary<string, ChatEmote>> shelf in _shelves
+                     .OrderBy(s => s.Key.Item2 != ChatPlatform.Game).ThenBy(s => s.Key.Item1))
         {
-            shelves[i].TryGetValue(word, out found);
+            foreach (KeyValuePair<string, ChatEmote> emote in shelf.Value)
+            {
+                all[emote.Key] = emote.Value;
+            }
         }
 
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("EmoteBook.Find.Shelves", RuleLog.StatusSeconds, $"EmoteBook.Find: found={found != null}");
-        }
-
-        return found;
+        RuleLog.Verbose($"EmoteBook.Merge: returns {all.Count} words from {_shelves.Count} lists");
+        return all;
     }
 
-    private Dictionary<string, ChatEmote> Shelf(EmoteService service, bool ofChannel)
+    private void Changed()
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("EmoteBook.Shelf", RuleLog.DetailSeconds, $"EmoteBook.Shelf: {service}, {ofChannel}");
-        }
-
-        return (ofChannel ? _channel : _global)[(int)service];
-    }
-
-    private static Dictionary<string, ChatEmote>[] Shelves()
-    {
-        Dictionary<string, ChatEmote>[] shelves =
-        {
-            new Dictionary<string, ChatEmote>(), new Dictionary<string, ChatEmote>(),
-            new Dictionary<string, ChatEmote>()
-        };
-        RuleLog.Verbose($"EmoteBook.Shelves: returns {shelves.Length}");
-        return shelves;
+        _found = null;
+        Version++;
+        RuleLog.Verbose($"EmoteBook.Changed: version={Version}");
     }
 }

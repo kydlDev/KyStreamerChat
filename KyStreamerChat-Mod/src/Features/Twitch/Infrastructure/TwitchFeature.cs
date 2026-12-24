@@ -1,206 +1,119 @@
 // TwitchFeature.cs - reads the Twitch chat of the channel the player typed and hands it to the chat box.
 
+using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KyStreamerChat.Configuration;
 using KyStreamerChat.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
+using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Twitch.Domain;
-using KyStreamerChat.Integrations.Unity;
+using KyStreamerChat.Integrations.Network;
 
 namespace KyStreamerChat.Features.Twitch.Infrastructure;
 
 /// <summary>
-///     Reads the Twitch chat of the channel the player typed: connects as a guest, joins the channel, and connects
-///     again when the connection is lost or the player types another name. No name = no connection.
+///     Reads the Twitch chat: connects as a guest, joins the channel, and connects again when the connection is lost.
 /// </summary>
-internal sealed class TwitchFeature : IFeature
+internal sealed class TwitchFeature : PlatformFeature, IFeature
 {
-    internal const string FeatureId = "twitch";
-
     // Twitch asks for a sign of life about every five minutes: longer silence means a dead connection
     private const double LongestSilence = 400d;
-    private const double LongestOpening = 30d;
     private const int GuestNumber = 48213;
-    private readonly IClock _clock;
     private readonly TwitchConnection _connection = new();
-    private readonly ChatLog _log;
-    private readonly RetryDelay _retry = new();
-    private string _channel = "";
-    private double _heardAt;
-    private double _retryAt;
-    private FrameRunner _runner;
-    private string _typed = "";
+    private readonly ConnectionWatch _watch = new(LongestSilence);
 
-    internal TwitchFeature(ChatLog log, IClock clock)
+    internal TwitchFeature(ChatLog log, IClock clock) : base(ChatPlatform.Twitch, log, clock)
     {
-        _clock = clock;
-        _log = log;
         Instance = this;
-        ModLog.Verbose($"TwitchFeature: made, id={FeatureId}");
+        ModLog.Verbose($"TwitchFeature: made, id={Id}");
     }
 
     internal static TwitchFeature Instance { get; private set; }
-
-    /// The id of the joined channel; empty until Twitch told it.
-    internal string RoomId { get; private set; } = "";
-
-    /// For the tests and the log: "Open #name", "Failed ...".
-    internal string Status =>
-        $"{_connection.State} #{_channel} room={(RoomId.Length > 0 ? RoomId : "<none>")} {_connection.Problem}".Trim();
-
-    public string Id => FeatureId;
-
-    public bool IsEnabled()
-    {
-        bool enabled = ModSettings.FeatureOn(ModSettings.EnableTwitch);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TwitchFeature.IsEnabled", RuleLog.DetailSeconds, $"TwitchFeature.IsEnabled: returns " +
-                $"{enabled}");
-        }
-        return enabled;
-    }
-
-    public bool Start()
-    {
-        _runner = FrameRunner.Create("KyStreamerChat Twitch", Tick);
-        ModLog.State("twitch chat", "stopped", "started", $"channel '{ModSettings.TwitchChannel.Value}'");
-        return _runner != null;
-    }
-
-    public bool Stop()
-    {
-        bool stopped = _runner == null || _runner.Stop();
-        _runner = null;
-        Leave();
-        ModLog.State("twitch chat", "started", "stopped", $"runner stopped {stopped}");
-        return stopped;
-    }
+    internal override ConnectionState State => _connection.State;
+    internal override string Problem => _connection.Problem;
+    protected override ConfigEntry<bool> Switch => ModSettings.EnableTwitch;
+    protected override ConfigEntry<string> ChannelSetting => ModSettings.TwitchChannel;
 
     /// What a line of the connection does. Also the way in for the tests: the same path as a real line.
-    internal TwitchEventKind Handle(string line)
+    internal ChatEventKind Handle(string line)
     {
-        TwitchEvent happened = TwitchEvents.From(IrcParser.Parse(line));
+        ChatEvent happened = TwitchEvents.From(IrcParser.Parse(line));
         switch (happened.Kind)
         {
-            case TwitchEventKind.Message:
-                happened.Message.At = _clock.Now;
-                _log.Add(happened.Message);
-                break;
-            case TwitchEventKind.MessageDeleted:
-                _log.RemoveMessage(ChatPlatform.Twitch, happened.Subject);
-                break;
-            case TwitchEventKind.UserCleared:
-                _log.RemoveUser(ChatPlatform.Twitch, happened.Subject);
-                break;
-            case TwitchEventKind.ChatCleared:
-                _log.RemovePlatform(ChatPlatform.Twitch);
-                break;
-            case TwitchEventKind.Joined:
+            case ChatEventKind.Joined:
+                _watch.Worked();
                 Joined(happened.Subject);
                 break;
-            case TwitchEventKind.Ping:
+            case ChatEventKind.Ping:
                 _connection.Send("PONG :" + happened.Subject);
                 break;
-            case TwitchEventKind.Reconnect:
-                Connect();
+            case ChatEventKind.Reconnect:
+                Connect(Clock.Now);
                 break;
             default:
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("TwitchFeature.Handle.Other", RuleLog.DetailSeconds,
-                        $"TwitchFeature.Handle: nothing to do for {happened.Subject}");
-                }
+                Apply(happened);
                 break;
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TwitchFeature.Handle", RuleLog.StatusSeconds, $"TwitchFeature.Handle: returns " +
-                $"{happened.Kind}");
+            ModLog.Every("TwitchFeature.Handle", RuleLog.StatusSeconds, $"TwitchFeature.Handle: {happened.Kind}");
         }
+
         return happened.Kind;
     }
 
-    private void Tick()
+    /// <inheritdoc />
+    protected override string NameOf(string typed)
     {
-        double now = _clock.Now;
-        if (_typed != ModSettings.TwitchChannel.Value)
-        {
-            Leave();
-            _typed = ModSettings.TwitchChannel.Value;
-            _channel = TwitchChannel.Name(_typed);
-            _retryAt = now;
-        }
+        string name = TwitchChannel.Name(typed);
+        ModLog.Verbose($"TwitchFeature.NameOf: returns '{name}'");
+        return name;
+    }
 
+    /// <inheritdoc />
+    protected override void Work(double now)
+    {
         foreach (string line in _connection.Tick())
         {
-            _heardAt = now;
+            _watch.Heard(now);
             Handle(line);
         }
 
-        KeepConnected(now);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TwitchFeature.Tick", RuleLog.DetailSeconds, $"TwitchFeature.Tick: {Status}");
-        }
-    }
-
-    private void KeepConnected(double now)
-    {
-        double patience = _connection.State == ConnectionState.Opening ? LongestOpening : LongestSilence;
-        bool silent = _connection.State != ConnectionState.Closed && now - _heardAt > patience;
-        if (_connection.State == ConnectionState.Failed || silent)
+        bool open = _connection.State != ConnectionState.Closed;
+        if (_connection.State == ConnectionState.Failed || (open && _watch.IsSilent(now)))
         {
             _connection.Close();
-            _retryAt = now + _retry.Next();
+            _watch.Lost(now);
         }
 
-        if (_channel.Length > 0 && _connection.State == ConnectionState.Closed && now >= _retryAt)
+        if (_connection.State == ConnectionState.Closed && _watch.MayOpen(now))
         {
-            Connect();
+            Connect(now);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TwitchFeature.KeepConnected", RuleLog.DetailSeconds,
-                $"TwitchFeature.KeepConnected: state={_connection.State}, silent={silent}, next try in " +
-                $"{_retryAt - now:0} s");
+            ModLog.Every("TwitchFeature.Work", RuleLog.DetailSeconds, $"TwitchFeature.Work: state={State}");
         }
     }
 
-    private void Connect()
+    /// <inheritdoc />
+    protected override void Disconnect()
     {
-        _heardAt = _clock.Now;
+        bool had = _connection.Close();
+        _watch.StartOver(Clock.Now);
+        ModLog.Verbose($"TwitchFeature.Disconnect: there was a connection={had}");
+    }
+
+    private void Connect(double now)
+    {
+        _watch.Opening(now);
         _connection.Open();
         _connection.Send("CAP REQ :twitch.tv/tags twitch.tv/commands");
         _connection.Send($"NICK justinfan{GuestNumber}"); // the name Twitch gives to readers without an account
-        _connection.Send("JOIN #" + _channel);
-        ModLog.Verbose($"TwitchFeature.Connect: channel={_channel}");
-    }
-
-    private void Joined(string roomId)
-    {
-        bool isNew = roomId.Length > 0 && RoomId != roomId; // the same id: only the connection is a new one
-        _retry.Reset();
-        if (isNew)
-        {
-            RoomId = roomId;
-            ModLog.Info($"Twitch chat: joined - channel={_channel}, room={RoomId}");
-        }
-
-        ModLog.Verbose($"TwitchFeature.Joined: room={roomId}, new={isNew}");
-    }
-
-    private void Leave()
-    {
-        _connection.Close();
-        _retry.Reset();
-        RoomId = "";
-        _channel = "";
-        _typed = "";
-        int removed = _log.RemovePlatform(ChatPlatform.Twitch);
-        ModLog.Verbose($"TwitchFeature.Leave: messages removed={removed}");
+        _connection.Send("JOIN #" + Channel);
+        ModLog.Verbose($"TwitchFeature.Connect: channel={Channel}");
     }
 }

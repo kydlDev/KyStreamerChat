@@ -110,6 +110,36 @@
     },
     {
       "guid": "com.kydldev.KyStreamerChat",
+      "section": "General",
+      "key": "Enable YouTube",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "General",
+      "key": "Enable Kick",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Icons",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "YouTube",
+      "key": "Channel",
+      "value": ""
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Kick",
+      "key": "Channel",
+      "value": ""
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
       "section": "DebugLog",
       "key": "Enable",
       "value": "true"
@@ -131,6 +161,7 @@
     "twitch-lines",
     "layouts",
     "twitch-live",
+    "platforms-live",
     "visual-box",
     "f6-shots"
   ]

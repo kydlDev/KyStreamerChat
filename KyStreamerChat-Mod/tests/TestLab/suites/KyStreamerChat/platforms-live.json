@@ -1,0 +1,82 @@
+{
+  "name": "platforms-live",
+  "timeout": 200,
+  "description": "Real connections to Kick and YouTube from inside the game, both without a login, and the live lines of 7TV and BTTV (needs the internet; the YouTube channel streams day and night)",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Kick/Channel": "xqc",
+        "YouTube/Channel": "@LofiGirl",
+        "Twitch/Channel": "xqc"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.kick.status",
+        "contains": "Open #xqc room="
+      },
+      "timeout": 45,
+      "label": "the Kick chat is open"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.youtube.status",
+        "contains": "Open #@LofiGirl room=UC"
+      },
+      "timeout": 60,
+      "label": "the YouTube chat is open"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.status",
+        "contains": "7TV news Open"
+      },
+      "timeout": 45,
+      "label": "7TV tells about new emotes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.status",
+        "contains": "BTTV news Open"
+      },
+      "timeout": 45,
+      "label": "BTTV tells about new emotes"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

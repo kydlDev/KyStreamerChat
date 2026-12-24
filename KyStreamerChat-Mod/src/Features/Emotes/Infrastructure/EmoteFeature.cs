@@ -1,44 +1,60 @@
-// EmoteFeature.cs - keeps the emotes of BTTV, 7TV and FFZ for everybody and for the joined channel.
+// EmoteFeature.cs - keeps the emotes of BTTV, 7TV and FFZ for everybody and for the joined channels.
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using KydlCore.Core;
 using KyStreamerChat.Configuration;
+using KyStreamerChat.Core.Json;
+using KyStreamerChat.Features.ChatBox.Domain;
+using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Emotes.Domain;
-using KyStreamerChat.Features.Twitch.Infrastructure;
 using KyStreamerChat.Integrations.Unity;
 
 namespace KyStreamerChat.Features.Emotes.Infrastructure;
 
 /// <summary>
-///     Keeps the emotes of BTTV, 7TV and FFZ: the ones for everybody and the ones of the joined channel. The lists of
-///     the channel are loaded again every few minutes, so an emote the streamer adds appears during the game.
+///     Keeps the emotes of BTTV, 7TV and FFZ: the ones for everybody and the ones of the joined channels. An emote the
+///     streamer adds appears during the game: 7TV and BTTV tell it at once, and all lists are loaded again every few
+///     minutes.
 /// </summary>
 internal sealed class EmoteFeature : IFeature
 {
     internal const string FeatureId = "emotes";
     private const double SecondsBetweenReloads = 300d;
-    private static readonly EmoteService[] Services = (EmoteService[])Enum.GetValues(typeof(EmoteService));
+
+    // 7TV sends a sign of life every 45 seconds, BTTV none at all
+    private const double SevenTvSilence = 150d;
+    private const double BttvSilence = 86400d;
+
+    private readonly EmoteNews _bttv = new("bttv news", EmoteChanges.BttvAddress, BttvSilence);
     private readonly IClock _clock;
     private readonly List<EmoteLoad> _loads = new();
+    private readonly IReadOnlyList<PlatformFeature> _platforms;
+    private readonly Dictionary<ChatPlatform, string> _rooms = new();
+    private readonly Dictionary<string, ChatPlatform> _sets = new();
+    private readonly EmoteNews _sevenTv = new("7tv news", EmoteChanges.SevenTvAddress, SevenTvSilence);
     private double _reloadAt;
-    private string _room = "";
     private FrameRunner _runner;
 
-    internal EmoteFeature(EmoteBook book, IClock clock)
+    internal EmoteFeature(EmoteBook book, IClock clock, IReadOnlyList<PlatformFeature> platforms)
     {
         Book = book;
         Pictures = new EmotePictures(book);
         _clock = clock;
+        _platforms = platforms;
         Instance = this;
-        ModLog.Verbose($"EmoteFeature: made, emotes={book.Count}");
+        ModLog.Verbose($"EmoteFeature: made, platforms={platforms.Count}");
     }
 
     internal static EmoteFeature Instance { get; private set; }
 
     internal EmoteBook Book { get; }
     internal EmotePictures Pictures { get; }
+
+    /// For the F6 page and the tests.
+    internal string Status => $"{Book.Count} emotes, 7TV news {_sevenTv.State}, BTTV news {_bttv.State}";
 
     public string Id => FeatureId;
 
@@ -55,7 +71,7 @@ internal sealed class EmoteFeature : IFeature
 
     public bool Start()
     {
-        Load("");
+        Reload();
         _runner = FrameRunner.Create("KyStreamerChat Emotes", Tick);
         ModLog.State("emotes", "stopped", "started", $"lists asked for {_loads.Count}");
         return _runner != null;
@@ -65,51 +81,126 @@ internal sealed class EmoteFeature : IFeature
     {
         bool stopped = _runner == null || _runner.Stop();
         _runner = null;
-        _loads.ForEach(l => l.Stop());
-        _loads.Clear();
-        _room = "";
+        Drop(_ => true);
+        _rooms.Clear();
+        _sets.Clear();
+        Listen(_clock.Now);
+        _sevenTv.Tick(_clock.Now);
+        _bttv.Tick(_clock.Now);
         Book.Clear();
         Pictures.Clear();
         ModLog.State("emotes", "started", "stopped", $"runner stopped {stopped}");
         return stopped;
     }
 
+    /// Loads every list again. Returns how many are on their way.
+    internal int Reload()
+    {
+        Drop(_ => true);
+        Load(ChatPlatform.Game, "");
+        foreach (KeyValuePair<ChatPlatform, string> room in _rooms.Where(r => r.Value.Length > 0))
+        {
+            Load(room.Key, room.Value);
+        }
+
+        _reloadAt = _clock.Now + SecondsBetweenReloads;
+        ModLog.Verbose($"EmoteFeature.Reload: loading={_loads.Count}");
+        return _loads.Count;
+    }
+
+    /// What a live message of 7TV or BTTV changes. Also the way in for the tests. Returns how many emotes changed.
+    internal int Hear(EmoteService service, string message)
+    {
+        List<EmoteChange> changes = new();
+        try
+        {
+            JsonValue json = JsonReader.Read(message);
+            changes = service == EmoteService.SevenTv ? EmoteChanges.SevenTv(json) : EmoteChanges.Bttv(json);
+        }
+        catch (FormatException ex)
+        {
+            ModLog.Verbose($"EmoteFeature.Hear: not readable - {ex.GetType().FullName}: {ex.Message}");
+        }
+
+        foreach (EmoteChange change in changes)
+        {
+            ChatPlatform owner = _sets.TryGetValue(change.Source, out ChatPlatform known) ? known : ChatPlatform.Twitch;
+            Book.Apply(change, owner);
+            ModLog.Info($"Emotes: {service} changed {change.Added?.Name ?? change.NewName} ({change.Id})");
+        }
+
+        ModLog.Verbose($"EmoteFeature.Hear: {service}, length={message.Length}, changes={changes.Count}");
+        return changes.Count;
+    }
+
     private void Tick()
     {
         double now = _clock.Now;
-        string room = TwitchFeature.Instance.RoomId;
-        if (room != _room)
+        foreach (PlatformFeature platform in _platforms)
         {
-            _room = room;
-            Book.ForgetChannel();
-            _loads.FindAll(l => l.OfChannel).ForEach(l => l.Stop());
-            _loads.RemoveAll(l => l.OfChannel);
-            _reloadAt = now;
+            Follow(platform.Platform, platform.RoomId);
         }
 
-        if (_room.Length > 0 && now >= _reloadAt && !_loads.Exists(l => l.OfChannel))
+        if (now >= _reloadAt)
         {
-            _reloadAt = now + SecondsBetweenReloads;
-            Load(_room);
+            Reload();
         }
 
         Collect(now);
+        Listen(now);
+        foreach (string message in _sevenTv.Tick(now))
+        {
+            Hear(EmoteService.SevenTv, message);
+        }
+
+        foreach (string message in _bttv.Tick(now))
+        {
+            Hear(EmoteService.Bttv, message);
+        }
+
         Pictures.Tick();
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmoteFeature.Tick", RuleLog.DetailSeconds,
-                $"EmoteFeature.Tick: room={_room}, loading={_loads.Count}, emotes={Book.Count}");
+                $"EmoteFeature.Tick: loading={_loads.Count}, {Status}");
         }
     }
 
-    private void Load(string room)
+    // another channel on this platform: its emotes instead of the old ones
+    private void Follow(ChatPlatform platform, string room)
     {
-        foreach (EmoteService service in Services)
+        string before = _rooms.TryGetValue(platform, out string known) ? known : "";
+        if (before != room)
         {
-            _loads.Add(new EmoteLoad(service, room));
+            _rooms[platform] = room;
+            Drop(l => l.Owner == platform);
+            _sets.Where(s => s.Value == platform).Select(s => s.Key).ToList().ForEach(s => _sets.Remove(s));
+            Book.Forget(platform);
+            Load(platform, room);
         }
 
-        ModLog.Verbose($"EmoteFeature.Load: room={room}, loading={_loads.Count}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"EmoteFeature.Follow {platform}", RuleLog.DetailSeconds,
+                $"EmoteFeature.Follow: {platform}, room '{room}', changed={before != room}");
+        }
+    }
+
+    private void Load(ChatPlatform owner, string room)
+    {
+        if (owner == ChatPlatform.Game || room.Length > 0)
+        {
+            _loads.AddRange(EmoteAddresses.ServicesFor(owner).Select(s => new EmoteLoad(s, owner, room)));
+        }
+
+        ModLog.Verbose($"EmoteFeature.Load: {owner}, room='{room}', loading={_loads.Count}");
+    }
+
+    private void Drop(Predicate<EmoteLoad> which)
+    {
+        _loads.FindAll(which).ForEach(l => l.Stop());
+        int dropped = _loads.RemoveAll(which);
+        ModLog.Verbose($"EmoteFeature.Drop: {dropped}, left={_loads.Count}");
     }
 
     private void Collect(double now)
@@ -119,15 +210,32 @@ internal sealed class EmoteFeature : IFeature
             EmoteLoad load = _loads[i];
             if (load.Tick(now))
             {
-                int kept = Book.Set(load.Service, load.OfChannel, load.Emotes);
+                int kept = Book.Set(load.Service, load.Owner, load.List.Emotes);
                 _loads.RemoveAt(i);
-                ModLog.Info($"Emotes: {load.Service} {(load.OfChannel ? "channel" : "global")} - {kept}");
+                if (load.Owner != ChatPlatform.Game && load.List.SetId.Length > 0)
+                {
+                    _sets[load.List.SetId] = load.Owner;
+                }
+
+                ModLog.Info($"Emotes: {load.Service} {load.Owner} - {kept}");
             }
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmoteFeature.Collect", RuleLog.DetailSeconds, $"EmoteFeature.Collect: left={_loads.Count}");
+        }
+    }
+
+    private void Listen(double now)
+    {
+        string twitch = _rooms.TryGetValue(ChatPlatform.Twitch, out string room) ? room : "";
+        bool changed = _sevenTv.Want(_sets.Keys.OrderBy(s => s).Select(EmoteChanges.SevenTvAsk).ToArray(), now);
+        changed |= _bttv.Want(twitch.Length > 0 ? new[] { EmoteChanges.BttvAsk(twitch) } : Array.Empty<string>(), now);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EmoteFeature.Listen", RuleLog.DetailSeconds,
+                $"EmoteFeature.Listen: 7TV sets={_sets.Count}, Twitch room '{twitch}', changed={changed}");
         }
     }
 }

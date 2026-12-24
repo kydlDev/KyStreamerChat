@@ -122,6 +122,42 @@ public class CoreTests
         Assert.That(() => new DeferredLog(null), Throws.ArgumentNullException);
     }
 
+    [Test]
+    public void Watch_CallsAConnectionDead_AfterItsSilence()
+    {
+        ConnectionWatch watch = new(100d);
+        watch.Opening(10d);
+        Assert.That(watch.IsSilent(10d + ConnectionWatch.LongestOpening), Is.False);
+        Assert.That(watch.IsSilent(10.1d + ConnectionWatch.LongestOpening), Is.True, "opening has its own limit");
+        watch.Heard(20d);
+        Assert.That(watch.IsSilent(120d), Is.False);
+        Assert.That(watch.IsSilent(120.1d), Is.True);
+    }
+
+    [Test]
+    public void Watch_WaitsLongerAfterEveryFailure_AndStartsOver()
+    {
+        ConnectionWatch watch = new(100d);
+        Assert.That(watch.MayOpen(0d), Is.True);
+        Assert.That(watch.Lost(10d), Is.EqualTo(2d));
+        Assert.That(watch.MayOpen(11.9d), Is.False);
+        Assert.That(watch.MayOpen(12d), Is.True);
+        Assert.That(watch.Lost(12d), Is.EqualTo(4d));
+        watch.Worked();
+        Assert.That(watch.Lost(20d), Is.EqualTo(2d));
+        watch.StartOver(20d);
+        Assert.That(watch.RetryAt, Is.EqualTo(20d));
+        Assert.That(watch.MayOpen(20d), Is.True);
+    }
+
+    [Test]
+    public void LeftTask_IsLookedAt()
+    {
+        Assert.That(LeftTasks.Leave(null), Is.False);
+        Assert.That(LeftTasks.Leave(System.Threading.Tasks.Task.CompletedTask), Is.False);
+        Assert.That(LeftTasks.Leave(new System.Threading.Tasks.TaskCompletionSource<int>().Task), Is.True);
+    }
+
     private static void OnAnotherThread(ThreadStart work)
     {
         Thread thread = new(work);
