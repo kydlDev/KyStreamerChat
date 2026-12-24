@@ -18,6 +18,7 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 /// </summary>
 internal sealed class ChatBoxView
 {
+    private const float Grey = 0.12f;
     private const float LeastSide = 40f;
     private const float Padding = 6f;
     private const float PercentToAlpha = 0.01f;
@@ -50,8 +51,7 @@ internal sealed class ChatBoxView
         _canvas.transform.SetParent(chat.m_chatWindow.parent, false);
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = chat.m_chatWindow.GetComponent<Canvas>().sortingOrder - 1;
-        var root = new GameObject("KyStreamerChat box", typeof(RectTransform), typeof(CanvasGroup), typeof(Image),
-            typeof(RectMask2D));
+        var root = new GameObject("KyStreamerChat box", typeof(RectTransform), typeof(CanvasGroup), typeof(RectMask2D));
         _box = (RectTransform)root.transform;
         _box.SetParent(_canvas.transform, false);
         _box.anchorMin = Vector2.zero; // measured from the lower left corner of the screen
@@ -60,8 +60,7 @@ internal sealed class ChatBoxView
         _group = root.GetComponent<CanvasGroup>();
         _group.blocksRaycasts = false;
         _group.interactable = false;
-        _background = root.GetComponent<Image>();
-        _background.raycastTarget = false;
+        _background = AddBackground(_box);
         _text = AddText(_box, chat.m_output);
         _emotes = new EmoteLayer(_text, pictures);
         ModLog.Verbose($"ChatBoxView: made, order={_canvas.sortingOrder}, scale={_gameScale.scaleFactor}, " +
@@ -124,7 +123,7 @@ internal sealed class ChatBoxView
         _box.sizeDelta = new Vector2(place.Width, place.Height);
         _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
-        _background.color = new Color(0f, 0f, 0f, backgroundPercent * PercentToAlpha);
+        _background.color = new Color(Grey, Grey, Grey, backgroundPercent * PercentToAlpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
@@ -133,8 +132,9 @@ internal sealed class ChatBoxView
         return place;
     }
 
-    /// Every frame, after Place: puts the emotes where the text left room for them, and lets them move.
-    internal int ShowEmotes(float size, double seconds)
+    /// Every frame, after Place: puts the emotes where the text left room for them, and lets them move. The background
+    /// is as high as the lines; <c>whole</c> fills the box, so the player sees its size while the F6 menu is open.
+    internal int Arrange(float size, double seconds, bool whole)
     {
         (Vector2, float, float, string) arranged = (_box.sizeDelta, _text.fontSize, size, _text.text);
         if (_arranged != arranged)
@@ -145,10 +145,14 @@ internal sealed class ChatBoxView
             _emotes.Arrange(size);
         }
 
+        float lines = _text.textInfo.characterCount > 0 ? _text.renderedHeight + Padding * 2f : 0f;
+        float height = whole ? _box.sizeDelta.y : Mathf.Min(lines, _box.sizeDelta.y);
+        _background.rectTransform.sizeDelta = new Vector2(0f, height);
         int shown = _emotes.Animate(seconds);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatBoxView.ShowEmotes", RuleLog.DetailSeconds, $"ChatBoxView.ShowEmotes: shown={shown}");
+            ModLog.Every("ChatBoxView.Arrange", RuleLog.DetailSeconds,
+                $"ChatBoxView.Arrange: emotes={shown}, background height={height:0}");
         }
 
         return shown;
@@ -164,6 +168,20 @@ internal sealed class ChatBoxView
 
         ModLog.Verbose($"ChatBoxView.Destroy: was alive={alive}");
         return alive;
+    }
+
+    private static Image AddBackground(RectTransform box)
+    {
+        Image image = new GameObject("Background", typeof(RectTransform)).AddComponent<Image>();
+        RectTransform area = image.rectTransform;
+        area.SetParent(box, false);
+        area.anchorMin = Vector2.zero; // as wide as the box, and it grows up from the newest line
+        area.anchorMax = Vector2.right;
+        area.pivot = Vector2.zero;
+        area.sizeDelta = Vector2.zero;
+        image.raycastTarget = false;
+        ModLog.Verbose($"ChatBoxView.AddBackground: under {box.name}");
+        return image;
     }
 
     private static TextMeshProUGUI AddText(RectTransform box, TextMeshProUGUI gameText)

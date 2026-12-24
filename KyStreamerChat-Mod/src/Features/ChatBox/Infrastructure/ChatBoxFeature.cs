@@ -132,7 +132,7 @@ internal sealed class ChatBoxFeature : IFeature
         {
             Refresh(choosing);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value, ModSettings.Background.Value);
-            _view.ShowEmotes(EmoteSize(), _clock.Now);
+            _view.Arrange(EmoteSize(), _clock.Now, choosing);
         }
 
         bool set = _view.SetAlpha(visible ? alpha : 0f);

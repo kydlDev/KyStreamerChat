@@ -20,7 +20,7 @@ internal static class ModSettings
     private const int DefaultTextSize = 18, LeastTextSize = 10, MostTextSize = 48;
     private const int LeastPercent = 30, MostPercent = 400;
     private const int MostAcross = 1920, MostUp = 1080;
-    private const int Opaque = 100;
+    private const int Opaque = 100, DefaultBackground = 40;
     private const int DefaultEmoteSize = 140, LeastEmoteSize = 50, MostEmoteSize = 300;
     private const int LeastMessages = 5, MostKept = 200;
 
@@ -131,8 +131,8 @@ internal static class ModSettings
                 MostAcross));
         MoveUp = c.Bind(section, "Move Up", 0,
             Range("Moves the box up, negative numbers down. It never leaves the screen.", -MostUp, MostUp));
-        Background = c.Bind(section, "Background", 0,
-            Range("How dark the background of the box is, in percent. 0: no background.", 0, Opaque));
+        Background = c.Bind(section, "Background", DefaultBackground,
+            Range("How strong the grey behind the text is, in percent. 0: no background.", 0, Opaque));
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

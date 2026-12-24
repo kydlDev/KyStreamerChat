@@ -69,7 +69,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Chat Box/Background": 60
+        "Chat Box/Background": 0
       }
     },
     {
@@ -78,7 +78,7 @@
     {
       "do": "setConfig",
       "values": {
-        "Chat Box/Background": 0,
+        "Chat Box/Background": 40,
         "Chat Box/Text Size": 28,
         "Chat Box/Width": 150,
         "Chat Box/Height": 150
