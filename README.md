@@ -9,6 +9,7 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 - BTTV, 7TV and FFZ emotes, still and animated, and the platforms' own emotes. The lists are kept up to date while you play
 - Typed smileys such as `<3` and `:)` are shown as pictures on every platform
 - An icon before every name shows where the viewer writes, a green sword marks the moderators, and a golden star marks subscribers (members on YouTube)
+- Subscriptions, gifted subscriptions and donations (paid messages, bits, Kicks) stand out with a purple strip, so nobody is missed. A gift is one line with the number
 - A message that tags the streamer (`@name`) or answers the streamer gets a golden strip, so it stands out
 - A Status page in the F6 menu shows whether every chat is connected, and has a button to load the emotes again
 - A light grey behind the text and a dark plate behind every name, both as strong as you like
@@ -37,11 +38,14 @@ YouTube has a chat only while the channel is live. The emotes of a channel come 
 | Chat Box | Fade Out | Always visible | How long the chat stays after the newest message |
 | Chat Box | Text Size | 18 | Size of the text (10 to 48) |
 | Chat Box | Width, Height | 100 | Size of the box in percent of Valheim's chat (30 to 400) |
+| Chat Box | Rows | 0 | How many rows of text the box shows (up to 50); 0 lets Height decide. Not used in the layout Tabs |
 | Chat Box | Move Right, Move Up | 0 | Moves the box; negative numbers go left and down |
 | Chat Box | Background | 40 | How strong the grey behind the text is, in percent; 0 is none |
 | Chat Box | Name Background | 60 | How strong the dark plate behind a name is, in percent; 0 is none |
 | Chat Box | Mention Highlight | 45 | How strong the golden strip is behind a message for the streamer, in percent; 0 is none |
-| Chat Box | Icons | true | The platform before every name, a green sword for moderators, a golden star for subscribers |
+| Chat Box | Subscriptions And Donations | true | Shows when somebody subscribes, gifts subscriptions or donates |
+| Chat Box | Support Highlight | 60 | How strong the purple strip behind such a line is, in percent; 0 is none |
+| Chat Box | Icons | true | The platform before every name, a green sword for moderators, a golden star for subscribers, a heart for gifts and donations |
 | Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |
 | Emotes | Animated | true | Off: emotes that move stand still |
 | Emotes | Size | 140 | Height of an emote in percent of the text (50 to 300) |
