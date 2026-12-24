@@ -8,6 +8,8 @@ namespace KyStreamerChat.Tests.Unit;
 [TestFixture]
 public class ChatLogTests
 {
+    private const string Ann = "<link=\"name\"><color=#FFFFFF><b>Ann</b></color>:</link> ";
+
     private static ChatMessage Message(string text, ChatPlatform platform = ChatPlatform.Twitch, string id = "",
         string user = "", double at = 0d)
     {
@@ -124,7 +126,7 @@ public class ChatLogTests
         log.Add(Message("hi"));
         log.Add(Message("there"));
         Assert.That(ChatLines.Build(log.Messages, false),
-            Is.EqualTo("<color=#FFFFFF><b>Ann</b></color>: hi\n<color=#FFFFFF><b>Ann</b></color>: there"));
+            Is.EqualTo(Ann + "hi\n" + Ann + "there"));
     }
 
     [Test]
@@ -132,7 +134,8 @@ public class ChatLogTests
     {
         ChatLog log = new();
         log.Add(Message("hi", ChatPlatform.Kick));
-        Assert.That(ChatLines.Build(log.Messages, false, m => $"[{m.Platform}] "), Does.StartWith("[Kick] <color="));
+        Assert.That(ChatLines.Build(log.Messages, false, m => $"[{m.Platform}] "), Does.StartWith("[Kick] " +
+            "<link=\"name\"><color="));
     }
 
     [Test]

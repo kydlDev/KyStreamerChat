@@ -115,6 +115,13 @@ internal static class ModTestHooks
         return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Emotes;
     }
 
+    /// How many names have a dark plate behind them now.
+    [TestHook("KyStreamerChat.box.names")]
+    private static int NamesShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Names;
+    }
+
     /// The text the chat box holds now.
     [TestHook("KyStreamerChat.box.text")]
     private static string BoxText()

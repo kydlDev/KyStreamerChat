@@ -94,6 +94,12 @@
       "label": "the pictures of the messages are drawn"
     },
     {
+      "do": "hook",
+      "name": "KyStreamerChat.box.names",
+      "expect": 9,
+      "label": "a dark plate behind every name"
+    },
+    {
       "do": "picture"
     },
     {

@@ -132,7 +132,8 @@ internal sealed class ChatBoxFeature : IFeature
         if (visible)
         {
             Refresh(choosing);
-            _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value, ModSettings.Background.Value);
+            _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value,
+                (ModSettings.Background.Value, ModSettings.NameBackground.Value));
             _view.Arrange(EmoteSize(), _clock.Now, choosing);
         }
 

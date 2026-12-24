@@ -39,6 +39,7 @@ internal sealed class ChatBoxView
     private readonly Canvas _gameScale;
     private readonly CanvasGroup _group;
     private readonly TMP_InputField _input;
+    private readonly NameLayer _names;
     private readonly TextMeshProUGUI _text;
     private (Vector2, float, float, string) _arranged;
 
@@ -62,6 +63,7 @@ internal sealed class ChatBoxView
         _group.interactable = false;
         _background = AddBackground(_box);
         _text = AddText(_box, chat.m_output);
+        _names = new NameLayer(_text);
         _emotes = new EmoteLayer(_text, pictures);
         ModLog.Verbose($"ChatBoxView: made, order={_canvas.sortingOrder}, scale={_gameScale.scaleFactor}, " +
                        $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, game chat " +
@@ -80,6 +82,7 @@ internal sealed class ChatBoxView
 
     internal string Text => _text.text;
     internal int Emotes => _emotes.Count;
+    internal int Names => _names.Count;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
@@ -116,14 +119,15 @@ internal sealed class ChatBoxView
     }
 
     /// Puts the box where the player wants it. Returns the place on the screen.
-    internal BoxRect Place(bool above, BoxWishes wishes, int textSize, int backgroundPercent)
+    internal BoxRect Place(bool above, BoxWishes wishes, int textSize, (int Background, int Names) percent)
     {
         _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
         _box.sizeDelta = new Vector2(place.Width, place.Height);
         _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
-        _background.color = new Color(Grey, Grey, Grey, backgroundPercent * PercentToAlpha);
+        _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
+        _names.SetAlpha(percent.Names * PercentToAlpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
@@ -143,6 +147,7 @@ internal sealed class ChatBoxView
             _text.lineSpacing = Mathf.Max(0f, size - RoomyLine) * HundredthsOfText;
             _text.ForceMeshUpdate(true);
             _emotes.Arrange(size);
+            _names.Arrange();
         }
 
         float lines = _text.textInfo.characterCount > 0 ? _text.renderedHeight + Padding * 2f : 0f;

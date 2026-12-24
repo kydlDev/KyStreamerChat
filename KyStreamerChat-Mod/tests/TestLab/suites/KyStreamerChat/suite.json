@@ -81,6 +81,12 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
+      "key": "Name Background",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
       "key": "Messages",
       "value": "50"
     },

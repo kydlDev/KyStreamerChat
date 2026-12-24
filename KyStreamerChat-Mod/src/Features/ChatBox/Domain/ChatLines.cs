@@ -9,6 +9,9 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 /// <summary>Builds the text of the chat box: one line per message, oldest first, the name in its colour.</summary>
 internal static class ChatLines
 {
+    /// Marks a name in the text, so the box finds it and draws a dark plate behind it.
+    internal const string NameLink = "name";
+
     /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>before</c> writes the
     /// icons before a name, <c>said</c> turns the words of a viewer into pictures; null = no icons, only words.
     internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines,
@@ -60,7 +63,8 @@ internal static class ChatLines
             string icons = before == null ? "" : before(message);
             string colour = NameColour.Of(message.Colour, message.Author);
             string words = said == null ? TextCleaner.Clean(message.Text) : said(message);
-            line = $"{icons}<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>: {words}";
+            string name = $"<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>:";
+            line = $"{icons}<link=\"{NameLink}\">{name}</link> {words}";
         }
 
         if (RuleLog.IsOn())

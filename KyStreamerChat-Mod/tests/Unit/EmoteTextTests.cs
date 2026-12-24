@@ -94,6 +94,7 @@ public class EmoteTextTests
         Assert.That(EmoteText.Icon(null), Is.Empty);
     }
 
+    [TestCase("name", new int[0])]
     [TestCase("1", new[] { 1 })]
     [TestCase("1,3,3", new[] { 1, 3, 3 })]
     [TestCase("https://x", new int[0])]
@@ -114,7 +115,7 @@ public class EmoteTextTests
         log.Add(new ChatMessage { Platform = ChatPlatform.Twitch, Author = "Kappa", Colour = "#FFFFFF", Text = "Kapp" +
             "a" });
         Assert.That(ChatLines.Build(log.Messages, true, null, m => Write(m.Text)),
-            Is.EqualTo("Kappa\n<color=#FFFFFF><b>Kappa</b></color>: " + Room("1", "0.5")));
+            Is.EqualTo("Kappa\n<link=\"name\"><color=#FFFFFF><b>Kappa</b></color>:</link> " + Room("1", "0.5")));
     }
 
     [Test]
