@@ -1,0 +1,113 @@
+{
+  "name": "layouts",
+  "description": "The three layouts and the views of Tabs (D-005); the game chat is there while the player types",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Viewer3;id=m3;user-id=3 :v3!v@v PRIVMSG #lab :layout message"
+      },
+      "expect": "Message",
+      "label": "a viewer writes"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Layout": "AboveGameChat"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True, gameHidden=False, above=True"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Layout": "Tabs",
+        "Chat Box/Tab View": "StreamerChatOnly"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True, gameHidden=True, above=False, gameLines=False"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Tab View": "AllChats"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "gameHidden=True, above=False, gameLines=True"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Tab View": "GameChatOnly"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=False, stream=False, gameHidden=False"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Layout": "InPlaceOfGameChat",
+        "Chat Box/Tab View": "AllChats"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True, gameHidden=False, above=False, gameLines=False"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

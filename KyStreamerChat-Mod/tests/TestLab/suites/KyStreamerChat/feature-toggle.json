@@ -1,6 +1,6 @@
 {
   "name": "feature-toggle",
-  "description": "Enable Mod off stops every feature and removes its hub tab (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
+  "description": "Enable Mod off stops every feature, on starts them again (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
   "steps": [
     {
@@ -10,19 +10,76 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "hook",
-      "name": "KyStreamerChat.featureRunning",
-      "args": {
-        "id": "example"
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "chat-box"
+        },
+        "expect": true
       },
-      "expect": true,
-      "label": "running at start"
+      "timeout": 5
     },
     {
-      "do": "hook",
-      "name": "KyStreamerChat.exampleTab",
-      "expect": true,
-      "label": "tab registered"
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "twitch"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Twitch": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "twitch"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "chat-box"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Twitch": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "twitch"
+        },
+        "expect": true
+      },
+      "timeout": 5
     },
     {
       "do": "setConfig",
@@ -36,26 +93,32 @@
         "check": "hook",
         "name": "KyStreamerChat.featureRunning",
         "args": {
-          "id": "example"
+          "id": "chat-box"
         },
         "expect": false
       },
       "timeout": 5
     },
     {
-      "do": "hook",
-      "name": "KyStreamerChat.exampleTab",
-      "expect": false,
-      "label": "tab removed while off"
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "twitch"
+        },
+        "expect": false
+      },
+      "timeout": 5
     },
     {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.KyStreamerChat"
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "expect": "no box"
       },
-      "notContains": "example",
-      "label": "hub lists no example tab"
+      "timeout": 5
     },
     {
       "do": "setConfig",
@@ -69,22 +132,34 @@
         "check": "hook",
         "name": "KyStreamerChat.featureRunning",
         "args": {
-          "id": "example"
+          "id": "chat-box"
         },
         "expect": true
       },
       "timeout": 5
     },
     {
-      "do": "hook",
-      "name": "KyStreamerChat.exampleTab",
-      "expect": true,
-      "label": "tab back"
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.featureRunning",
+        "args": {
+          "id": "twitch"
+        },
+        "expect": true
+      },
+      "timeout": 5
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "KyStreamerChat"

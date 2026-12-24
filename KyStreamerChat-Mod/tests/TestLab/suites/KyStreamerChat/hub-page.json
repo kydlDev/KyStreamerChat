@@ -37,23 +37,8 @@
       "args": {
         "mod": "com.kydldev.KyStreamerChat"
       },
-      "contains": "example",
-      "label": "example tab"
-    },
-    {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.KyStreamerChat"
-      },
       "contains": "settings",
       "label": "settings tab"
-    },
-    {
-      "do": "check",
-      "check": "uiVisible",
-      "text": "Example",
-      "label": "the example page is drawn"
     },
     {
       "do": "hook",
@@ -68,10 +53,16 @@
       },
       "timeout": 5
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "KyStreamerChat"

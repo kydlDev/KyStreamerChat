@@ -1,0 +1,154 @@
+// ChatLogTests.cs - unit tests of the message list and the text the chat box shows.
+
+using KyStreamerChat.Features.ChatBox.Domain;
+using NUnit.Framework;
+
+namespace KyStreamerChat.Tests.Unit;
+
+/// <summary>Unit tests of the message list and the text the chat box shows.</summary>
+[TestFixture]
+public class ChatLogTests
+{
+    private static ChatMessage Message(string text, ChatPlatform platform = ChatPlatform.Twitch, string id = "",
+        string user = "", double at = 0d)
+    {
+        return new ChatMessage
+        {
+            Platform = platform, Id = id, UserId = user, Author = "Ann", Colour = "#FFFFFF", Text = text, At = at
+        };
+    }
+
+    [Test]
+    public void Add_KeepsTheOrder_AndCountsTheChange()
+    {
+        ChatLog log = new();
+        Assert.That(log.Add(Message("a")), Is.EqualTo(1));
+        Assert.That(log.Add(Message("b")), Is.EqualTo(2));
+        Assert.That(log.Messages[0].Text + log.Messages[1].Text, Is.EqualTo("ab"));
+        Assert.That(log.Version, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void Add_WithoutAMessage_IsAMistake()
+    {
+        Assert.That(() => new ChatLog().Add(null), Throws.ArgumentNullException);
+    }
+
+    [Test]
+    public void Add_DropsTheOldestOverTheLimit()
+    {
+        ChatLog log = new();
+        log.SetCapacity(2);
+        log.Add(Message("a"));
+        log.Add(Message("b"));
+        Assert.That(log.Add(Message("c")), Is.EqualTo(2));
+        Assert.That(log.Messages[0].Text, Is.EqualTo("b"));
+    }
+
+    [Test]
+    public void SetCapacity_DropsNow_AndNeverGoesBelowOne()
+    {
+        ChatLog log = new();
+        log.Add(Message("a"));
+        log.Add(Message("b"));
+        int version = log.Version;
+        Assert.That(log.SetCapacity(0), Is.EqualTo(1));
+        Assert.That(log.Version, Is.GreaterThan(version));
+        Assert.That(log.Messages[0].Text, Is.EqualTo("b"));
+    }
+
+    [Test]
+    public void SetCapacity_ThatFits_ChangesNothing()
+    {
+        ChatLog log = new();
+        log.Add(Message("a"));
+        int version = log.Version;
+        Assert.That(log.SetCapacity(1), Is.Zero);
+        Assert.That(log.Version, Is.EqualTo(version));
+    }
+
+    [Test]
+    public void RemoveMessage_TakesOnlyThatMessageOfThatPlatform()
+    {
+        ChatLog log = new();
+        log.Add(Message("twitch", id: "7"));
+        log.Add(Message("kick", ChatPlatform.Kick, "7"));
+        log.Add(Message("other", id: "8"));
+        int version = log.Version;
+        Assert.That(log.RemoveMessage(ChatPlatform.Twitch, "7"), Is.EqualTo(1));
+        Assert.That(log.Messages, Has.Count.EqualTo(2));
+        Assert.That(log.Version, Is.EqualTo(version + 1));
+    }
+
+    [Test]
+    public void RemoveMessage_ThatIsGoneAlready_ChangesNothing()
+    {
+        ChatLog log = new();
+        log.Add(Message("a", id: "1"));
+        int version = log.Version;
+        Assert.That(log.RemoveMessage(ChatPlatform.Twitch, "2"), Is.Zero);
+        Assert.That(log.Version, Is.EqualTo(version));
+    }
+
+    [Test]
+    public void RemoveUser_TakesAllOfThatUser()
+    {
+        ChatLog log = new();
+        log.Add(Message("a", user: "5"));
+        log.Add(Message("b", user: "6"));
+        log.Add(Message("c", user: "5"));
+        log.Add(Message("d", ChatPlatform.Kick, user: "5"));
+        Assert.That(log.RemoveUser(ChatPlatform.Twitch, "5"), Is.EqualTo(2));
+        Assert.That(log.Messages, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void RemovePlatform_LeavesTheOthers()
+    {
+        ChatLog log = new();
+        log.Add(Message("a"));
+        log.Add(Message("b", ChatPlatform.YouTube));
+        Assert.That(log.RemovePlatform(ChatPlatform.Twitch), Is.EqualTo(1));
+        Assert.That(log.Messages[0].Platform, Is.EqualTo(ChatPlatform.YouTube));
+    }
+
+    [Test]
+    public void Lines_ShowNameColourAndText_OnePerLine()
+    {
+        ChatLog log = new();
+        log.Add(Message("hi"));
+        log.Add(Message("there"));
+        Assert.That(ChatLines.Build(log.Messages, false, false),
+            Is.EqualTo("<color=#FFFFFF>Ann</color>: hi\n<color=#FFFFFF>Ann</color>: there"));
+    }
+
+    [Test]
+    public void Lines_NameThePlatform_WhenAsked()
+    {
+        ChatLog log = new();
+        log.Add(Message("hi", ChatPlatform.Kick));
+        Assert.That(ChatLines.Build(log.Messages, false, true), Does.StartWith("[Kick] <color="));
+    }
+
+    [Test]
+    public void Lines_ShowTheGameChatOnlyWhenAsked_AsTheGameWroteIt()
+    {
+        ChatLog log = new();
+        log.Add(Message("<color=orange>Bob</color>: hey", ChatPlatform.Game));
+        log.Add(Message("hi"));
+        Assert.That(ChatLines.Build(log.Messages, false, false), Does.Not.Contain("Bob"));
+        Assert.That(ChatLines.Build(log.Messages, true, false), Does.StartWith("<color=orange>Bob</color>: hey\n"));
+    }
+
+    [Test]
+    public void NewestAt_IsTheNewestShownMessage()
+    {
+        ChatLog log = new();
+        Assert.That(ChatLines.NewestAt(log.Messages, true), Is.EqualTo(double.NegativeInfinity));
+        log.Add(Message("a", at: 3d));
+        log.Add(Message("b", at: 5d));
+        log.Add(Message("c", ChatPlatform.Game, at: 9d));
+        Assert.That(ChatLines.NewestAt(log.Messages, false), Is.EqualTo(5d));
+        Assert.That(ChatLines.NewestAt(log.Messages, true), Is.EqualTo(9d));
+    }
+}

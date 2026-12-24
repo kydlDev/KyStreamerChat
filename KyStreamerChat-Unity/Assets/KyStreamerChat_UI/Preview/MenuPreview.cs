@@ -2,6 +2,7 @@
 
 using KydlCore.Ui;
 using UnityEngine;
+using UnityEngine.UIElements;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -27,11 +28,9 @@ namespace KyStreamerChat.Ui
             if (root == null) { Debug.LogError("[MenuPreview] UI Toolkit panel could not be made"); return; }
             // in game the hub (KydlCore) draws the window around a tab page; the preview draws a plain window with the
             // same kit
-            var window = UiKit.Window(UiText.English("kystreamerchat_menu_title"), UiText.English("kystreamerchat_men" +
-                "u_" +
-                "footer"), () => Debug.Log("[MenuPreview] close pressed"), out UiScroll body);
-            body.Content.Add(ExampleTabView.Build(UiText.English, new ExamplePage(5f, 0f, 10f, v => UiLog.Verbose("Me" +
-                "nuPreview: example value " + v))));
+            (VisualElement window, UiScroll body) = UiKit.Window(UiText.English("kystreamerchat_menu_title"),
+                UiText.English("kystreamerchat_menu_footer"), () => Debug.Log("[MenuPreview] close pressed"));
+            body.Content.Add(UiKit.TextLabel(UiText.English("kystreamerchat_box_sample"), TextRole.Body));
             root.Add(window);
             Debug.Log("[MenuPreview] KyStreamerChat menu shown");
         }

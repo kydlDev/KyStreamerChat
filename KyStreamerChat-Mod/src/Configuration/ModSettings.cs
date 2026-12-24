@@ -2,6 +2,7 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Configuration;
 
@@ -15,19 +16,32 @@ namespace KyStreamerChat.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
-    internal static readonly Tunable<float> ExampleSpeed = new("Example", "ExampleSpeed", 1f, 0f, 10f,
-        "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
-        "ModSettings.ExampleSpeed.Value.");
+    private const int DefaultTextSize = 18, LeastTextSize = 10, MostTextSize = 48;
+    private const int LeastPercent = 30, MostPercent = 400;
+    private const int MostAcross = 1920, MostUp = 1080;
+    private const int Opaque = 100;
+    private const int LeastMessages = 5, MostKept = 200;
 
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
-    // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
-    // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
-    // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
-    //   public static ConfigEntry<bool> ColoursEnable; // bound in General as "Enable Colours" with the value of the
-    //   old Colours Enable entry; on only when On && ColoursEnable.Value
+    internal static ConfigEntry<bool> EnableTwitch { get; private set; }
+
+    // [Chat Box]
+    internal static ConfigEntry<ChatLayout> Layout { get; private set; }
+    internal static ConfigEntry<ChatView> TabView { get; private set; }
+    internal static ConfigEntry<FadeDelay> FadeOut { get; private set; }
+    internal static ConfigEntry<int> TextSize { get; private set; }
+    internal static ConfigEntry<int> Width { get; private set; }
+    internal static ConfigEntry<int> Height { get; private set; }
+    internal static ConfigEntry<int> MoveRight { get; private set; }
+    internal static ConfigEntry<int> MoveUp { get; private set; }
+    internal static ConfigEntry<int> Background { get; private set; }
+    internal static ConfigEntry<int> MostMessages { get; private set; }
+
+    // [Twitch]
+    internal static ConfigEntry<string> TwitchChannel { get; private set; }
+
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
@@ -62,6 +76,12 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
+        EnableTwitch = c.Bind("General", "Enable Twitch", true,
+            "Shows the chat of the Twitch channel you typed in the Twitch settings.");
+        BindChatBox(c);
+        TwitchChannel = c.Bind("Twitch", "Channel", "",
+            "The name of the Twitch channel whose chat is shown, for example mychannel. No login is needed. " +
+            "Empty: no Twitch chat.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
@@ -75,5 +95,42 @@ internal static class ModSettings
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
+    }
+
+    private static void BindChatBox(ConfigFile c)
+    {
+        const string section = "Chat Box";
+        Layout = c.Bind(section, "Layout", ChatLayout.InPlaceOfGameChat,
+            "Where the stream chat is shown. InPlaceOfGameChat: where Valheim's chat is; that one comes back while " +
+            "you type or when a player writes. AboveGameChat: directly above it. Tabs: one box for both chats, Tab " +
+            "View says which of them you see.");
+        TabView = c.Bind(section, "Tab View", ChatView.AllChats,
+            "Only for the layout Tabs: which chats the box shows. Opening the game's chat always opens the game " +
+            "chat.");
+        FadeOut = c.Bind(section, "Fade Out", FadeDelay.AlwaysVisible,
+            "How long the stream chat stays on the screen after the newest message.");
+        TextSize = c.Bind(section, "Text Size", DefaultTextSize,
+            Range("The size of the text.", LeastTextSize, MostTextSize));
+        Width = c.Bind(section, "Width", BoxWishes.SameSize,
+            Range("The width of the box in percent of Valheim's chat.", LeastPercent, MostPercent));
+        Height = c.Bind(section, "Height", BoxWishes.SameSize,
+            Range("The height of the box in percent of Valheim's chat.", LeastPercent, MostPercent));
+        MoveRight = c.Bind(section, "Move Right", 0,
+            Range("Moves the box to the right, negative numbers to the left. It never leaves the screen.", -MostAcross,
+                MostAcross));
+        MoveUp = c.Bind(section, "Move Up", 0,
+            Range("Moves the box up, negative numbers down. It never leaves the screen.", -MostUp, MostUp));
+        Background = c.Bind(section, "Background", 0,
+            Range("How dark the background of the box is, in percent. 0: no background.", 0, Opaque));
+        MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
+            Range("How many messages the box keeps.", LeastMessages, MostKept));
+        ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, " +
+                       $"fade={FadeOut.Value}, textSize={TextSize.Value}");
+    }
+
+    private static ConfigDescription Range(string text, int least, int most)
+    {
+        ModLog.Verbose($"ModSettings.Range: {least} to {most} - {text}");
+        return new ConfigDescription(text, new AcceptableValueRange<int>(least, most));
     }
 }

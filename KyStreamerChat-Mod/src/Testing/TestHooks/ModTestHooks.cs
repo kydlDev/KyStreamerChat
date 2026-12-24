@@ -1,27 +1,22 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyStreamerChat suite.
 
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using KyStreamerChat.Bootstrap;
-using KyStreamerChat.Features.Example.Infrastructure;
-using KyStreamerChat.Presentation.Hub.Commands;
-using KyStreamerChat.Presentation.Hub.Registration;
+using KyStreamerChat.Features.ChatBox.Infrastructure;
+using KyStreamerChat.Features.Twitch.Infrastructure;
 
 namespace KyStreamerChat.Testing.TestHooks;
 
 /// <summary>
 ///     DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/KyStreamerChat. A hook is a static method
-///     with [TestHook("name")]; DrakesTestLab finds it by the attribute's NAME (the mod has no reference to
-///     DrakesTestLab; TestHookAttribute comes from KydlCore.dll: KydlCore.Common.TestHookAttribute,
-///     KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with "KyStreamerChat." so two mods never
-///     clash. Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a rule.
-///     Only add a hook where a normal player action or a built-in check cannot reach the behaviour. Reads return short
-///     values a suite compares with expect / contains / notContains / regex (NOT min / max: a `do: hook` step silently
-///     ignores them, PROJECT_RULES 21 - numeric limits go into `wait until`, a `check` step or `asserts`). A hook that
-///     returns false for a reason logs that reason (throttled, ModLog.IsDue): lessons\DIAGNOSTIC_LOGGING.md section 3.
+///     with [TestHook("name")]; DrakesTestLab finds it by the attribute's NAME (the mod has no reference to it). Hooks
+///     call the REAL code paths, never a copy of a rule: a chat line of a test goes the same way as a line that came
+///     over the network. Reads return short values a suite compares with expect / contains / notContains / regex.
 /// </summary>
 internal static class ModTestHooks
 {
+    private const string NoBox = "no box";
+
     /// Every test starts here: the player on the open arena spot 70 m from the lab start, facing +z, god mode on.
     [TestHook("KyStreamerChat.arena")]
     private static string Arena()
@@ -43,30 +38,40 @@ internal static class ModTestHooks
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
     }
 
-    /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("KyStreamerChat.exampleTab")]
-    private static bool ExampleTab()
+    /// Hands a raw Twitch line to the mod, as if it had just arrived. Returns what the mod made of it.
+    [TestHook("KyStreamerChat.twitch.line")]
+    private static string TwitchLine(string line)
     {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId);
+        return TwitchFeature.Instance.Handle(line).ToString();
     }
 
-    /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
-    /// e.g. "Success: clamped into range".
-    [TestHook("KyStreamerChat.example.set")]
-    private static string ExampleSet(double value)
+    /// The Twitch connection: "Open #name room=123", "Closed # room=...", "Failed ...".
+    [TestHook("KyStreamerChat.twitch.status")]
+    private static string TwitchStatus()
     {
-        if (ModInstaller.Current == null)
-        {
-            return "Failed: mod not installed";
-        }
-
-        return ExampleCommands.SetValue(ModInstaller.Current.Commands, (float)value).ToString();
+        return TwitchFeature.Instance.Status;
     }
 
-    /// EXAMPLE: the current value.
-    [TestHook("KyStreamerChat.example.value")]
-    private static double ExampleValue()
+    /// The text the chat box holds now.
+    [TestHook("KyStreamerChat.box.text")]
+    private static string BoxText()
     {
-        return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN;
+        ChatBoxView view = ChatBoxFeature.Instance.View;
+        return view == null ? NoBox : view.Text;
+    }
+
+    /// Is the box on the screen, and which chats does the plan show?
+    [TestHook("KyStreamerChat.box.state")]
+    private static string BoxState()
+    {
+        ChatBoxFeature box = ChatBoxFeature.Instance;
+        return box.View == null ? NoBox : $"visible={box.View.Alpha > 0f}, {box.Plan}";
+    }
+
+    /// Nothing of the box can be hit by the mouse.
+    [TestHook("KyStreamerChat.box.clickThrough")]
+    private static bool BoxClickThrough()
+    {
+        return ChatBoxFeature.Instance.View != null && ChatBoxFeature.Instance.View.ClickThrough;
     }
 }

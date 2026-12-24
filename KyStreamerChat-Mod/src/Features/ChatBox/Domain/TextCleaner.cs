@@ -1,0 +1,92 @@
+// TextCleaner.cs - makes the text of a viewer safe to show in the chat box.
+
+using System;
+using System.Globalization;
+using System.Text;
+using KydlCore.Core;
+
+namespace KyStreamerChat.Features.ChatBox.Domain;
+
+/// <summary>
+///     Viewers can type anything. Without this a text such as <c>&lt;size=500&gt;</c> would be read as formatting,
+///     stacked accents would run over the lines above, and a line break would push other messages out of the box.
+/// </summary>
+internal static class TextCleaner
+{
+    internal const int MostCharacters = 500;
+    private const int MostMarks = 2;
+    private const string PlainBracket = "<noparse><</noparse>";
+
+    /// The text as it can go into the box: one line, no formatting, at most MostCharacters of the viewer's characters.
+    internal static string Clean(string text)
+    {
+        string source = Shorten(text ?? "");
+        var clean = new StringBuilder(source.Length);
+        int marks = 0;
+        foreach (char c in source)
+        {
+            marks = IsMark(c) ? marks + 1 : 0;
+            if (marks <= MostMarks)
+            {
+                Append(clean, c);
+            }
+        }
+
+        string result = clean.ToString().Trim();
+        RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds,
+            $"TextCleaner.Clean: length {source.Length} -> {result.Length}");
+        return result;
+    }
+
+    private static string Shorten(string text)
+    {
+        int length = Math.Min(text.Length, MostCharacters);
+        // half of an emoji is not a character
+        if (length > 0 && length < text.Length && char.IsHighSurrogate(text[length - 1]))
+        {
+            length--;
+        }
+
+        string result = text.Substring(0, length);
+        RuleLog.Every("TextCleaner.Shorten", RuleLog.StatusSeconds,
+            $"TextCleaner.Shorten: {text.Length} -> {result.Length} characters");
+        return result;
+    }
+
+    private static void Append(StringBuilder clean, char c)
+    {
+        if (c == '<')
+        {
+            clean.Append(PlainBracket);
+        }
+        else if (char.IsControl(c) || char.IsWhiteSpace(c))
+        {
+            AppendSpace(clean);
+        }
+        else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format)
+        {
+            clean.Append(c);
+        }
+
+        RuleLog.Every("TextCleaner.Append", RuleLog.StatusSeconds, $"TextCleaner.Append: length={clean.Length}");
+    }
+
+    private static void AppendSpace(StringBuilder clean)
+    {
+        if (clean.Length > 0 && clean[clean.Length - 1] != ' ')
+        {
+            clean.Append(' ');
+        }
+
+        RuleLog.Every("TextCleaner.AppendSpace", RuleLog.StatusSeconds,
+            $"TextCleaner.AppendSpace: length={clean.Length}");
+    }
+
+    private static bool IsMark(char c)
+    {
+        UnicodeCategory kind = CharUnicodeInfo.GetUnicodeCategory(c);
+        bool mark = kind == UnicodeCategory.NonSpacingMark || kind == UnicodeCategory.EnclosingMark;
+        RuleLog.Every("TextCleaner.IsMark", RuleLog.StatusSeconds, $"TextCleaner.IsMark: {kind} -> {mark}");
+        return mark;
+    }
+}

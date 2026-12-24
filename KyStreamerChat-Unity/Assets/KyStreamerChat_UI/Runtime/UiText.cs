@@ -15,13 +15,7 @@ internal static class UiText
     {
         { "kystreamerchat_menu_title", "KyStreamerChat" },
         { "kystreamerchat_menu_footer", "Esc to close" },
-        { "kystreamerchat_tab_example", "Example" },
-        { "kystreamerchat_tab_example_section", "Example" },
-        {
-            "kystreamerchat_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its " +
-                                              "content in ExampleTabView."
-        },
-        { "kystreamerchat_tab_example_slider", "Example value" }
+        { "kystreamerchat_box_sample", "The stream chat is shown here." }
     };
 
 

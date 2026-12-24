@@ -11,7 +11,11 @@ Update this file with every feature and every new test.
 | Feature switches live (Enable Mod / Enable), no stale tabs | KydlCore.Core FeatureRegistry | - | feature-toggle | - | Automated |
 | Player config layout (Enable Mod, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
-| EXAMPLE value: clamp + owner gate | ExampleRulesTests | ExampleCommandFlowTests | example-command | - | Automated (replace) |
+| Chat box: messages, moderator deletes, clean text, name colours | ChatLogTests, ChatTextTests | - | twitch-lines | - | Unit automated; TestLab not run yet |
+| Chat box: three layouts, fading, place on the screen | ChatRulesTests | - | layouts | look of the box (user) | Unit automated; TestLab not run yet |
+| Chat box never takes a click | - | - | twitch-lines | click through it in game | TestLab not run yet |
+| Twitch: lines, channel name, retry wait | TwitchTests, CoreTests | - | twitch-lines | a real channel | Unit automated; TestLab not run yet |
+| Twitch: real connection in the game (TLS in the game's runtime) | - | - | - | - | Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

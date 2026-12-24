@@ -1,0 +1,109 @@
+{
+  "name": "twitch-lines",
+  "description": "A Twitch line shows in the box, a moderator's delete takes it away, formatting stays plain text",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Viewer1;id=m1;user-id=1 :v1!v@v PRIVMSG #lab :first message"
+      },
+      "expect": "Message",
+      "label": "a viewer writes"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "first message"
+      },
+      "timeout": 5,
+      "label": "the message is in the box"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Viewer2;id=m2;user-id=2 :v2!v@v PRIVMSG #lab :<size=300>huge"
+      },
+      "expect": "Message",
+      "label": "a viewer tries formatting"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "<noparse><</noparse>size=300>huge"
+      },
+      "timeout": 5,
+      "label": "the formatting is plain text"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.clickThrough",
+      "expect": true,
+      "label": "no click is taken"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@target-msg-id=m1 :tmi.twitch.tv CLEARMSG #lab :first message"
+      },
+      "expect": "MessageDeleted",
+      "label": "a moderator deletes it"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "notContains": "first message"
+      },
+      "timeout": 5,
+      "label": "the message is gone"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@target-user-id=2 :tmi.twitch.tv CLEARCHAT #lab :v2"
+      },
+      "expect": "UserCleared",
+      "label": "the other viewer is banned"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "notContains": "huge"
+      },
+      "timeout": 5,
+      "label": "that viewer's messages are gone"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

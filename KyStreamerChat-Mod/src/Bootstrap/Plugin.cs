@@ -36,6 +36,7 @@ public sealed class Plugin : BaseUnityPlugin
     internal const string ModVersion = "1.0.0";
     internal const string BundleName = "kystreamerchat";
 
+    private static DeferredLog _backgroundLog;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -48,7 +49,8 @@ public sealed class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         // the pure code logs through ModLog (PROJECT_RULES 8)
-        RuleLog.Connect(ModLog.Verbose, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
+        _backgroundLog = new DeferredLog(ModLog.Verbose);
+        RuleLog.Connect(_backgroundLog.Write, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
                     File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
@@ -73,6 +75,12 @@ public sealed class Plugin : BaseUnityPlugin
         KyConfigText.Register(Config);
         ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +
                        ", " + shared + " server setting(s), installer " + (installed ? "ok" : "had failures") + ")");
+    }
+
+    private void Update()
+    {
+        int written = _backgroundLog.Flush();
+        ModLog.Every("Plugin.Update", RuleLog.DetailSeconds, $"Plugin.Update: background lines={written}");
     }
 
     private void OnDestroy()

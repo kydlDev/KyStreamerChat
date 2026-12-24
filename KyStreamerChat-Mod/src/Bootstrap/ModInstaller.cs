@@ -5,7 +5,9 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
-using KyStreamerChat.Features.Example.Infrastructure;
+using KyStreamerChat.Features.ChatBox.Domain;
+using KyStreamerChat.Features.ChatBox.Infrastructure;
+using KyStreamerChat.Features.Twitch.Infrastructure;
 
 namespace KyStreamerChat.Bootstrap;
 
@@ -32,7 +34,8 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
     {
-        IFeature[] features = { new ExampleFeature(this) };
+        var log = new ChatLog(); // every platform writes into it, the chat box shows it
+        IFeature[] features = { new ChatBoxFeature(log), new TwitchFeature(log) };
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

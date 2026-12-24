@@ -1,0 +1,93 @@
+// IrcParser.cs - takes a line of the Twitch chat connection apart.
+
+using System.Collections.Generic;
+using System.Text;
+using KydlCore.Core;
+
+namespace KyStreamerChat.Features.Twitch.Domain;
+
+/// <summary>
+///     Reads a line such as <c>@id=1;color=#FF0000 :name!name@name.tmi.twitch.tv PRIVMSG #channel :text</c>. A line
+///     that is cut off gives empty parts, never an exception.
+/// </summary>
+internal static class IrcParser
+{
+    private const char Space = ' ';
+
+    private static readonly Dictionary<char, char> Escapes = new()
+    {
+        { ':', ';' }, { 's', ' ' }, { 'r', '\r' }, { 'n', '\n' }
+    };
+
+    internal static IrcMessage Parse(string line)
+    {
+        var message = new IrcMessage();
+        string rest = line ?? "";
+        if (rest.StartsWith("@", System.StringComparison.Ordinal))
+        {
+            ReadTags(message, TakeWord(ref rest).Substring(1));
+        }
+
+        if (rest.StartsWith(":", System.StringComparison.Ordinal))
+        {
+            string prefix = TakeWord(ref rest).Substring(1);
+            int nameEnd = prefix.IndexOf('!');
+            message.Sender = nameEnd > 0 ? prefix.Substring(0, nameEnd) : "";
+        }
+
+        message.Command = TakeWord(ref rest);
+        int text = rest.StartsWith(":", System.StringComparison.Ordinal)
+            ? 0
+            : rest.IndexOf(" :", System.StringComparison.Ordinal) + 1;
+        bool hasText = rest.Length > text && rest[text] == ':';
+        message.Text = hasText ? rest.Substring(text + 1) : "";
+        RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,
+            $"IrcParser.Parse: command={message.Command}, tags={message.Tags.Count}, text={message.Text.Length}");
+        return message;
+    }
+
+    private static string TakeWord(ref string rest)
+    {
+        int end = rest.IndexOf(Space);
+        string word = end < 0 ? rest : rest.Substring(0, end);
+        rest = end < 0 ? "" : rest.Substring(end + 1).TrimStart(Space);
+        RuleLog.Every("IrcParser.TakeWord", RuleLog.StatusSeconds,
+            $"IrcParser.TakeWord: word={word.Length}, rest={rest.Length} characters");
+        return word;
+    }
+
+    private static void ReadTags(IrcMessage message, string tags)
+    {
+        foreach (string tag in tags.Split(';'))
+        {
+            int equals = tag.IndexOf('=');
+            if (equals > 0)
+            {
+                message.Tags[tag.Substring(0, equals)] = Unescape(tag.Substring(equals + 1));
+            }
+        }
+
+        RuleLog.Every("IrcParser.ReadTags", RuleLog.StatusSeconds, $"IrcParser.ReadTags: tags={message.Tags.Count}");
+    }
+
+    private static string Unescape(string value)
+    {
+        var plain = new StringBuilder(value.Length);
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (value[i] != '\\')
+            {
+                plain.Append(value[i]);
+            }
+            else if (i + 1 < value.Length)
+            {
+                i++;
+                plain.Append(Escapes.TryGetValue(value[i], out char real) ? real : value[i]);
+            }
+        }
+
+        RuleLog.Every("IrcParser.Unescape", RuleLog.StatusSeconds,
+            $"IrcParser.Unescape: {value.Length} -> {plain.Length} characters");
+        return plain.ToString();
+    }
+}

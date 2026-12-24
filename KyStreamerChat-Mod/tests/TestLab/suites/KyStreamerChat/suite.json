@@ -1,22 +1,116 @@
 {
   "name": "KyStreamerChat",
-  "description": "KyStreamerChat: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers",
+  "description": "KyStreamerChat: loads with its exact KydlCore, registers its KY hub page, every feature switches live, Twitch lines reach the chat box, the three layouts",
   "requireMods": [
-    { "guid": "com.kydldev.KyStreamerChat", "minVersion": "1.0.0" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "1.3.0" }
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "minVersion": "1.0.0"
+    },
+    {
+      "guid": "com.kydldev.KydlCore",
+      "minVersion": "1.3.0"
+    }
   ],
   "configOverrides": [
-    { "guid": "com.kydldev.KyStreamerChat", "section": "General", "key": "Enable Mod", "value": "true" },
-    { "guid": "com.kydldev.KyStreamerChat", "section": "DebugLog", "key": "Enable", "value": "true" }
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "General",
+      "key": "Enable Mod",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "General",
+      "key": "Enable Twitch",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Layout",
+      "value": "InPlaceOfGameChat"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Tab View",
+      "value": "AllChats"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Fade Out",
+      "value": "AlwaysVisible"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Text Size",
+      "value": "18"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Width",
+      "value": "100"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Height",
+      "value": "100"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Move Right",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Move Up",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Background",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Messages",
+      "value": "50"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Twitch",
+      "key": "Channel",
+      "value": ""
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "DebugLog",
+      "key": "Enable",
+      "value": "true"
+    }
   ],
-  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "god": 1,
+    "hideUnlockPopups": 1
+  },
   "resetBetweenTests": true,
   "tests": [
     "startup-clean",
     "hub-page",
     "config-text",
     "feature-toggle",
-    "example-command",
+    "twitch-lines",
+    "layouts",
     "f6-shots"
   ]
 }

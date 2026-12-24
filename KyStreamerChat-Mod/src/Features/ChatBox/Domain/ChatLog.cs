@@ -1,0 +1,97 @@
+// ChatLog.cs - the messages the chat box can show, newest last.
+
+using System;
+using System.Collections.Generic;
+using KydlCore.Core;
+
+namespace KyStreamerChat.Features.ChatBox.Domain;
+
+/// <summary>
+///     The newest messages of all platforms in the order they arrived. <c>Version</c> goes up with every change, so the
+///     box only builds its text again when there is something new.
+/// </summary>
+internal sealed class ChatLog
+{
+    internal const int DefaultCapacity = 50;
+    private readonly List<ChatMessage> _messages = new();
+    private int _capacity = DefaultCapacity;
+
+    internal IReadOnlyList<ChatMessage> Messages => _messages;
+    internal int Version { get; private set; }
+
+    /// Adds a message and drops the oldest ones over the limit. Returns how many messages are kept.
+    internal int Add(ChatMessage message)
+    {
+        if (message == null)
+        {
+            throw new ArgumentNullException(nameof(message));
+        }
+
+        _messages.Add(message);
+        Version++;
+        int dropped = Trim();
+        RuleLog.Every("ChatLog.Add", RuleLog.StatusSeconds,
+            $"ChatLog.Add: platform={message.Platform}, length={message.Text.Length}, kept={_messages.Count}, " +
+            $"dropped={dropped}");
+        return _messages.Count;
+    }
+
+    /// Keeps at most <c>capacity</c> messages from now on. Returns how many were dropped by it.
+    internal int SetCapacity(int capacity)
+    {
+        _capacity = Math.Max(1, capacity);
+        int dropped = Trim();
+        RuleLog.Every("ChatLog.SetCapacity", RuleLog.StatusSeconds,
+            $"ChatLog.SetCapacity: capacity={_capacity}, dropped={dropped}");
+        return dropped;
+    }
+
+    /// A moderator deleted one message. Returns how many left the box.
+    internal int RemoveMessage(ChatPlatform platform, string id)
+    {
+        int removed = Remove(m => m.Platform == platform && m.Id == id);
+        RuleLog.Verbose($"ChatLog.RemoveMessage: platform={platform}, id={id}, removed={removed}");
+        return removed;
+    }
+
+    /// A user was banned or timed out: all of the user's messages go. Returns how many left the box.
+    internal int RemoveUser(ChatPlatform platform, string userId)
+    {
+        int removed = Remove(m => m.Platform == platform && m.UserId == userId);
+        RuleLog.Verbose($"ChatLog.RemoveUser: platform={platform}, removed={removed}");
+        return removed;
+    }
+
+    /// The whole chat of a platform was cleared or switched off. Returns how many left the box.
+    internal int RemovePlatform(ChatPlatform platform)
+    {
+        int removed = Remove(m => m.Platform == platform);
+        RuleLog.Verbose($"ChatLog.RemovePlatform: platform={platform}, removed={removed}");
+        return removed;
+    }
+
+    private int Remove(Predicate<ChatMessage> gone)
+    {
+        int removed = _messages.RemoveAll(gone);
+        if (removed > 0)
+        {
+            Version++;
+        }
+
+        RuleLog.Verbose($"ChatLog.Remove: removed={removed}, kept={_messages.Count}, version={Version}");
+        return removed;
+    }
+
+    private int Trim()
+    {
+        int over = Math.Max(0, _messages.Count - _capacity);
+        if (over > 0)
+        {
+            _messages.RemoveRange(0, over);
+            Version++;
+        }
+
+        RuleLog.Every("ChatLog.Trim", RuleLog.StatusSeconds, $"ChatLog.Trim: dropped={over}, limit={_capacity}");
+        return over;
+    }
+}
