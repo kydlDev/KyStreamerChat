@@ -22,10 +22,8 @@ internal static class TwitchEvents
         switch (irc.Command)
         {
             case "PRIVMSG":
-                result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(irc) };
-                break;
-            case "USERNOTICE" when irc.Text.Length > 0: // what a viewer writes with a subscription
-                result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(irc) };
+            case "USERNOTICE": // a subscription or a gift, with or without words
+                result = Said(irc);
                 break;
             case "CLEARMSG":
                 result = About(ChatEventKind.MessageDeleted, irc.Tag("target-msg-id"));
@@ -53,6 +51,21 @@ internal static class TwitchEvents
                 $"TwitchEvents.From: command={irc.Command}, returns {result.Kind}");
         }
         return result;
+    }
+
+    private static ChatEvent Said(IrcMessage irc)
+    {
+        ChatMessage message = Message(irc);
+        SupportKind support = TwitchSupport.Fill(irc, message);
+        bool shown = irc.Command == "PRIVMSG" || support != SupportKind.None || message.Text.Length > 0;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchEvents.Said", RuleLog.StatusSeconds, $"TwitchEvents.Said: {support}, shown={shown}");
+        }
+
+        return shown
+            ? new ChatEvent { Kind = ChatEventKind.Message, Message = message }
+            : About(ChatEventKind.Other, irc.Tag("msg-id"));
     }
 
     private static ChatEvent Cleared(string userId)

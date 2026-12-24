@@ -66,7 +66,8 @@ internal class KickTests
         JsonValue question = JsonReader.Read(KickChannel.ConnectionQuestion(visitor));
         Assert.That(question["client"]["id"].Text, Is.EqualTo(visitor.ToString()));
         Assert.That(question["capabilities"]["accepted_providers"].Items[0]["provider"].Text, Is.EqualTo("pusher"));
-        Assert.That(JsonReader.Read(KickChannel.Subscribe("12"))["data"]["channel"].Text, Is.EqualTo("chatrooms.12.v" +
+        Assert.That(JsonReader.Read(KickChannel.Subscribe("chatrooms.12.v2"))["data"]["channel"].Text, Is.EqualTo("ch" +
+            "atrooms.12.v" +
             "2"));
         Assert.That(JsonReader.Read(KickEvents.Pong)["event"].Text, Is.EqualTo("pusher:pong"));
         Assert.That(KickChannel.InfoAddress("a-b"), Is.EqualTo("https://kick.com/api/v2/channels/a-b"));
@@ -82,6 +83,39 @@ internal class KickTests
             $@"{{""id"":""m"",""content"":""hi"",""sender"":{{""identity"":{{""badges"":[{{""type"":""{badge}""}}]" +
                 $@"}}}}}}");
         Assert.That(said.Message.IsSubscriber, Is.EqualTo(expected));
+    }
+
+    [TestCase(@"App\\Events\\SubscriptionEvent", @"{""chatroom_id"":1,""username"":""Ann"",""months"":2}", "Ann " +
+        "Subscribed 2 ")]
+    [TestCase("GiftedSubscriptionsEvent",
+        @"{""correlation_id"":""g1"",""gifted_usernames"":[""B"",""C""],""gifter_username"":""Ann"",""gifted_total"":" +
+            @"20}",
+        "Ann Gifted 20 g1")]
+    [TestCase("KicksGifted",
+        @"{""gift_transaction_id"":""k1"",""message"":""gg"",""sender"":{""id"":3,""username"":""Ann""},""gift"":{""a" +
+            @"mount"":1500}}",
+        "Ann Kicks 1,500 k1")]
+    public void WhatAViewerDoesForTheStreamer_IsAMessage(string name, string data, string expected)
+    {
+        ChatMessage message = Read(name, data).Message;
+        Assert.That($"{message.Author} {message.Support} {SupportText.Value(message)} {message.Id}",
+            Is.EqualTo(expected));
+        Assert.That(message.Text, Is.EqualTo(name == "KicksGifted" ? "gg" : ""), "nobody who got a gift is named");
+    }
+
+    [Test]
+    public void ARenewedSubscription_KeepsWhatTheViewerWrote()
+    {
+        ChatMessage message = Read(@"App\\Events\\ChatMessageEvent",
+            @"{""content"":""hi"",""type"":""celebration"",""metadata"":{""celebration"":{""total_months"":7}}" +
+                @"}").Message;
+        Assert.That($"{message.Support} {message.SupportCount} {message.Text}", Is.EqualTo("Subscribed 7 hi"));
+    }
+
+    [Test]
+    public void Topics_AreTheChat_TheGifts_AndTheKicks()
+    {
+        Assert.That(KickChannel.Topics("1", "2"), Is.EqualTo(new[] { "chatrooms.1.v2", "chatroom_1", "channel_2" }));
     }
 
     [Test]

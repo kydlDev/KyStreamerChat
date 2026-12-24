@@ -21,6 +21,7 @@ internal static class ModSettings
     private const int LeastPercent = 30, MostPercent = 400;
     private const int MostAcross = 1920, MostUp = 1080;
     private const int Opaque = 100, DefaultBackground = 40, DefaultNameBackground = 60, DefaultHighlight = 45;
+    private const int DefaultSupport = 60, MostRows = 50;
     private const int DefaultEmoteSize = 140, LeastEmoteSize = 50, MostEmoteSize = 300;
     private const int LeastMessages = 5, MostKept = 200;
 
@@ -44,6 +45,9 @@ internal static class ModSettings
     internal static ConfigEntry<int> Background { get; private set; }
     internal static ConfigEntry<int> NameBackground { get; private set; }
     internal static ConfigEntry<int> MentionHighlight { get; private set; }
+    internal static ConfigEntry<bool> ShowSupport { get; private set; }
+    internal static ConfigEntry<int> SupportHighlight { get; private set; }
+    internal static ConfigEntry<int> Rows { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
     internal static ConfigEntry<bool> Icons { get; private set; }
 
@@ -147,6 +151,9 @@ internal static class ModSettings
             Range("The width of the box in percent of Valheim's chat.", LeastPercent, MostPercent));
         Height = c.Bind(section, "Height", BoxWishes.SameSize,
             Range("The height of the box in percent of Valheim's chat.", LeastPercent, MostPercent));
+        Rows = c.Bind(section, "Rows", 0,
+            Range("How many rows of text the box shows. 0: Height decides. Not used in the layout Tabs, where both " +
+                  "chats share the box.", 0, MostRows));
         MoveRight = c.Bind(section, "Move Right", 0,
             Range("Moves the box to the right, negative numbers to the left. It never leaves the screen.", -MostAcross,
                 MostAcross));
@@ -159,9 +166,15 @@ internal static class ModSettings
         MentionHighlight = c.Bind(section, "Mention Highlight", DefaultHighlight,
             Range("How strong the golden strip is behind a message that tags the streamer (@name) or answers the " +
                   "streamer, in percent. 0: such a message looks like every other.", 0, Opaque));
+        ShowSupport = c.Bind(section, "Subscriptions And Donations", true,
+            "Shows when somebody subscribes, gifts subscriptions or donates: money, bits, Kicks and gifts. For " +
+            "gifted subscriptions only the number is shown, not everybody who got one.");
+        SupportHighlight = c.Bind(section, "Support Highlight", DefaultSupport,
+            Range("How strong the purple strip behind a subscription, gift or donation is, in percent. 0: no strip.", 0,
+                Opaque));
         Icons = c.Bind(section, "Icons", true,
-            "Shows before every name which platform it is, a green sword for a moderator of the channel and a golden " +
-            "star for a subscriber or member.");
+            "Shows before every name which platform it is, a green sword for a moderator of the channel, a golden " +
+            "star for a subscriber or member and a heart for a gift or donation.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

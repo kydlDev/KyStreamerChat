@@ -25,6 +25,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
     private readonly SocketLink _line = new("kick chat line");
     private readonly ConnectionWatch _watch = new(LongestSilence);
     private WebAsk<JsonValue> _ask;
+    private string _channelId = "";
     private string _chatRoom = "";
     private string _problem = "";
 
@@ -162,6 +163,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
         if (answered.Answer != null && wasRoom)
         {
             _chatRoom = answered.Answer["chatroom"]["id"].Text;
+            _channelId = answered.Answer["id"].Text;
             Joined(answered.Answer["user_id"].Text);
         }
 
@@ -169,7 +171,10 @@ internal sealed class KickFeature : PlatformFeature, IFeature
         {
             _watch.Opening(now);
             _line.Open(line);
-            _line.Send(KickChannel.Subscribe(_chatRoom));
+            foreach (string topic in KickChannel.Topics(_chatRoom, _channelId))
+            {
+                _line.Send(KickChannel.Subscribe(topic));
+            }
         }
         else if (!wasRoom || _chatRoom.Length == 0)
         {

@@ -17,7 +17,7 @@ internal static class BoxRules
     internal static BoxRect Place(BoxRect game, BoxRect screen, bool above, BoxWishes wishes)
     {
         float width = game.Width * wishes.WidthPercent / Percent;
-        float height = game.Height * wishes.HeightPercent / Percent;
+        float height = wishes.RowsHeight > 0f ? wishes.RowsHeight : game.Height * wishes.HeightPercent / Percent;
         if (screen.Width <= 0f || screen.Height <= 0f)
         {
             // a screen without a size says nothing: without this the box would shrink to nothing

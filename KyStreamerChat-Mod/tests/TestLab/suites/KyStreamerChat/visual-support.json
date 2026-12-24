@@ -1,0 +1,167 @@
+{
+  "name": "visual-support",
+  "timeout": 120,
+  "description": "Subscriptions, gifts and donations of all platforms: one line for a gift, never one for everybody who got something; and the number of rows the player chose",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Astrid;login=astrid;color=#5FC9F8;msg-id=resub;msg-param-cumulative-months=25;subscriber=1 :tmi.twitch.tv USERNOTICE #lab :two years already!"
+      },
+      "expect": "Message",
+      "label": "a subscription is renewed"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Astrid;login=astrid;color=#5FC9F8;msg-id=submysterygift;msg-param-mass-gift-count=5;msg-param-community-gift-id=1 :tmi.twitch.tv USERNOTICE #lab"
+      },
+      "expect": "Message",
+      "label": "five subscriptions are gifted"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Astrid;login=astrid;color=#5FC9F8;msg-id=subgift;msg-param-community-gift-id=1 :tmi.twitch.tv USERNOTICE #lab"
+      },
+      "expect": "Other",
+      "label": "one who got one of them: not shown"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Ulf;color=#FFB347;bits=100 :ulf!u@u PRIVMSG #lab :Cheer100 for the longship"
+      },
+      "expect": "Message",
+      "label": "bits"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"App\\\\Events\\\\SubscriptionEvent\", \"channel\": \"chatrooms.1.v2\", \"data\": \"{\\\"username\\\": \\\"Hilda\\\", \\\"months\\\": 1}\"}"
+      },
+      "expect": "Message",
+      "label": "a new subscriber on Kick"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"GiftedSubscriptionsEvent\", \"channel\": \"chatroom_1\", \"data\": \"{\\\"correlation_id\\\": \\\"lab-g1\\\", \\\"gifted_usernames\\\": [\\\"A\\\", \\\"B\\\"], \\\"gifter_username\\\": \\\"Bjorn\\\", \\\"gifted_total\\\": 20}\"}"
+      },
+      "expect": "Message",
+      "label": "twenty subscriptions are gifted on Kick"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"GiftedSubscriptionsEvent\", \"channel\": \"chatroom_1\", \"data\": \"{\\\"correlation_id\\\": \\\"lab-g1\\\", \\\"gifted_usernames\\\": [\\\"A\\\", \\\"B\\\"], \\\"gifter_username\\\": \\\"Bjorn\\\", \\\"gifted_total\\\": 20}\"}"
+      },
+      "expect": "Message",
+      "label": "the second part of the same gift: not shown again"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.youtube.part",
+      "args": {
+        "part": "{\"continuationContents\": {\"liveChatContinuation\": {\"actions\": [{\"addChatItemAction\": {\"item\": {\"liveChatPaidMessageRenderer\": {\"id\": \"lab-s1\", \"authorName\": {\"simpleText\": \"@Freya\"}, \"purchaseAmountText\": {\"simpleText\": \"$20.00\"}, \"message\": {\"runs\": [{\"text\": \"great stream!\"}]}}}}}, {\"addChatItemAction\": {\"item\": {\"liveChatSponsorshipsGiftPurchaseAnnouncementRenderer\": {\"id\": \"lab-s2\", \"header\": {\"liveChatSponsorshipsHeaderRenderer\": {\"authorName\": {\"simpleText\": \"@Sigrid\"}, \"primaryText\": {\"runs\": [{\"text\": \"Sent \"}, {\"text\": \"5\"}, {\"text\": \" Lab gift memberships\"}]}}}}}}}]}}}"
+      },
+      "expect": 2,
+      "label": "a paid message and gifted memberships"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.support",
+        "expect": 7
+      },
+      "timeout": 15,
+      "label": "seven lines, nobody who got a gift"
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Rows": 3
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.height",
+        "max": 95
+      },
+      "timeout": 5,
+      "label": "three rows"
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Rows": 0,
+        "Chat Box/Subscriptions And Donations": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.height",
+        "min": 150
+      },
+      "timeout": 5,
+      "label": "the height decides again"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Astrid;login=astrid;color=#5FC9F8;msg-id=submysterygift;msg-param-mass-gift-count=9 :tmi.twitch.tv USERNOTICE #lab"
+      },
+      "expect": "Message",
+      "label": "a gift while they are switched off"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.support",
+      "expect": 7,
+      "label": "switched off: nothing new"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

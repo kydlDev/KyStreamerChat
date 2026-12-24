@@ -132,7 +132,8 @@ public class YouTubeTests
         ChatMessage message = Chat(start + name + @",""message"":{""runs"":[{""text"":""a " +
             @"year!""}]}}}}}").Events.Single().Message;
         Assert.That(new[] { message.Author, message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
-        Assert.That(Chat(start + name + "}}}}").Events, Is.Empty, "a new member who writes nothing");
+        ChatMessage quiet = Chat(start + name + "}}}}").Events.Single().Message;
+        Assert.That($"{quiet.Support} {quiet.SupportCount}", Is.EqualTo("Subscribed 0"), "new, and writes nothing");
     }
 
     [Test]
@@ -150,7 +151,37 @@ public class YouTubeTests
         YouTubeAnswer answer = Chat(@"{""addChatItemAction"":{""item"":{""liveChatPaidMessageRenderer"":{""id"":""m"",
             ""purchaseAmountText"":{""simpleText"":""5,00 \u20ac""},
                 ""message"":{""runs"":[{""text"":""thanks""}]}}}}}");
-        Assert.That(answer.Events.Single().Message.Text, Is.EqualTo("5,00 \u20ac thanks"));
+        ChatMessage message = answer.Events.Single().Message;
+        Assert.That($"{message.Support} {message.SupportAmount}: {message.Text}", Is.EqualTo("Money 5,00 \u20ac: " +
+            "thanks"));
+    }
+
+    [TestCase(@"""liveChatPaidStickerRenderer"":{""authorName"":{""simpleText"":""@Ann""},""purchaseAmountText"":{""s" +
+        @"impleText"":""$2.00""}}",
+        "Ann Money $2.00")]
+    [TestCase(@"""liveChatMembershipItemRenderer"":{""authorName"":{""simpleText"":""@Ann""},
+        ""headerPrimaryText"":{""runs"":[{""text"":""Member for ""},{""text"":""10""},
+        {""text"":"" months""}]}}", "Ann Subscribed 10")]
+    [TestCase(@"""liveChatSponsorshipsGiftPurchaseAnnouncementRenderer"":{""id"":""g"",""header"":{""liveChatSponsors" +
+        @"hipsHeaderRenderer"":{
+        ""authorName"":{""simpleText"":""@Ann""},""primaryText"":{""runs"":[{""text"":""Sent ""},{""text"":""20""},
+        {""text"":"" ""},
+        {""text"":""5 Lives""},{""text"":"" gift memberships""}]}}}}", "Ann Gifted 20")]
+    [TestCase(@"""giftMessageViewModel"":{""text"":{""content"":""sent Treat""},""authorName"":{""content"":""@Ann " +
+        @"""}}", "Ann Item sent Treat")]
+    public void WhatAViewerDoesForTheStreamer_IsAMessage(string item, string expected)
+    {
+        ChatMessage message = Chat(@"{""addChatItemAction"":{""item"":{" + item + "}}}").Events.Single().Message;
+        Assert.That($"{message.Author} {message.Support} {SupportText.Value(message)}", Is.EqualTo(expected));
+        Assert.That(message.Text, Is.Empty);
+    }
+
+    [Test]
+    public void EverybodyWhoGotAMembership_IsNotShown()
+    {
+        const string got = @"{""addChatItemAction"":{""item"":{""liveChatSponsorshipsGiftRedemptionAnnouncementRender" +
+            @"er"":{""id"":""r""}}}}";
+        Assert.That(Chat(got).Events, Is.Empty);
     }
 
     [Test]

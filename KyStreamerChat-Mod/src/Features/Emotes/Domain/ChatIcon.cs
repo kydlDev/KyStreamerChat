@@ -2,11 +2,12 @@
 
 namespace KyStreamerChat.Features.Emotes.Domain;
 
-/// <summary>The icons before a name that the mod draws itself: where the viewer writes, and a subscriber.</summary>
+/// <summary>The icons before a name that the mod draws itself: where the viewer writes, a subscriber, a gift.</summary>
 internal enum ChatIcon
 {
     Twitch,
     YouTube,
     Kick,
-    Subscriber
+    Subscriber,
+    Thanks
 }

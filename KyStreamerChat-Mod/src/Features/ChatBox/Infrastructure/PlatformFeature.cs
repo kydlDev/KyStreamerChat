@@ -117,9 +117,7 @@ internal abstract class PlatformFeature
         switch (happened.Kind)
         {
             case ChatEventKind.Message:
-                happened.Message.At = Clock.Now;
-                happened.Message.IsForStreamer = Mentions.IsForStreamer(happened.Message, TagName);
-                _log.Add(happened.Message);
+                Take(happened.Message);
                 break;
             case ChatEventKind.MessageDeleted:
                 _log.RemoveMessage(Platform, happened.Subject);
@@ -147,6 +145,30 @@ internal abstract class PlatformFeature
         }
 
         return _log.Messages.Count;
+    }
+
+    private void Take(ChatMessage message)
+    {
+        bool support = message.Support != SupportKind.None;
+        bool wanted = !support || (ModSettings.ShowSupport.Value && !_log.Has(Platform, message.Id));
+        if (support && !ModSettings.ShowSupport.Value && message.Text.Length > 0)
+        {
+            message.Support = SupportKind.None; // what the viewer wrote is still a message
+            wanted = true;
+        }
+
+        if (wanted)
+        {
+            message.At = Clock.Now;
+            message.IsForStreamer = Mentions.IsForStreamer(message, TagName);
+            _log.Add(message);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PlatformFeature.Take", RuleLog.StatusSeconds,
+                $"PlatformFeature.Take: {Platform}, support={message.Support}, wanted={wanted}");
+        }
     }
 
     private void Tick()

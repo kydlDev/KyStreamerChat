@@ -130,6 +130,20 @@ internal static class ModTestHooks
         return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.ForStreamer;
     }
 
+    /// How many subscriptions, gifts and donations are shown now.
+    [TestHook("KyStreamerChat.box.support")]
+    private static int SupportShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Support;
+    }
+
+    /// The height of the box, in the units of the game's menus.
+    [TestHook("KyStreamerChat.box.height")]
+    private static int BoxHeight()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : (int)ChatBoxFeature.Instance.View.Height;
+    }
+
     /// What the Status page of the F6 menu says now.
     [TestHook("KyStreamerChat.statusPage")]
     private static string StatusPageText()

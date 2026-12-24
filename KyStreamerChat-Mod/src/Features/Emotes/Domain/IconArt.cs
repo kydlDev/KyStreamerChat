@@ -7,7 +7,8 @@ namespace KyStreamerChat.Features.Emotes.Domain;
 
 /// <summary>
 ///     Draws the icons before a name, made for this mod: a rounded badge in the colour of the platform with its first
-///     letter, and a golden star on dark blue for a subscriber. Drawn from lines, so every size is sharp.
+///     letter, a golden star for a subscriber, and a heart for a gift or a donation. Drawn from lines, so every size is
+///     sharp.
 /// </summary>
 internal static class IconArt
 {
@@ -48,7 +49,17 @@ internal static class IconArt
                     new[] { 0.47f, 0.46f, 0.71f, 0.75f }
                 })
         },
-        { ChatIcon.Subscriber, (new byte[] { 30, 42, 84 }, new byte[] { 255, 205, 60 }, new float[0][]) }
+        { ChatIcon.Subscriber, (new byte[] { 30, 42, 84 }, new byte[] { 255, 205, 60 }, new float[0][]) },
+        {
+            ChatIcon.Thanks,
+            (new byte[] { 116, 58, 176 }, White,
+                new[]
+                {
+                    new[] { 0.35f, 0.4f, 0.5f, 0.63f }, new[] { 0.65f, 0.4f, 0.5f, 0.63f },
+                    new[] { 0.4f, 0.37f, 0.5f, 0.52f }, new[] { 0.6f, 0.37f, 0.5f, 0.52f },
+                    new[] { 0.33f, 0.46f, 0.5f, 0.69f }, new[] { 0.67f, 0.46f, 0.5f, 0.69f }
+                })
+        }
     };
 
     /// Four bytes per pixel, Side by Side, row by row from the bottom, the way Unity wants a texture.

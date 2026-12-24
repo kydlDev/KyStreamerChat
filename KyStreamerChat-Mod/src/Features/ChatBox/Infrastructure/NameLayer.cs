@@ -9,7 +9,8 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
 /// <summary>
 ///     Draws a dark plate behind every name, so a light name is readable over grass and snow, and a golden strip behind
-///     every message that is meant for the streamer (user, 2026-12-25).
+///     every message that is meant for the streamer, and a purple one behind every subscription, gift and donation
+///     (user, 2026-12-25).
 /// </summary>
 internal sealed class NameLayer
 {
@@ -22,15 +23,18 @@ internal sealed class NameLayer
 
     private static readonly Color Dark = new(0.03f, 0.03f, 0.03f, 0f);
     private static readonly Color Gold = new(0.86f, 0.6f, 0.1f, 0f);
+    private static readonly Color Purple = new(0.42f, 0.18f, 0.68f, 0f);
 
     private readonly PlatePool _names;
     private readonly PlatePool _strips;
+    private readonly PlatePool _support;
     private readonly TextMeshProUGUI _text;
 
     internal NameLayer(TextMeshProUGUI text)
     {
         _text = text;
         _strips = new PlatePool("Messages for the streamer", text, Gold);
+        _support = new PlatePool("Support", text, Purple);
         _names = new PlatePool("Names", text, Dark);
         ModLog.Verbose($"NameLayer: behind {text.name}");
     }
@@ -41,11 +45,15 @@ internal sealed class NameLayer
     /// How many messages for the streamer are shown now.
     internal int Strips => _strips.Count;
 
+    /// How many subscriptions, gifts and donations are shown now.
+    internal int Support => _support.Count;
+
     /// How strong the plates and the strips are, 0 to 1.
-    internal bool SetAlpha(float names, float strips)
+    internal bool SetAlpha(float names, float strips, float support)
     {
         bool changed = _names.SetAlpha(names);
         changed |= _strips.SetAlpha(strips);
+        changed |= _support.SetAlpha(support);
         if (RuleLog.IsOn())
         {
             ModLog.Every("NameLayer.SetAlpha", RuleLog.DetailSeconds, $"NameLayer.SetAlpha: changed={changed}");
@@ -59,26 +67,44 @@ internal sealed class NameLayer
     {
         _names.Begin();
         _strips.Begin();
+        _support.Begin();
         TMP_TextInfo info = _text.textInfo;
         for (int i = 0; i < info.linkCount; i++)
         {
             TMP_LinkInfo link = info.linkInfo[i];
             string id = link.GetLinkID();
-            bool forStreamer = id == ChatLines.ForStreamerLink;
-            if (link.linkTextLength > 0 && (forStreamer || id == ChatLines.NameLink))
+            PlatePool strip = StripOf(id);
+            if (link.linkTextLength > 0 && (strip != null || id == ChatLines.NameLink))
             {
                 PutName(info.characterInfo, link.linkTextfirstCharacterIndex, link.linkTextLength);
             }
 
-            if (link.linkTextLength > 0 && forStreamer)
+            if (link.linkTextLength > 0 && strip != null)
             {
-                PutStrip(info, link.linkTextfirstCharacterIndex);
+                PutStrip(strip, info, link.linkTextfirstCharacterIndex);
             }
         }
 
-        int shown = _names.End() + _strips.End();
-        ModLog.Verbose($"NameLayer.Arrange: links={info.linkCount}, names={Names}, for the streamer={Strips}");
+        int shown = _names.End() + _strips.End() + _support.End();
+        ModLog.Verbose($"NameLayer.Arrange: links={info.linkCount}, names={Names}, for the streamer={Strips}, " +
+                       $"support={Support}");
         return shown;
+    }
+
+    private PlatePool StripOf(string link)
+    {
+        PlatePool strip = link switch
+        {
+            ChatLines.ForStreamerLink => _strips,
+            ChatLines.SupportLink => _support,
+            _ => null
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NameLayer.StripOf", RuleLog.StatusSeconds, $"NameLayer.StripOf: {link}, {strip != null}");
+        }
+
+        return strip;
     }
 
     private void PutName(TMP_CharacterInfo[] characters, int first, int length)
@@ -104,7 +130,7 @@ internal sealed class NameLayer
     }
 
     // from the line of the name to the last line of the message, as wide as the text
-    private void PutStrip(TMP_TextInfo info, int first)
+    private void PutStrip(PlatePool strip, TMP_TextInfo info, int first)
     {
         int last = first;
         while (last + 1 < info.characterCount && info.characterInfo[last + 1].character != NewLine)
@@ -116,7 +142,7 @@ internal sealed class NameLayer
         Rect area = _text.rectTransform.rect;
         float top = info.characterInfo[first].baseLine + Above * size;
         float bottom = info.characterInfo[last].baseLine - Below * size;
-        _strips.Put(new Vector2(area.xMin - Side * size, bottom),
+        strip.Put(new Vector2(area.xMin - Side * size, bottom),
             new Vector2(area.width + Side * 2f * size, top - bottom));
         if (RuleLog.IsOn())
         {

@@ -1,6 +1,7 @@
 // KickChannel.cs - reads the Kick channel name the player typed and gives the addresses Kick is asked at.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Core.Json;
 
@@ -58,11 +59,18 @@ internal static class KickChannel
         return usable ? $"wss://ws-{cluster}.pusher.com/app/{key}?protocol=7&client=js&version=8.4.0&flash=false" : "";
     }
 
-    /// The message that asks for the chat of one chat room.
-    internal static string Subscribe(string chatRoom)
+    /// What the mod listens to: the messages and subscriptions, the gifted subscriptions, and the paid Kicks.
+    internal static IReadOnlyList<string> Topics(string chatRoom, string channelId)
     {
-        string message = "{\"event\":\"pusher:subscribe\",\"data\":{\"auth\":\"\",\"channel\":\"chatrooms." + chatRoom +
-                         ".v2\"}}";
+        string[] topics = { $"chatrooms.{chatRoom}.v2", $"chatroom_{chatRoom}", $"channel_{channelId}" };
+        RuleLog.Verbose($"KickChannel.Topics: returns {topics.Length}, chat room {chatRoom}, channel {channelId}");
+        return topics;
+    }
+
+    /// The message that asks for one of the topics.
+    internal static string Subscribe(string topic)
+    {
+        string message = "{\"event\":\"pusher:subscribe\",\"data\":{\"auth\":\"\",\"channel\":\"" + topic + "\"}}";
         RuleLog.Verbose($"KickChannel.Subscribe: returns {message}");
         return message;
     }

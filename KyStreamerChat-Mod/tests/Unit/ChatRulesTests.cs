@@ -11,6 +11,15 @@ internal class ChatRulesTests
     private static readonly BoxRect Game = new(100f, 50f, 400f, 200f);
     private static readonly BoxRect Screen = new(0f, 0f, 1920f, 1080f);
 
+    [Test]
+    public void Rows_DecideTheHeight_WhenThePlayerChoseThem()
+    {
+        Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes { RowsHeight = 90f }).Height, Is.EqualTo(90f));
+        Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes()).Height, Is.EqualTo(Game.Height));
+        Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes { RowsHeight = 5000f }).Height, Is.EqualTo(
+            Screen.Height));
+    }
+
     [TestCase(false, false, true)]
     [TestCase(true, false, false)]
     [TestCase(false, true, false)]

@@ -32,6 +32,15 @@ internal sealed class ChatMessage
     /// The message is meant for the streamer: it tags the channel or answers it.
     internal bool IsForStreamer { get; set; }
 
+    /// What the viewer did for the streamer with this message.
+    internal SupportKind Support { get; set; }
+
+    /// Months, gifts, bits or Kicks: see Support.
+    internal int SupportCount { get; set; }
+
+    /// Money and YouTube's gifts, as the platform writes them.
+    internal string SupportAmount { get; set; } = "";
+
     /// The platform's own emotes in this message: the word in the text and the address of its picture.
     internal Dictionary<string, string> Emotes { get; } = new();
 

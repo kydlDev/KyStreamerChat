@@ -38,6 +38,14 @@ internal sealed class ChatLog
         return _messages.Count;
     }
 
+    /// Is this message kept already? Kick tells a big gift in several parts with the same id.
+    internal bool Has(ChatPlatform platform, string id)
+    {
+        bool has = id.Length > 0 && _messages.Exists(m => m.Platform == platform && m.Id == id);
+        RuleLog.Verbose($"ChatLog.Has: platform={platform}, id={id}, returns {has}");
+        return has;
+    }
+
     /// Keeps at most <c>capacity</c> messages from now on. Returns how many were dropped by it.
     internal int SetCapacity(int capacity)
     {

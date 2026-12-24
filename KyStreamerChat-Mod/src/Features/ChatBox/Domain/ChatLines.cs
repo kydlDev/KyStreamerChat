@@ -15,10 +15,15 @@ internal static class ChatLines
     /// The same for a message that is meant for the streamer: the whole message gets a coloured strip too.
     internal const string ForStreamerLink = "streamer";
 
+    /// The same for a message that comes with a subscription, a gift or a donation.
+    internal const string SupportLink = "support";
+
     /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>before</c> writes the
     /// icons before a name, <c>said</c> turns the words of a viewer into pictures; null = no icons, only words.
+    /// <c>support</c> says what the viewer did for the streamer; it stands right after the name.
     internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines,
-        Func<ChatMessage, string> before = null, Func<ChatMessage, string> said = null)
+        Func<ChatMessage, string> before = null, Func<ChatMessage, string> said = null,
+        Func<ChatMessage, string> support = null)
     {
         var text = new StringBuilder();
         int lines = 0;
@@ -26,7 +31,7 @@ internal static class ChatLines
         {
             if (withGameLines || message.Platform != ChatPlatform.Game)
             {
-                text.Append(lines == 0 ? "" : "\n").Append(Line(message, before, said));
+                text.Append(lines == 0 ? "" : "\n").Append(Line(message, before, said, support));
                 lines++;
             }
         }
@@ -58,7 +63,8 @@ internal static class ChatLines
         return newest;
     }
 
-    private static string Line(ChatMessage message, Func<ChatMessage, string> before, Func<ChatMessage, string> said)
+    private static string Line(ChatMessage message, Func<ChatMessage, string> before, Func<ChatMessage, string> said,
+        Func<ChatMessage, string> support)
     {
         string line = message.Text; // a line of the game chat is formatted by the game already
         if (message.Platform != ChatPlatform.Game)
@@ -66,9 +72,10 @@ internal static class ChatLines
             string icons = before == null ? "" : before(message);
             string colour = NameColour.Of(message.Colour, message.Author);
             string words = said == null ? TextCleaner.Clean(message.Text) : said(message);
-            string name = $"<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>:";
-            string link = message.IsForStreamer ? ForStreamerLink : NameLink;
-            line = $"{icons}<link=\"{link}\">{name}</link> {words}";
+            string did = message.Support == SupportKind.None || support == null ? "" : " " + support(message);
+            string end = words.Length > 0 || did.Length == 0 ? ":" : ""; // nothing follows "gifted 5 subscriptions"
+            string name = $"<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>{did}{end}";
+            line = $"{icons}<link=\"{Link(message)}\">{name}</link> {words}";
         }
 
         if (RuleLog.IsOn())
@@ -77,5 +84,17 @@ internal static class ChatLines
                 $"ChatLines.Line: platform={message.Platform}, length={line.Length}");
         }
         return line;
+    }
+
+    private static string Link(ChatMessage message)
+    {
+        string link = message.IsForStreamer ? ForStreamerLink : NameLink;
+        link = message.Support == SupportKind.None ? link : SupportLink;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLines.Link", RuleLog.StatusSeconds, $"ChatLines.Link: returns {link}");
+        }
+
+        return link;
     }
 }

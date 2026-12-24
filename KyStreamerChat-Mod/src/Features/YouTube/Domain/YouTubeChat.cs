@@ -48,14 +48,12 @@ internal static class YouTubeChat
         string author = action["removeChatItemByAuthorAction"]["externalChannelId"].Text +
                         action["markChatItemsByAuthorAsDeletedAction"]["externalChannelId"].Text;
         JsonValue item = action["addChatItemAction"]["item"];
-        JsonValue said = item["liveChatTextMessageRenderer"];
-        said = said.Members == null ? item["liveChatPaidMessageRenderer"] : said;
-        JsonValue member = item["liveChatMembershipItemRenderer"]; // only some members write something with it
-        said = member["message"]["runs"].Items.Any() ? member : said;
+        JsonValue said = YouTubeSupport.Body(item);
         var result = new ChatEvent();
         if (said.Members != null)
         {
             result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(said) };
+            YouTubeSupport.Fill(item, result.Message);
         }
         else if (message.Length > 0)
         {
@@ -80,17 +78,18 @@ internal static class YouTubeChat
 
     private static ChatMessage Message(JsonValue said)
     {
+        JsonValue author = YouTubeSupport.Author(said);
+        string name = author["authorName"]["simpleText"].Text + author["authorName"]["content"].Text;
         var message = new ChatMessage
         {
             Platform = ChatPlatform.YouTube,
             Id = said["id"].Text,
             UserId = said["authorExternalChannelId"].Text,
-            Author = said["authorName"]["simpleText"].Text.TrimStart('@'),
-            IsModerator = said["authorBadges"].Items.Any(IsModerator),
-            IsSubscriber = said["authorBadges"].Items.Any(IsMember)
+            Author = name.Trim().TrimStart('@'),
+            IsModerator = author["authorBadges"].Items.Any(IsModerator),
+            IsSubscriber = author["authorBadges"].Items.Any(IsMember)
         };
-        // only a paid one has it
-        var text = new StringBuilder(said["purchaseAmountText"]["simpleText"].Text).Append(' ');
+        var text = new StringBuilder();
         foreach (JsonValue run in said["message"]["runs"].Items)
         {
             JsonValue picture = run["emoji"]["image"]["thumbnails"].Items.LastOrDefault();

@@ -1,5 +1,6 @@
 // KickEvents.cs - turns a message of Kick's open line into what the mod does with it.
 
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using KyStreamerChat.Core.Json;
@@ -23,10 +24,16 @@ internal static class KickEvents
     {
         string name = line["event"].Text;
         bool known = name.StartsWith(Start, System.StringComparison.Ordinal);
-        JsonValue data = known && line["data"].Text.Length > 0 ? JsonReader.Read(line["data"].Text) : line["data"];
+        bool ofService = name.StartsWith("pusher", System.StringComparison.Ordinal);
+        bool packed = !ofService && line["data"].Text.Length > 0;
+        JsonValue data = packed ? JsonReader.Read(line["data"].Text) : line["data"];
         ChatEvent result = (known ? name.Substring(Start.Length) : name) switch
         {
             "ChatMessageEvent" => new ChatEvent { Kind = ChatEventKind.Message, Message = Message(data) },
+            "SubscriptionEvent" => Support(SupportKind.Subscribed, data["username"], data["months"], JsonValue.None),
+            "GiftedSubscriptionsEvent" => Support(SupportKind.Gifted, data["gifter_username"], data["gifted_total"],
+                data["correlation_id"]),
+            "KicksGifted" => Kicks(data),
             "MessageDeletedEvent" => About(ChatEventKind.MessageDeleted, data["message"]["id"].Text),
             "UserBannedEvent" => About(ChatEventKind.UserCleared, data["user"]["id"].Text),
             "ChatroomClearEvent" => About(ChatEventKind.ChatCleared, ""),
@@ -53,6 +60,40 @@ internal static class KickEvents
         return new ChatEvent { Kind = kind, Subject = subject };
     }
 
+    // the names of the viewers who got a gift are in the message too: only how many they are is shown
+    private static ChatEvent Support(SupportKind kind, JsonValue author, JsonValue count, JsonValue id)
+    {
+        var message = new ChatMessage
+        {
+            Platform = ChatPlatform.Kick,
+            Id = id.Text,
+            Author = author.Text,
+            Support = kind,
+            SupportCount = Number(count),
+            IsSubscriber = kind == SupportKind.Subscribed
+        };
+        RuleLog.Verbose($"KickEvents.Support: {kind} {message.SupportCount}, id={message.Id}");
+        return new ChatEvent { Kind = ChatEventKind.Message, Message = message };
+    }
+
+    private static ChatEvent Kicks(JsonValue data)
+    {
+        ChatEvent result = Support(SupportKind.Kicks, data["sender"]["username"], data["gift"]["amount"],
+            data["gift_transaction_id"]);
+        result.Message.UserId = data["sender"]["id"].Text;
+        result.Message.Colour = data["sender"]["username_color"].Text;
+        result.Message.Text = data["message"].Text;
+        RuleLog.Verbose($"KickEvents.Kicks: with words={result.Message.Text.Length > 0}");
+        return result;
+    }
+
+    private static int Number(JsonValue value)
+    {
+        bool isNumber = int.TryParse(value.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int number);
+        RuleLog.Verbose($"KickEvents.Number: {number}, is one={isNumber}");
+        return number;
+    }
+
     private static ChatMessage Message(JsonValue data)
     {
         string content = data["content"].Text;
@@ -69,6 +110,12 @@ internal static class KickEvents
             IsSubscriber = badges.Contains("subscriber") || badges.Contains("founder"),
             ReplyTo = data["metadata"]["original_sender"]["username"].Text
         };
+        if (data["type"].Text == "celebration") // what a viewer writes when the subscription is renewed
+        {
+            message.Support = SupportKind.Subscribed;
+            message.SupportCount = Number(data["metadata"]["celebration"]["total_months"]);
+        }
+
         foreach (GroupCollection found in Emote.Matches(content).Cast<Match>().Select(m => m.Groups))
         {
             message.Emotes[found[2].Value] = $"https://files.kick.com/emotes/{found[1].Value}/fullsize";

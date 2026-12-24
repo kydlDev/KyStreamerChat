@@ -7,6 +7,7 @@ using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Infrastructure;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore;
 using UnityEngine.UI;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
@@ -41,7 +42,9 @@ internal sealed class ChatBoxView
     private readonly TMP_InputField _input;
     private readonly NameLayer _names;
     private readonly TextMeshProUGUI _text;
-    private (Vector2, float, float, string) _arranged;
+    private (float, float, float, int, string) _arranged;
+    private int _rows;
+    private float _rowsHeight;
 
     internal ChatBoxView(Chat chat, EmotePictures pictures)
     {
@@ -84,6 +87,8 @@ internal sealed class ChatBoxView
     internal int Emotes => _emotes.Count;
     internal int Names => _names.Names;
     internal int ForStreamer => _names.Strips;
+    internal int Support => _names.Support;
+    internal float Height => _box.sizeDelta.y;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
@@ -119,17 +124,32 @@ internal sealed class ChatBoxView
         return _box.gameObject.activeSelf == visible;
     }
 
+    /// How many rows of text the box shows; 0 = its height decides. Returns whether that is new.
+    internal bool SetRows(int rows)
+    {
+        bool changed = _rows != rows;
+        _rows = rows;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.SetRows", RuleLog.DetailSeconds, $"ChatBoxView.SetRows: {rows}, new={changed}");
+        }
+
+        return changed;
+    }
+
     /// Puts the box where the player wants it. Returns the place on the screen.
     internal BoxRect Place(bool above, BoxWishes wishes, int textSize,
-        (int Background, int Names, int Mentions) percent)
+        (int Background, int Names, int Mentions, int Support) percent)
     {
         _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
+        wishes.RowsHeight = _rows > 0 ? _rowsHeight : 0f;
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
         _box.sizeDelta = new Vector2(place.Width, place.Height);
         _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
         _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
-        _names.SetAlpha(percent.Names * PercentToAlpha, percent.Mentions * PercentToAlpha);
+        _names.SetAlpha(percent.Names * PercentToAlpha, percent.Mentions * PercentToAlpha,
+            percent.Support * PercentToAlpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
@@ -142,7 +162,8 @@ internal sealed class ChatBoxView
     /// is as high as the lines; <c>whole</c> fills the box, so the player sees its size while the F6 menu is open.
     internal int Arrange(float size, double seconds, bool whole)
     {
-        (Vector2, float, float, string) arranged = (_box.sizeDelta, _text.fontSize, size, _text.text);
+        // not the height: the text stands on the lower edge, a higher box moves nothing
+        (float, float, float, int, string) arranged = (_box.sizeDelta.x, _text.fontSize, size, _rows, _text.text);
         if (_arranged != arranged)
         {
             _arranged = arranged;
@@ -150,6 +171,8 @@ internal sealed class ChatBoxView
             _text.ForceMeshUpdate(true);
             _emotes.Arrange(size);
             _names.Arrange();
+            _rowsHeight = RowsHeight();
+            _box.sizeDelta = new Vector2(_box.sizeDelta.x, _rows > 0 ? _rowsHeight : _box.sizeDelta.y);
         }
 
         float lines = _text.textInfo.characterCount > 0 ? _text.renderedHeight + Padding * 2f : 0f;
@@ -177,6 +200,24 @@ internal sealed class ChatBoxView
         return alive;
     }
 
+    // exactly as high as the newest rows, so no row is cut in half; empty rows count with the height of the font
+    private float RowsHeight()
+    {
+        TMP_TextInfo info = _text.textInfo;
+        FaceInfo face = _text.font.faceInfo;
+        float size = _text.fontSize;
+        float row = size * (face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText);
+        int written = info.characterCount > 0 ? Mathf.Min(_rows, info.lineCount) : 0;
+        float height = (_rows - written) * row + Padding * 2f;
+        if (written > 0)
+        {
+            height += info.lineInfo[info.lineCount - written].ascender - info.lineInfo[info.lineCount - 1].descender;
+        }
+
+        ModLog.Verbose($"ChatBoxView.RowsHeight: rows={_rows}, written={written}, one row={row:0.0}, all={height:0}");
+        return height;
+    }
+
     private static Image AddBackground(RectTransform box)
     {
         Image image = new GameObject("Background", typeof(RectTransform)).AddComponent<Image>();
@@ -198,6 +239,7 @@ internal sealed class ChatBoxView
         area.SetParent(box, false);
         area.anchorMin = Vector2.zero;
         area.anchorMax = Vector2.one;
+        area.pivot = new Vector2(0.5f, 0f); // everything is measured from the lower edge, where the newest line is
         area.offsetMin = new Vector2(Padding, Padding);
         area.offsetMax = new Vector2(-Padding, -Padding);
         text.font = gameText.font;

@@ -135,8 +135,11 @@ internal sealed class ChatBoxFeature : IFeature
         if (visible)
         {
             Refresh(choosing);
+            // in the layout Tabs both chats share the box: there its height decides
+            _view.SetRows(ModSettings.Layout.Value == ChatLayout.Tabs ? 0 : ModSettings.Rows.Value);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value,
-                (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.MentionHighlight.Value));
+                (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.MentionHighlight.Value,
+                    ModSettings.SupportHighlight.Value));
             _view.Arrange(EmoteSize(), _clock.Now, choosing);
         }
 
@@ -159,7 +162,8 @@ internal sealed class ChatBoxFeature : IFeature
         {
             _shownState = state;
             _emotes.Pictures.BeginText();
-            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, ModSettings.Icons.Value ? Icons : null, Said);
+            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, ModSettings.Icons.Value ? Icons : null, Said,
+                Support);
         }
 
         string text = _shown.Length == 0 && choosing ? Loc.T("kystreamerchat_box_sample") : _shown;
@@ -188,6 +192,8 @@ internal sealed class ChatBoxFeature : IFeature
         string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
         icons += badge.Length > 0 ? badge + " " : "";
         icons += message.IsSubscriber ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Subscriber)) + " " : "";
+        bool gave = message.Support != SupportKind.None && message.Support != SupportKind.Subscribed;
+        icons += gave ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Thanks)) + " " : "";
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
@@ -196,6 +202,17 @@ internal sealed class ChatBoxFeature : IFeature
         }
 
         return icons;
+    }
+
+    private static string Support(ChatMessage message)
+    {
+        string text = Loc.T(SupportText.Key(message)).Replace("{0}", SupportText.Value(message));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Support", RuleLog.StatusSeconds, $"ChatBoxFeature.Support: {text}");
+        }
+
+        return text;
     }
 
     private string Said(ChatMessage message)

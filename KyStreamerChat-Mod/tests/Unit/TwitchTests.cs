@@ -98,7 +98,43 @@ internal class TwitchTests
         Assert.That(said.Kind, Is.EqualTo(ChatEventKind.Message));
         Assert.That(new[] { said.Message.Author, said.Message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
         Assert.That(Read("@login=ann :tmi.twitch.tv USERNOTICE #c :hi").Message.Author, Is.EqualTo("ann"));
-        Assert.That(Read("@login=ann;msg-id=sub :tmi.twitch.tv USERNOTICE #c").Kind, Is.EqualTo(ChatEventKind.Other));
+        Assert.That(Read("@login=ann;msg-id=raid :tmi.twitch.tv USERNOTICE #c").Kind, Is.EqualTo(ChatEventKind.Other));
+    }
+
+    [TestCase("msg-id=sub;msg-param-cumulative-months=1", "Subscribed 1")]
+    [TestCase("msg-id=resub;msg-param-cumulative-months=25", "Subscribed 25")]
+    [TestCase("msg-id=giftpaidupgrade", "Subscribed 1")]
+    [TestCase("msg-id=submysterygift;msg-param-mass-gift-count=20;msg-param-community-gift-id=7", "Gifted 20")]
+    [TestCase("msg-id=subgift;msg-param-gift-months=1", "Gifted 1")]
+    [TestCase("msg-id=charitydonation;msg-param-donation-amount=1234;msg-param-exponent=2;msg-param-donation-currency" +
+        "=EUR",
+        "Money 12.34 EUR")]
+    public void WhatAViewerDoesForTheStreamer_IsAMessage(string tags, string expected)
+    {
+        ChatEvent happened = Read($"@login=ann;{tags} :tmi.twitch.tv USERNOTICE #c");
+        ChatMessage message = happened.Message;
+        Assert.That(happened.Kind, Is.EqualTo(ChatEventKind.Message));
+        Assert.That($"{message.Support} {SupportText.Value(message)}", Is.EqualTo(expected));
+        Assert.That(message.IsSubscriber, Is.EqualTo(message.Support == SupportKind.Subscribed));
+    }
+
+    [Test]
+    public void EverybodyWhoGotAGift_IsNotShown()
+    {
+        ChatEvent got = Read("@login=ann;msg-id=subgift;msg-param-community-gift-id=7 :tmi.twitch.tv USERNOTICE #c");
+        Assert.That(got.Kind, Is.EqualTo(ChatEventKind.Other));
+    }
+
+    [TestCase("Cheer100 great stream", "great stream")]
+    [TestCase("cheer50 Cheer50", "")]
+    [TestCase("cheerful Cheer100", "cheerful")]
+    public void Bits_AreADonation(string typed, string shown)
+    {
+        ChatMessage message = Read($"@bits=100 :a!a@a PRIVMSG #c :{typed}").Message;
+        Assert.That(message.Support, Is.EqualTo(SupportKind.Bits));
+        Assert.That(message.SupportCount, Is.EqualTo(100));
+        Assert.That(message.Text, Is.EqualTo(shown));
+        Assert.That(Read(Said).Message.Support, Is.EqualTo(SupportKind.None));
     }
 
     [Test]

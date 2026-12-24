@@ -93,6 +93,24 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
+      "key": "Support Highlight",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Subscriptions And Donations",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Rows",
+      "value": "0"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
       "key": "Messages",
       "value": "50"
     },
@@ -175,6 +193,7 @@
     "twitch-live",
     "platforms-live",
     "visual-box",
+    "visual-support",
     "visual-icon",
     "f6-shots"
   ]

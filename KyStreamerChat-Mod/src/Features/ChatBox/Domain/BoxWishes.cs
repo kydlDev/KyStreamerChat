@@ -13,6 +13,9 @@ internal sealed class BoxWishes
     /// Percent of the game chat's height.
     internal int HeightPercent { get; set; } = SameSize;
 
+    /// The height of the rows the player wants to see; 0 = HeightPercent decides.
+    internal float RowsHeight { get; set; }
+
     internal int MoveRight { get; set; }
     internal int MoveUp { get; set; }
 }

@@ -139,6 +139,30 @@ public class ChatLogTests
         Assert.That(ChatLines.Build(log.Messages, false), Does.StartWith("<link=\"streamer\"><color="));
     }
 
+    [TestCase("", "gifted 5</link> ")]
+    [TestCase("hi", "gifted 5:</link> hi")]
+    public void Lines_SayWhatAViewerDidForTheStreamer(string text, string end)
+    {
+        ChatMessage message = Message(text, ChatPlatform.Twitch);
+        message.Support = SupportKind.Gifted;
+        message.IsForStreamer = true;
+        ChatLog log = new();
+        log.Add(message);
+        string line = ChatLines.Build(log.Messages, false, null, null, _ => "gifted 5");
+        Assert.That(line, Does.StartWith("<link=\"support\"><color=").And.EndsWith("</b></color> " + end));
+    }
+
+    [Test]
+    public void Has_FindsAMessageByItsId()
+    {
+        ChatLog log = new();
+        log.Add(new ChatMessage { Platform = ChatPlatform.Kick, Id = "g1" });
+        log.Add(new ChatMessage { Platform = ChatPlatform.Kick });
+        Assert.That(log.Has(ChatPlatform.Kick, "g1"), Is.True);
+        Assert.That(log.Has(ChatPlatform.Twitch, "g1"), Is.False);
+        Assert.That(log.Has(ChatPlatform.Kick, ""), Is.False, "no id says nothing");
+    }
+
     [Test]
     public void Lines_ShowTheIconsBeforeTheName()
     {

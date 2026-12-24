@@ -8,7 +8,7 @@ namespace KyStreamerChat.Tests.Unit;
 
 /// <summary>Unit tests of the messages for the streamer and of the texts on the Status page.</summary>
 [TestFixture]
-public class MentionsTests
+internal class MentionsTests
 {
     [TestCase("@mychannel hello", "mychannel", true)]
     [TestCase("hello @MyChannel!", "mychannel", true)]
@@ -50,6 +50,30 @@ public class MentionsTests
         string key = StatusText.Key(on, typed, channel, open, problem);
         Assert.That(key, Is.EqualTo("kystreamerchat_status_" + expected));
         Assert.That(UiText.En.Keys, Does.Contain(key));
+    }
+
+    [Test]
+    public void EveryKindOfSupport_HasATextOfItsOwn([Values] SupportKind kind, [Values] ChatPlatform platform,
+        [Values(0, 1, 5)] int count)
+    {
+        string key = SupportText.Key(new ChatMessage { Platform = platform, Support = kind, SupportCount = count });
+        Assert.That(key, kind == SupportKind.None ? Is.Empty : Is.AnyOf(UiText.En.Keys.Cast<object>().ToArray()));
+    }
+
+    [TestCase(ChatPlatform.Twitch, 1, "gifted 1 subscription")]
+    [TestCase(ChatPlatform.Kick, 20, "gifted 20 subscriptions")]
+    [TestCase(ChatPlatform.YouTube, 5, "gifted 5 memberships")]
+    public void AGift_SaysHowMany(ChatPlatform platform, int count, string expected)
+    {
+        ChatMessage gift = new() { Platform = platform, Support = SupportKind.Gifted, SupportCount = count };
+        Assert.That(UiText.En[SupportText.Key(gift)].Replace("{0}", SupportText.Value(gift)), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AnAmount_CannotCarryFormatting()
+    {
+        Assert.That(SupportText.Value(new ChatMessage { SupportAmount = "<size=900>" }), Does.StartWith("<noparse><</" +
+            "noparse>"));
     }
 
     [Test]

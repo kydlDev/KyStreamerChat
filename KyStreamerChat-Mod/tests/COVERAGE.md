@@ -23,6 +23,8 @@ Update this file with every feature and every new test.
 | Emotes: a real change by a streamer arrives while playing | - | - | - | add an emote on 7TV while playing | Gap |
 | Icons, moderator badge, plates behind the names | EmoteAddressTests, ChatLogTests | - | visual-box | look (user) | Automated + Manual |
 | Subscriber icon, messages for the streamer | TwitchTests, KickTests, YouTubeTests, MentionsTests, ChatLogTests | - | visual-box | look (user) | Unit automated; TestLab not run yet |
+| Subscriptions, gifts, donations; one line for a gift | TwitchTests, KickTests, YouTubeTests, ChatLogTests, MentionsTests | - | visual-support | look (user) | Unit automated; TestLab not run yet |
+| Number of rows | ChatRulesTests (place) | - | visual-support | look (user) | TestLab not run yet |
 | Status page: what every chat does, Reload emotes | MentionsTests | - | hub-page, feature-toggle, platforms-live | press the button | Unit automated; TestLab not run yet |
 | Anything a viewer or a service sends is safe | ChatPropertyTests (FsCheck) | - | - | - | Automated |
 | A connection that Twitch ends comes back by itself | CoreTests (waiting times) | - | twitch-live | - | TestLab not run yet |
