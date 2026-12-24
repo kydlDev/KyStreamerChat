@@ -4,6 +4,7 @@ using System.Reflection;
 using KydlCore.Common;
 using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
+using KyStreamerChat.Features.Emotes.Infrastructure;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,18 +20,24 @@ internal sealed class ChatBoxView
     private const float Padding = 6f;
     private const float PercentToAlpha = 0.01f;
 
+    // an emote up to this height (in text sizes) fits on a line without more space between the lines
+    private const float RoomyLine = 1.2f;
+    private const float HundredthsOfText = 100f;
+
     // read by name: its own type lives in a game DLL the mods do not reference
     private static readonly FieldInfo InputField = typeof(Terminal).GetField("m_input",
         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
     private readonly Image _background;
     private readonly RectTransform _box;
+    private readonly EmoteLayer _emotes;
     private readonly RectTransform _gameWindow;
     private readonly CanvasGroup _group;
     private readonly TMP_InputField _input;
     private readonly TextMeshProUGUI _text;
+    private (Vector2, float, float, string) _arranged;
 
-    internal ChatBoxView(Chat chat)
+    internal ChatBoxView(Chat chat, EmotePictures pictures)
     {
         _gameWindow = chat.m_chatWindow;
         _input = InputField?.GetValue(chat) as TMP_InputField;
@@ -46,6 +53,7 @@ internal sealed class ChatBoxView
         _background = root.GetComponent<Image>();
         _background.raycastTarget = false;
         _text = AddText(_box, chat.m_output);
+        _emotes = new EmoteLayer(_text, pictures);
         ModLog.Verbose($"ChatBoxView: made beside {_gameWindow.name}, parent={_gameWindow.parent.name}, " +
                        $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, game chat " +
                        $"{GameRect()}, screen {ScreenRect()}");
@@ -62,6 +70,7 @@ internal sealed class ChatBoxView
     internal bool Typing => _input != null && _input.gameObject.activeSelf;
 
     internal string Text => _text.text;
+    internal int Emotes => _emotes.Count;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     internal bool SetText(string text)
@@ -105,6 +114,27 @@ internal sealed class ChatBoxView
                 $"textSize={textSize}");
         }
         return place;
+    }
+
+    /// Every frame, after Place: puts the emotes where the text left room for them, and lets them move.
+    internal int ShowEmotes(float size, double seconds)
+    {
+        (Vector2, float, float, string) arranged = (_box.sizeDelta, _text.fontSize, size, _text.text);
+        if (_arranged != arranged)
+        {
+            _arranged = arranged;
+            _text.lineSpacing = Mathf.Max(0f, size - RoomyLine) * HundredthsOfText;
+            _text.ForceMeshUpdate(true);
+            _emotes.Arrange(size);
+        }
+
+        int shown = _emotes.Animate(seconds);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.ShowEmotes", RuleLog.DetailSeconds, $"ChatBoxView.ShowEmotes: shown={shown}");
+        }
+
+        return shown;
     }
 
     internal bool Destroy()

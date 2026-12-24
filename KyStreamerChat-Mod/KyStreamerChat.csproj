@@ -32,6 +32,11 @@
     <Compile Include="..\KyStreamerChat-Unity\Assets\KyStreamerChat_UI\Runtime\*.cs" Link="UiViews\%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- downloads and reads the still emotes (PNG) -->
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule"><HintPath>$(ValheimRefs)\UnityEngine.UnityWebRequestTextureModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
   <!-- quality runs only (KydlQuality=true, _agent\tools\test-quality.ps1): the unit tests see the internals of the mutated assembly; normal builds are unchanged -->
   <ItemGroup Condition="'$(KydlQuality)' == 'true'">

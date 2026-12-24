@@ -92,6 +92,24 @@
     },
     {
       "guid": "com.kydldev.KyStreamerChat",
+      "section": "General",
+      "key": "Enable Emotes",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Emotes",
+      "key": "Animated",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Emotes",
+      "key": "Size",
+      "value": "140"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
       "section": "DebugLog",
       "key": "Enable",
       "value": "true"

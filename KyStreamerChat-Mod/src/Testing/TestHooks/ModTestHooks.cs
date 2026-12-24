@@ -60,6 +60,13 @@ internal static class ModTestHooks
         return EmoteFeature.Instance.Book.Count;
     }
 
+    /// How many emote pictures the chat box draws now.
+    [TestHook("KyStreamerChat.emotes.shown")]
+    private static int EmotesShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Emotes;
+    }
+
     /// The text the chat box holds now.
     [TestHook("KyStreamerChat.box.text")]
     private static string BoxText()

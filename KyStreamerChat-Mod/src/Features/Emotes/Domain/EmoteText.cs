@@ -1,0 +1,89 @@
+// EmoteText.cs - leaves room for the emotes in a message and reads which picture belongs where.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace KyStreamerChat.Features.Emotes.Domain;
+
+/// <summary>
+///     Leaves room for the emotes in a message: an emote's word becomes three unseen characters that are together as
+///     wide as the picture, inside a link that carries the picture's number. An emote that goes on top of the one
+///     before it takes no room; its number joins the same link.
+/// </summary>
+internal static class EmoteText
+{
+    private const string Unseen = "000";
+    private const char Between = ',';
+
+    /// <c>size</c>: the height of an emote, measured in text sizes. <c>find</c>: null = no picture, the word stays.
+    internal static string Write(string text, float size, Func<string, EmotePlace> find)
+    {
+        var parts = new List<string>();
+        var numbers = new List<int>();
+        float shape = 1f;
+        foreach (string word in text.Split(' '))
+        {
+            EmotePlace place = find(word);
+            bool joins = place != null && place.OnTop && numbers.Count > 0;
+            if (!joins && numbers.Count > 0)
+            {
+                parts.Add(Room(numbers, size * shape));
+                numbers.Clear();
+            }
+
+            if (place == null)
+            {
+                parts.Add(word);
+            }
+            else
+            {
+                shape = joins ? shape : place.Shape;
+                numbers.Add(place.Number);
+            }
+        }
+
+        if (numbers.Count > 0)
+        {
+            parts.Add(Room(numbers, size * shape));
+        }
+
+        string written = string.Join(" ", parts);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("EmoteText.Write", RuleLog.StatusSeconds,
+                $"EmoteText.Write: length {text.Length} -> {written.Length}");
+        }
+
+        return written;
+    }
+
+    /// The numbers a link carries, the lowest picture first. Empty for a link that is not from here.
+    internal static int[] Numbers(string link)
+    {
+        string[] parts = (link ?? "").Split(Between);
+        int[] numbers = parts.Where(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            .Select(p => int.Parse(p, CultureInfo.InvariantCulture)).ToArray();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("EmoteText.Numbers", RuleLog.StatusSeconds,
+                $"EmoteText.Numbers: '{link}' has {numbers.Length}");
+        }
+
+        return numbers.Length == parts.Length ? numbers : Array.Empty<int>();
+    }
+
+    private static string Room(List<int> numbers, float width)
+    {
+        string link = string.Join(Between.ToString(), numbers);
+        string each = (width / Unseen.Length).ToString("0.###", CultureInfo.InvariantCulture);
+        string room = $"<link=\"{link}\"><color=#00000000><mspace={each}em>{Unseen}</mspace></color></link>";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("EmoteText.Room", RuleLog.StatusSeconds, $"EmoteText.Room: {link}, each {each} em");
+        }
+
+        return room;
+    }
+}

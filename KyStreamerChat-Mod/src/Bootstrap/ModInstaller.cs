@@ -37,8 +37,9 @@ internal sealed class ModInstaller : KyModInstaller
     protected override IEnumerable<IFeature> CreateFeatures()
     {
         var log = new ChatLog(); // every platform writes into it, the chat box shows it
-        IFeature[] features = { new ChatBoxFeature(log, Clock), new TwitchFeature(log, Clock),
-            new EmoteFeature(new EmoteBook(), Clock) };
+        var emotes = new EmoteFeature(new EmoteBook(), Clock);
+        IFeature[] features = { new ChatBoxFeature(log, Clock, emotes), new TwitchFeature(log, Clock),
+            emotes };
         ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
         return features;
     }

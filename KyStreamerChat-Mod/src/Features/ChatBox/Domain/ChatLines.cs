@@ -1,5 +1,6 @@
 // ChatLines.cs - builds the text of the chat box from the messages.
 
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,8 +10,10 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 internal static class ChatLines
 {
     /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>withPlatform</c> puts
-    /// the platform in front of the name (more than one platform is on).
-    internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines, bool withPlatform)
+    /// the platform in front of the name (more than one platform is on). <c>withEmotes</c> turns the words of a viewer
+    /// into pictures; null = they stay words.
+    internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines, bool withPlatform,
+        Func<string, string> withEmotes = null)
     {
         var text = new StringBuilder();
         int lines = 0;
@@ -18,7 +21,7 @@ internal static class ChatLines
         {
             if (withGameLines || message.Platform != ChatPlatform.Game)
             {
-                text.Append(lines == 0 ? "" : "\n").Append(Line(message, withPlatform));
+                text.Append(lines == 0 ? "" : "\n").Append(Line(message, withPlatform, withEmotes));
                 lines++;
             }
         }
@@ -50,15 +53,16 @@ internal static class ChatLines
         return newest;
     }
 
-    private static string Line(ChatMessage message, bool withPlatform)
+    private static string Line(ChatMessage message, bool withPlatform, Func<string, string> withEmotes)
     {
         string line = message.Text; // a line of the game chat is formatted by the game already
         if (message.Platform != ChatPlatform.Game)
         {
             string platform = withPlatform ? $"[{message.Platform}] " : "";
             string colour = NameColour.Of(message.Colour, message.Author);
+            string said = TextCleaner.Clean(message.Text);
             line = $"{platform}<color={colour}>{TextCleaner.Clean(message.Author)}</color>: " +
-                   TextCleaner.Clean(message.Text);
+                   (withEmotes == null ? said : withEmotes(said));
         }
 
         if (RuleLog.IsOn())

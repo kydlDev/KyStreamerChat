@@ -69,6 +69,20 @@ internal sealed class EmoteBook
         return Count;
     }
 
+    /// No emotes at all. Returns how many there were.
+    internal int Clear()
+    {
+        int count = Count;
+        foreach (Dictionary<string, ChatEmote> shelf in _global)
+        {
+            shelf.Clear();
+        }
+
+        ForgetChannel();
+        RuleLog.Verbose($"EmoteBook.Clear: removed={count}");
+        return count;
+    }
+
     /// The emote for this word, or null.
     internal ChatEmote Find(string word)
     {

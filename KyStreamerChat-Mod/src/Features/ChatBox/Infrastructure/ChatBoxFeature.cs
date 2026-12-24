@@ -5,6 +5,8 @@ using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
 using KyStreamerChat.Configuration;
 using KyStreamerChat.Features.ChatBox.Domain;
+using KyStreamerChat.Features.Emotes.Domain;
+using KyStreamerChat.Features.Emotes.Infrastructure;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
@@ -15,17 +17,19 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 internal sealed class ChatBoxFeature : IFeature
 {
     internal const string FeatureId = "chat-box";
+    private const float Percent = 100f;
     private readonly IClock _clock;
+    private readonly EmoteFeature _emotes;
     private readonly ChatLog _log;
     private bool _running;
     private string _shown = "";
-    private int _shownVersion = -1;
+    private (int, int, int, bool, bool, float) _shownState;
     private ChatBoxView _view;
-    private bool _withGameLines;
 
     /// The clock is the one of KyModInstaller: it stands still while the game is paused, and so does the fading.
-    internal ChatBoxFeature(ChatLog log, IClock clock)
+    internal ChatBoxFeature(ChatLog log, IClock clock, EmoteFeature emotes)
     {
+        _emotes = emotes;
         _clock = clock;
         _log = log;
         Instance = this;
@@ -65,7 +69,7 @@ internal sealed class ChatBoxFeature : IFeature
         _running = false;
         bool removed = _view != null && _view.Destroy();
         _view = null;
-        _shownVersion = -1;
+        _shownState = default;
         ModLog.State("chat box", "started", "stopped", $"box removed {removed}");
         return !_running;
     }
@@ -111,8 +115,8 @@ internal sealed class ChatBoxFeature : IFeature
 
     private ChatBoxView NewView(Chat chat)
     {
-        _shownVersion = -1;
-        ChatBoxView view = new(chat);
+        _shownState = default;
+        ChatBoxView view = new(chat, _emotes.Pictures);
         ModLog.Verbose($"ChatBoxFeature.NewView: click-through={view.ClickThrough}");
         return view;
     }
@@ -128,6 +132,7 @@ internal sealed class ChatBoxFeature : IFeature
         {
             Refresh(choosing);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value, ModSettings.Background.Value);
+            _view.ShowEmotes(EmoteSize(), _clock.Now);
         }
 
         bool set = _view.SetAlpha(visible ? alpha : 0f);
@@ -142,12 +147,14 @@ internal sealed class ChatBoxFeature : IFeature
 
     private bool Refresh(bool choosing)
     {
-        bool changed = _shownVersion != _log.Version || _withGameLines != Plan.WithGameLines;
+        (int, int, int, bool, bool, float) state = (_log.Version, _emotes.Book.Version, _emotes.Pictures.Version,
+            Plan.WithGameLines, ModSettings.AnimatedEmotes.Value, EmoteSize());
+        bool changed = _shownState != state;
         if (changed)
         {
-            _shownVersion = _log.Version;
-            _withGameLines = Plan.WithGameLines;
-            _shown = ChatLines.Build(_log.Messages, _withGameLines, false);
+            _shownState = state;
+            _emotes.Pictures.BeginText();
+            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, false, WithEmotes);
         }
 
         string text = _shown.Length == 0 && choosing ? Loc.T("kystreamerchat_box_sample") : _shown;
@@ -159,9 +166,33 @@ internal sealed class ChatBoxFeature : IFeature
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Refresh", RuleLog.DetailSeconds,
-                $"ChatBoxFeature.Refresh: changed={changed}, version={_shownVersion}, length={text.Length}");
+                $"ChatBoxFeature.Refresh: changed={changed}, state={_shownState}, length={text.Length}");
         }
         return changed;
+    }
+
+    private string WithEmotes(string said)
+    {
+        string written = EmoteText.Write(said, EmoteSize(),
+            word => _emotes.Pictures.Find(word, ModSettings.AnimatedEmotes.Value));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.WithEmotes", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.WithEmotes: length {said.Length} -> {written.Length}");
+        }
+
+        return written;
+    }
+
+    private static float EmoteSize()
+    {
+        float size = ModSettings.EmoteSize.Value / Percent;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.EmoteSize", RuleLog.DetailSeconds, $"ChatBoxFeature.EmoteSize: {size}");
+        }
+
+        return size;
     }
 
     private static BoxWishes Wishes()

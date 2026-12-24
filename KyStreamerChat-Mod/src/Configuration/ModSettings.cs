@@ -21,12 +21,14 @@ internal static class ModSettings
     private const int LeastPercent = 30, MostPercent = 400;
     private const int MostAcross = 1920, MostUp = 1080;
     private const int Opaque = 100;
+    private const int DefaultEmoteSize = 140, LeastEmoteSize = 50, MostEmoteSize = 300;
     private const int LeastMessages = 5, MostKept = 200;
 
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
     internal static ConfigEntry<bool> EnableTwitch { get; private set; }
+    internal static ConfigEntry<bool> EnableEmotes { get; private set; }
 
     // [Chat Box]
     internal static ConfigEntry<ChatLayout> Layout { get; private set; }
@@ -39,6 +41,10 @@ internal static class ModSettings
     internal static ConfigEntry<int> MoveUp { get; private set; }
     internal static ConfigEntry<int> Background { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
+
+    // [Emotes]
+    internal static ConfigEntry<bool> AnimatedEmotes { get; private set; }
+    internal static ConfigEntry<int> EmoteSize { get; private set; }
 
     // [Twitch]
     internal static ConfigEntry<string> TwitchChannel { get; private set; }
@@ -79,7 +85,12 @@ internal static class ModSettings
                 "stay in the world."));
         EnableTwitch = c.Bind("General", "Enable Twitch", true,
             "Shows the chat of the Twitch channel you typed in the Twitch settings.");
+        EnableEmotes = c.Bind("General", "Enable Emotes", true,
+            "Shows the emotes of BTTV, 7TV and FFZ as pictures. Off: their words are shown.");
         BindChatBox(c);
+        AnimatedEmotes = c.Bind("Emotes", "Animated", true, "Emotes that can move do so. Off: they stand still.");
+        EmoteSize = c.Bind("Emotes", "Size", DefaultEmoteSize,
+            Range("The height of an emote in percent of the text size.", LeastEmoteSize, MostEmoteSize));
         TwitchChannel = c.Bind("Twitch", "Channel", "",
             "The name of the Twitch channel whose chat is shown, for example mychannel. No login is needed. Empty: " +
             "no Twitch chat.");

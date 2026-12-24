@@ -1,7 +1,7 @@
 {
   "name": "twitch-live",
   "description": "A real, encrypted Twitch connection from inside the game: joins a public channel as a guest, leaves it when the name is taken out (needs the internet)",
-  "timeout": 120,
+  "timeout": 240,
   "steps": [
     {
       "do": "hook",
@@ -34,6 +34,57 @@
       },
       "timeout": 45,
       "label": "the emote lists of BTTV, 7TV and FFZ are loaded"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "EmoteFan",
+      "colour": "#FF7F50",
+      "text": "still :tf: moving SourPls and ZrehplaR !"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.shown",
+        "min": 3
+      },
+      "timeout": 30,
+      "label": "one emote of BTTV that stands still, one that moves and one of FFZ are drawn"
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Emotes/Animated": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.shown",
+        "min": 3
+      },
+      "timeout": 30,
+      "label": "they are drawn as still pictures too"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Emotes": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "moving SourPls and"
+      },
+      "timeout": 5,
+      "label": "without emotes the words are shown"
     },
     {
       "do": "setConfig",

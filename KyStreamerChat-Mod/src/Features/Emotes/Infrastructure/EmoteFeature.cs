@@ -29,6 +29,7 @@ internal sealed class EmoteFeature : IFeature
     internal EmoteFeature(EmoteBook book, IClock clock)
     {
         Book = book;
+        Pictures = new EmotePictures(book);
         _clock = clock;
         Instance = this;
         ModLog.Verbose($"EmoteFeature: made, emotes={book.Count}");
@@ -37,12 +38,13 @@ internal sealed class EmoteFeature : IFeature
     internal static EmoteFeature Instance { get; private set; }
 
     internal EmoteBook Book { get; }
+    internal EmotePictures Pictures { get; }
 
     public string Id => FeatureId;
 
     public bool IsEnabled()
     {
-        bool enabled = ModSettings.FeatureOn(ModSettings.EnableTwitch);
+        bool enabled = ModSettings.FeatureOn(ModSettings.EnableEmotes);
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmoteFeature.IsEnabled", RuleLog.DetailSeconds, $"EmoteFeature.IsEnabled: returns {enabled}");
@@ -66,7 +68,8 @@ internal sealed class EmoteFeature : IFeature
         _loads.ForEach(l => l.Stop());
         _loads.Clear();
         _room = "";
-        Book.ForgetChannel();
+        Book.Clear();
+        Pictures.Clear();
         ModLog.State("emotes", "started", "stopped", $"runner stopped {stopped}");
         return stopped;
     }
@@ -91,6 +94,7 @@ internal sealed class EmoteFeature : IFeature
         }
 
         Collect(now);
+        Pictures.Tick();
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmoteFeature.Tick", RuleLog.DetailSeconds,
