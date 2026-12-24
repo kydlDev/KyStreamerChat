@@ -5,15 +5,21 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 **In development: not released yet.**
 
 ## Features
+Working now:
+- The Twitch chat of a channel in a box in the game. Type the channel name, no login needed
+- The box has no background unless you want one, and never takes a click: clicks always go to the game
+- Three layouts: in place of Valheim's chat, above it, or one box for both chats
+- Always visible, or faded out 15, 30, 45 or 60 seconds after the newest message
+- Messages a moderator deletes disappear from the box too
+
 Planned:
-- Twitch, YouTube and Kick chat of a streamer in one chat box in the game
-- BTTV, 7TV and FFZ emotes
-- Transparent, and clicks always go to the game, never to the chat box
-- Position and size are set in the F6 menu
+- YouTube and Kick chat
+- BTTV, 7TV and FFZ emotes, still and animated
 
 ## How to use
-- Requires **KydlCore** (installed automatically by the mod manager).
-- Build pieces of this mod are in the hammer's **KY-Items** category.
+1. Install the mod. **KydlCore** is required; the mod manager installs it for you.
+2. Press **F6** in the game and open KyStreamerChat.
+3. Type the channel name in the Twitch settings.
 
 ## Configuration
 `BepInEx/config/com.kydldev.KyStreamerChat.cfg` (or the in-game config manager):
@@ -21,13 +27,22 @@ Planned:
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
+| General | Enable Twitch | true | Shows the Twitch chat of the channel below |
+| Chat Box | Layout | InPlaceOfGameChat | InPlaceOfGameChat, AboveGameChat or Tabs (one box for both chats) |
+| Chat Box | Tab View | AllChats | Only for Tabs: AllChats, GameChatOnly or StreamerChatOnly |
+| Chat Box | Fade Out | AlwaysVisible | How long the chat stays after the newest message |
+| Chat Box | Text Size | 18 | Size of the text (10 to 48) |
+| Chat Box | Width, Height | 100 | Size of the box in percent of Valheim's chat (30 to 400) |
+| Chat Box | Move Right, Move Up | 0 | Moves the box; negative numbers go left and down |
+| Chat Box | Background | 0 | How dark the background is, in percent; 0 is none |
+| Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |
+| Twitch | Channel | empty | The channel name, for example mychannel |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| General | Enable <Category> (one per functionality) | true | Switches that one functionality on / off (only when the mod has several; delete this row otherwise) |
 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Every player needs the mod, in the same version.
+Only you need the mod. Other players and the server do not need it, and they do not see your chat box.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
