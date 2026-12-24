@@ -1,7 +1,6 @@
 // RetryDelay.cs - how long a lost connection waits before the next try.
 
 using System;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Core;
 

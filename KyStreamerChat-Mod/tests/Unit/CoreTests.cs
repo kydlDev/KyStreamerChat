@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using KyStreamerChat.Core;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

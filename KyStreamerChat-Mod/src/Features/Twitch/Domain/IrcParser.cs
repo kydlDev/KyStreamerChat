@@ -1,8 +1,8 @@
 // IrcParser.cs - takes a line of the Twitch chat connection apart.
 
+using System;
 using System.Collections.Generic;
 using System.Text;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Features.Twitch.Domain;
 
@@ -23,12 +23,12 @@ internal static class IrcParser
     {
         var message = new IrcMessage();
         string rest = line ?? "";
-        if (rest.StartsWith("@", System.StringComparison.Ordinal))
+        if (rest.StartsWith("@", StringComparison.Ordinal))
         {
             ReadTags(message, TakeWord(ref rest).Substring(1));
         }
 
-        if (rest.StartsWith(":", System.StringComparison.Ordinal))
+        if (rest.StartsWith(":", StringComparison.Ordinal))
         {
             string prefix = TakeWord(ref rest).Substring(1);
             int nameEnd = prefix.IndexOf('!');
@@ -36,9 +36,9 @@ internal static class IrcParser
         }
 
         message.Command = TakeWord(ref rest);
-        int text = rest.StartsWith(":", System.StringComparison.Ordinal)
+        int text = rest.StartsWith(":", StringComparison.Ordinal)
             ? 0
-            : rest.IndexOf(" :", System.StringComparison.Ordinal) + 1;
+            : rest.IndexOf(" :", StringComparison.Ordinal) + 1;
         bool hasText = rest.Length > text && rest[text] == ':';
         message.Text = hasText ? rest.Substring(text + 1) : "";
         RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,

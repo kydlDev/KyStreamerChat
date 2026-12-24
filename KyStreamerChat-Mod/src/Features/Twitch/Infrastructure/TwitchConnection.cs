@@ -9,7 +9,6 @@ using System.Security.Authentication;
 using System.Text;
 using System.Threading.Tasks;
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Core;
 
 namespace KyStreamerChat.Features.Twitch.Infrastructure;

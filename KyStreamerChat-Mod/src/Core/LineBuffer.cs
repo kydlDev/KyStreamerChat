@@ -1,10 +1,8 @@
 // LineBuffer.cs - turns the bytes of a network stream into whole text lines.
 
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Core;
 

@@ -19,5 +19,8 @@ internal sealed class IrcMessage
     internal string Text { get; set; } = "";
 
     /// A tag's value, or an empty text when the line does not carry it.
-    internal string Tag(string name) => Tags.TryGetValue(name, out string value) ? value : "";
+    internal string Tag(string name)
+    {
+        return Tags.TryGetValue(name, out string value) ? value : "";
+    }
 }

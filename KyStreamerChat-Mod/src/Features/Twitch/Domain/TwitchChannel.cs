@@ -2,7 +2,6 @@
 
 using System;
 using System.Linq;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Features.Twitch.Domain;
 
@@ -28,5 +27,8 @@ internal static class TwitchChannel
         return valid ? name : "";
     }
 
-    private static bool IsAllowed(char c) => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+    private static bool IsAllowed(char c)
+    {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+    }
 }

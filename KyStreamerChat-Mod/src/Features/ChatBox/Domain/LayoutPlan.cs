@@ -5,9 +5,11 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 /// <summary>What LayoutRules decided for this moment.</summary>
 internal readonly struct LayoutPlan
 {
-    internal LayoutPlan(bool showStream, bool hideGameChat, bool aboveGameChat, bool withGameLines) =>
+    internal LayoutPlan(bool showStream, bool hideGameChat, bool aboveGameChat, bool withGameLines)
+    {
         (ShowStream, HideGameChat, AboveGameChat, WithGameLines) =
-        (showStream, hideGameChat, aboveGameChat, withGameLines);
+            (showStream, hideGameChat, aboveGameChat, withGameLines);
+    }
 
     /// The chat box of this mod is shown.
     internal bool ShowStream { get; }
@@ -22,6 +24,8 @@ internal readonly struct LayoutPlan
     internal bool WithGameLines { get; }
 
     /// <inheritdoc />
-    public override string ToString() =>
-        $"stream={ShowStream}, gameHidden={HideGameChat}, above={AboveGameChat}, gameLines={WithGameLines}";
+    public override string ToString()
+    {
+        return $"stream={ShowStream}, gameHidden={HideGameChat}, above={AboveGameChat}, gameLines={WithGameLines}";
+    }
 }

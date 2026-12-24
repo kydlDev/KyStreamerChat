@@ -3,8 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Mono.Cecil;
 using KyStreamerChat.Tests.Common;
+using Mono.Cecil;
 
 namespace KyStreamerChat.Tests.Integration;
 

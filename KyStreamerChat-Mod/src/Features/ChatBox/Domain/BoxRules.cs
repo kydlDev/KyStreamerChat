@@ -1,7 +1,6 @@
 // BoxRules.cs - where the chat box sits and how big it is.
 
 using System;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Features.ChatBox.Domain;
 

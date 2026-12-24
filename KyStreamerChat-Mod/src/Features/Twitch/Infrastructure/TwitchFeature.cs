@@ -145,8 +145,8 @@ internal sealed class TwitchFeature : IFeature
         }
 
         ModLog.Every("TwitchFeature.KeepConnected", RuleLog.DetailSeconds,
-            $"TwitchFeature.KeepConnected: state={_connection.State}, silent={silent}, " +
-            $"next try in {_retryAt - now:0} s");
+            $"TwitchFeature.KeepConnected: state={_connection.State}, silent={silent}, next try in " +
+            $"{_retryAt - now:0} s");
     }
 
     private void Connect()

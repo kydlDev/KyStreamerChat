@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Features.ChatBox.Domain;
 

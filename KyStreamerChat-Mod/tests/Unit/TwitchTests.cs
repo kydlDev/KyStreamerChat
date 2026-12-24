@@ -2,7 +2,6 @@
 
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Twitch.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

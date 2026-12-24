@@ -1,7 +1,5 @@
 // LayoutRules.cs - decides which chat is on the screen (stream chat, game chat or both).
 
-using KydlCore.Core;
-
 namespace KyStreamerChat.Features.ChatBox.Domain;
 
 /// <summary>

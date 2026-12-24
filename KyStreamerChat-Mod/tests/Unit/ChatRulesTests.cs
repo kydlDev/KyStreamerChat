@@ -1,7 +1,6 @@
 // ChatRulesTests.cs - unit tests of the layouts, the fading and the place of the chat box.
 
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

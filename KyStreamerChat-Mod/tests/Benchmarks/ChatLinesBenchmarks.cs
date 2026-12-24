@@ -21,7 +21,9 @@ public class ChatLinesBenchmarks
         {
             _log.Add(new ChatMessage
             {
-                Platform = ChatPlatform.Twitch, Author = "Viewer" + i, Colour = "#0000FF",
+                Platform = ChatPlatform.Twitch,
+                Author = "Viewer" + i,
+                Colour = "#0000FF",
                 Text = "a message of the usual length with <b>one</b> tag"
             });
         }

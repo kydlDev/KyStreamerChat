@@ -1,8 +1,8 @@
 // ChatTextTests.cs - unit tests of the text clean-up and the name colours.
 
+using System;
 using System.Linq;
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -103,9 +103,9 @@ public class ChatTextTests
 
     private static double Brightness(string hex)
     {
-        double red = System.Convert.ToInt32(hex.Substring(1, 2), 16) / 255d;
-        double green = System.Convert.ToInt32(hex.Substring(3, 2), 16) / 255d;
-        double blue = System.Convert.ToInt32(hex.Substring(5, 2), 16) / 255d;
+        double red = Convert.ToInt32(hex.Substring(1, 2), 16) / 255d;
+        double green = Convert.ToInt32(hex.Substring(3, 2), 16) / 255d;
+        double blue = Convert.ToInt32(hex.Substring(5, 2), 16) / 255d;
         return 0.299d * red + 0.587d * green + 0.114d * blue;
     }
 }

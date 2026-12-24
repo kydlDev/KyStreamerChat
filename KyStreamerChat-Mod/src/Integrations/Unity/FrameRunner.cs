@@ -11,6 +11,12 @@ internal sealed class FrameRunner : MonoBehaviour
 {
     private Action _onFrame;
 
+    private void Update()
+    {
+        ModLog.Every("FrameRunner.Update", 5d, $"FrameRunner.Update: running={_onFrame != null}");
+        _onFrame?.Invoke();
+    }
+
     internal static FrameRunner Create(string objectName, Action onFrame)
     {
         var holder = new GameObject(objectName);
@@ -29,11 +35,5 @@ internal sealed class FrameRunner : MonoBehaviour
         Destroy(gameObject);
         ModLog.Verbose($"FrameRunner.Stop: calls ended={_onFrame == null}");
         return _onFrame == null;
-    }
-
-    private void Update()
-    {
-        ModLog.Every("FrameRunner.Update", 5d, $"FrameRunner.Update: running={_onFrame != null}");
-        _onFrame?.Invoke();
     }
 }

@@ -46,8 +46,8 @@ internal sealed class ChatBoxView
         _background.raycastTarget = false;
         _text = AddText(_box, chat.m_output);
         ModLog.Verbose($"ChatBoxView: made beside {_gameWindow.name}, parent={_gameWindow.parent.name}, " +
-                       $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, " +
-                       $"game chat {GameRect()}, screen {ScreenRect()}");
+                       $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, game chat " +
+                       $"{GameRect()}, screen {ScreenRect()}");
     }
 
     /// False once the game destroyed it (the world was left).
@@ -110,7 +110,7 @@ internal sealed class ChatBoxView
 
     private static TextMeshProUGUI AddText(RectTransform box, TextMeshProUGUI gameText)
     {
-        var text = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI text = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         RectTransform area = text.rectTransform;
         area.SetParent(box, false);
         area.anchorMin = Vector2.zero;

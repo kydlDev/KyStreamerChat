@@ -80,8 +80,8 @@ internal static class ModSettings
             "Shows the chat of the Twitch channel you typed in the Twitch settings.");
         BindChatBox(c);
         TwitchChannel = c.Bind("Twitch", "Channel", "",
-            "The name of the Twitch channel whose chat is shown, for example mychannel. No login is needed. " +
-            "Empty: no Twitch chat.");
+            "The name of the Twitch channel whose chat is shown, for example mychannel. No login is needed. Empty: " +
+            "no Twitch chat.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
@@ -105,8 +105,7 @@ internal static class ModSettings
             "you type or when a player writes. AboveGameChat: directly above it. Tabs: one box for both chats, Tab " +
             "View says which of them you see.");
         TabView = c.Bind(section, "Tab View", ChatView.AllChats,
-            "Only for the layout Tabs: which chats the box shows. Opening the game's chat always opens the game " +
-            "chat.");
+            "Only for the layout Tabs: which chats the box shows. Opening the game's chat always opens the game chat.");
         FadeOut = c.Bind(section, "Fade Out", FadeDelay.AlwaysVisible,
             "How long the stream chat stays on the screen after the newest message.");
         TextSize = c.Bind(section, "Text Size", DefaultTextSize,
@@ -124,8 +123,8 @@ internal static class ModSettings
             Range("How dark the background of the box is, in percent. 0: no background.", 0, Opaque));
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
-        ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, " +
-                       $"fade={FadeOut.Value}, textSize={TextSize.Value}");
+        ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +
+                       $"textSize={TextSize.Value}");
     }
 
     private static ConfigDescription Range(string text, int least, int most)

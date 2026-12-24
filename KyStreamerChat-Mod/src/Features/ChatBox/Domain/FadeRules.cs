@@ -1,7 +1,6 @@
 // FadeRules.cs - how visible the chat box is, by the age of the newest message.
 
 using System;
-using KydlCore.Core;
 
 namespace KyStreamerChat.Features.ChatBox.Domain;
 

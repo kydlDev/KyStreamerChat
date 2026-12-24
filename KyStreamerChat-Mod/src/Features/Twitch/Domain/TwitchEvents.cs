@@ -1,7 +1,6 @@
 // TwitchEvents.cs - turns a line of the Twitch chat connection into what the mod does with it.
 
 using System;
-using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Twitch.Domain;

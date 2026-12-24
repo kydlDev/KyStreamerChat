@@ -1,7 +1,6 @@
 // ChatLogTests.cs - unit tests of the message list and the text the chat box shows.
 
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -14,7 +13,13 @@ public class ChatLogTests
     {
         return new ChatMessage
         {
-            Platform = platform, Id = id, UserId = user, Author = "Ann", Colour = "#FFFFFF", Text = text, At = at
+            Platform = platform,
+            Id = id,
+            UserId = user,
+            Author = "Ann",
+            Colour = "#FFFFFF",
+            Text = text,
+            At = at
         };
     }
 

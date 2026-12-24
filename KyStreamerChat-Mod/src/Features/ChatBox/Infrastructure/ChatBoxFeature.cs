@@ -101,7 +101,10 @@ internal sealed class ChatBoxFeature : IFeature
     }
 
     /// The clock of the chat box, in seconds; it also runs while the game is paused.
-    internal static double Now() => Time.realtimeSinceStartupAsDouble;
+    internal static double Now()
+    {
+        return Time.realtimeSinceStartupAsDouble;
+    }
 
     private ChatBoxView NewView(Chat chat)
     {
