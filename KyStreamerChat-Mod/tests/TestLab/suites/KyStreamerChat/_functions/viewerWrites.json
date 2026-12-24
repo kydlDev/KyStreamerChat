@@ -1,0 +1,18 @@
+{
+  "params": [
+    "who",
+    "colour",
+    "text"
+  ],
+  "actions": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color={{colour}};display-name={{who}};id=lab-{{who}};user-id=lab-{{who}} :{{who}}!v@v PRIVMSG #lab :{{text}}"
+      },
+      "expect": "Message",
+      "label": "{{who}} writes in the stream chat"
+    }
+  ]
+}

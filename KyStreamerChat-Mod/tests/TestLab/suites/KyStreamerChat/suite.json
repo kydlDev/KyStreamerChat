@@ -111,6 +111,8 @@
     "feature-toggle",
     "twitch-lines",
     "layouts",
+    "twitch-live",
+    "visual-box",
     "f6-shots"
   ]
 }

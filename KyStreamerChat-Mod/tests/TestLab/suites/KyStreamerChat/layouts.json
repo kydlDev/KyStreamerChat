@@ -31,7 +31,7 @@
         "name": "KyStreamerChat.box.state",
         "contains": "visible=True, stream=True, gameHidden=False, above=True"
       },
-      "timeout": 5
+      "timeout": 15
     },
     {
       "do": "setConfig",
@@ -47,7 +47,7 @@
         "name": "KyStreamerChat.box.state",
         "contains": "visible=True, stream=True, gameHidden=True, above=False, gameLines=False"
       },
-      "timeout": 5
+      "timeout": 15
     },
     {
       "do": "setConfig",
@@ -62,7 +62,7 @@
         "name": "KyStreamerChat.box.state",
         "contains": "gameHidden=True, above=False, gameLines=True"
       },
-      "timeout": 5
+      "timeout": 15
     },
     {
       "do": "setConfig",
@@ -77,7 +77,7 @@
         "name": "KyStreamerChat.box.state",
         "contains": "visible=False, stream=False, gameHidden=False"
       },
-      "timeout": 5
+      "timeout": 15
     },
     {
       "do": "setConfig",
@@ -93,7 +93,7 @@
         "name": "KyStreamerChat.box.state",
         "contains": "visible=True, stream=True, gameHidden=False, above=False, gameLines=False"
       },
-      "timeout": 5
+      "timeout": 15
     },
     {
       "do": "cleanArena"

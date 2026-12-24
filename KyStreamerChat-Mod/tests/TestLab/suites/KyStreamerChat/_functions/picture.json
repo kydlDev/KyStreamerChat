@@ -1,0 +1,17 @@
+{
+  "params": [],
+  "actions": [
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "name": "visual-box",
+  "description": "Pictures of the chat box for the user's approval: every layout and view, dark background, big text, moved and resized, and while the player types",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": ":tmi.twitch.tv CLEARCHAT #lab"
+      },
+      "expect": "ChatCleared",
+      "label": "empty chat"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Bjornita",
+      "colour": "#FF7F50",
+      "text": "hello from the stream!"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "DarkBlueName",
+      "colour": "#0000FF",
+      "text": "my name colour is very dark on Twitch"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Longwriter",
+      "colour": "#1E90FF",
+      "text": "this is a long message, so the picture shows how a message that does not fit on one line goes on in the next one"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Tagger",
+      "colour": "",
+      "text": "<size=300>this must stay <b>plain</b> text"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Accents",
+      "colour": "#9ACD32",
+      "text": "äöü éè łó Жди 日本 😀 <3"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Odin",
+      "colour": "#DAA520",
+      "text": "last message, at the bottom"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True"
+      },
+      "timeout": 15
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Background": 60
+      }
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Background": 0,
+        "Chat Box/Text Size": 28,
+        "Chat Box/Width": 150,
+        "Chat Box/Height": 150
+      }
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Text Size": 18,
+        "Chat Box/Width": 100,
+        "Chat Box/Height": 100,
+        "Chat Box/Move Right": -900,
+        "Chat Box/Move Up": 300
+      }
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Move Right": 0,
+        "Chat Box/Move Up": 0,
+        "Chat Box/Layout": "AboveGameChat"
+      }
+    },
+    {
+      "do": "chat",
+      "text": "a line in the game's own chat"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "above=True"
+      },
+      "timeout": 15
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Layout": "InPlaceOfGameChat"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=False, stream=False"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Layout": "Tabs",
+        "Chat Box/Tab View": "AllChats"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True, gameHidden=True"
+      },
+      "timeout": 15
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.text",
+      "contains": "a line in the game's own chat",
+      "label": "the game chat is in the box too"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.clickThrough",
+      "expect": true,
+      "label": "no click is taken"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

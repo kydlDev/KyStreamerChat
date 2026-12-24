@@ -1,0 +1,59 @@
+{
+  "name": "twitch-live",
+  "description": "A real, encrypted Twitch connection from inside the game: joins a public channel as a guest, leaves it when the name is taken out (needs the internet)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Twitch/Channel": "twitch"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.twitch.status",
+        "contains": "Open #twitch room=1"
+      },
+      "timeout": 45,
+      "label": "joined the channel"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Twitch/Channel": ""
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.twitch.status",
+        "contains": "Closed"
+      },
+      "timeout": 5,
+      "label": "left the channel"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}
