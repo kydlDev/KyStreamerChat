@@ -113,9 +113,9 @@ internal static class ModSettings
     {
         const string section = "Chat Box";
         Layout = c.Bind(section, "Layout", ChatLayout.InPlaceOfGameChat,
-            "Where the stream chat is shown. InPlaceOfGameChat: where Valheim's chat is; that one comes back while " +
-            "you type or when a player writes. AboveGameChat: directly above it. Tabs: one box for both chats, Tab " +
-            "View says which of them you see.");
+            "Where the stream chat is shown. In place of game chat: where Valheim's chat is; that one comes back " +
+            "while you type or when a player writes. Above game chat: directly above it. Tabs: one box for both " +
+            "chats, Tab View says which of them you see.");
         TabView = c.Bind(section, "Tab View", ChatView.AllChats,
             "Only for the layout Tabs: which chats the box shows. Opening the game's chat always opens the game chat.");
         FadeOut = c.Bind(section, "Fade Out", FadeDelay.AlwaysVisible,

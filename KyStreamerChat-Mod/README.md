@@ -28,9 +28,9 @@ Planned:
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | General | Enable Twitch | true | Shows the Twitch chat of the channel below |
-| Chat Box | Layout | InPlaceOfGameChat | InPlaceOfGameChat, AboveGameChat or Tabs (one box for both chats) |
-| Chat Box | Tab View | AllChats | Only for Tabs: AllChats, GameChatOnly or StreamerChatOnly |
-| Chat Box | Fade Out | AlwaysVisible | How long the chat stays after the newest message |
+| Chat Box | Layout | In place of game chat | In place of game chat, Above game chat or Tabs (one box for both chats) |
+| Chat Box | Tab View | All chats | Only for Tabs: All chats, Game chat only or Streamer chat only |
+| Chat Box | Fade Out | Always visible | How long the chat stays after the newest message |
 | Chat Box | Text Size | 18 | Size of the text (10 to 48) |
 | Chat Box | Width, Height | 100 | Size of the box in percent of Valheim's chat (30 to 400) |
 | Chat Box | Move Right, Move Up | 0 | Moves the box; negative numbers go left and down |

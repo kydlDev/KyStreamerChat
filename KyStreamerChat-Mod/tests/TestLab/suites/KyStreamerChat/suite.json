@@ -124,6 +124,7 @@
   "resetBetweenTests": true,
   "tests": [
     "startup-clean",
+    "screen-structure",
     "hub-page",
     "config-text",
     "feature-toggle",

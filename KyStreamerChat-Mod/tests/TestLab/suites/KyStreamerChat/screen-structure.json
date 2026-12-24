@@ -1,0 +1,32 @@
+{
+  "name": "screen-structure",
+  "description": "Describes the game's menus around the chat in the log: the facts the place of the chat box is built on (Valheim 1.0.32)",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.screen.parents",
+      "contains": "lines in the log"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

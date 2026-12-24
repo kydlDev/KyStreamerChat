@@ -12,8 +12,9 @@ using UnityEngine.UI;
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
 /// <summary>
-///     The chat box on the screen. It uses the font of the game's own chat and sits beside that chat's window. It only
-///     shows: nothing in it can be hit by the mouse, so every click goes to the game.
+///     The chat box on the screen. Every part of the game's interface has a canvas of its own, and so has the box:
+///     right behind the game's chat, in the game's scale and font. It has no raycaster and nothing in it can be hit by
+///     the mouse, so every click goes to the game (Valheim 1.0.32).
 /// </summary>
 internal sealed class ChatBoxView
 {
@@ -31,10 +32,10 @@ internal sealed class ChatBoxView
 
     private readonly Image _background;
     private readonly RectTransform _box;
-    private readonly RectTransform _canvas;
-    private readonly Vector3[] _corners = new Vector3[4];
+    private readonly Canvas _canvas;
     private readonly EmoteLayer _emotes;
-    private readonly RectTransform _gameWindow;
+    private readonly RectTransform _gameText;
+    private readonly Canvas _gameScale;
     private readonly CanvasGroup _group;
     private readonly TMP_InputField _input;
     private readonly TextMeshProUGUI _text;
@@ -42,14 +43,19 @@ internal sealed class ChatBoxView
 
     internal ChatBoxView(Chat chat, EmotePictures pictures)
     {
-        _gameWindow = chat.m_chatWindow;
-        _canvas = (RectTransform)_gameWindow.GetComponentInParent<Canvas>(true).rootCanvas.transform;
+        _gameText = chat.m_output.rectTransform;
+        _gameScale = chat.GetComponent<Canvas>(); // the window's own canvas is off while the window is closed
         _input = InputField?.GetValue(chat) as TMP_InputField;
+        _canvas = new GameObject("KyStreamerChat canvas", typeof(RectTransform)).AddComponent<Canvas>();
+        _canvas.transform.SetParent(chat.m_chatWindow.parent, false);
+        _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        _canvas.sortingOrder = chat.m_chatWindow.GetComponent<Canvas>().sortingOrder - 1;
         var root = new GameObject("KyStreamerChat box", typeof(RectTransform), typeof(CanvasGroup), typeof(Image),
             typeof(RectMask2D));
         _box = (RectTransform)root.transform;
-        _box.SetParent(_gameWindow.parent, false);
-        _box.SetAsFirstSibling(); // the game's own windows stay in front
+        _box.SetParent(_canvas.transform, false);
+        _box.anchorMin = Vector2.zero; // measured from the lower left corner of the screen
+        _box.anchorMax = Vector2.zero;
         _box.pivot = Vector2.zero;
         _group = root.GetComponent<CanvasGroup>();
         _group.blocksRaycasts = false;
@@ -58,17 +64,17 @@ internal sealed class ChatBoxView
         _background.raycastTarget = false;
         _text = AddText(_box, chat.m_output);
         _emotes = new EmoteLayer(_text, pictures);
-        ModLog.Verbose($"ChatBoxView: made beside {_gameWindow.name}, parent={_gameWindow.parent.name}, " +
+        ModLog.Verbose($"ChatBoxView: made, order={_canvas.sortingOrder}, scale={_gameScale.scaleFactor}, " +
                        $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, game chat " +
                        $"{GameRect()}, screen {ScreenRect()}");
     }
 
     /// False once the game destroyed it (the world was left).
-    internal bool Alive => _box != null && _gameWindow != null;
+    internal bool Alive => _box != null && _gameText != null;
 
     /// Nothing in the box can be hit by the mouse (a test checks it in the game).
     internal bool ClickThrough => !_group.blocksRaycasts && !_group.interactable && !_background.raycastTarget &&
-                                  !_text.raycastTarget;
+                                  !_text.raycastTarget && _canvas.GetComponent<GraphicRaycaster>() == null;
 
     /// The player has the line of the game's chat open. The game opens it a frame before it takes the keyboard.
     internal bool Typing => _input != null && _input.gameObject.activeSelf;
@@ -77,10 +83,11 @@ internal sealed class ChatBoxView
     internal int Emotes => _emotes.Count;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
-    /// Really to be seen: shown, big enough for a line, with text in it, and inside the screen.
-    internal bool OnScreen => Alpha > 0f && _box.rect.width >= LeastSide && _box.rect.height >= LeastSide &&
-                              _text.textInfo.characterCount > 0 &&
-                              RectTransformUtility.RectangleContainsScreenPoint(_canvas, _box.position, null);
+    /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
+    internal bool OnScreen => Alpha > 0f && _canvas.isActiveAndEnabled && _box.rect.width >= LeastSide &&
+                              _box.rect.height >= LeastSide && _text.textInfo.characterCount > 0 &&
+                              _box.anchoredPosition.x < ScreenRect().Width &&
+                              _box.anchoredPosition.y < ScreenRect().Height;
 
     internal bool SetText(string text)
     {
@@ -112,9 +119,10 @@ internal sealed class ChatBoxView
     /// Puts the box where the player wants it. Returns the place on the screen.
     internal BoxRect Place(bool above, BoxWishes wishes, int textSize, int backgroundPercent)
     {
+        _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
         _box.sizeDelta = new Vector2(place.Width, place.Height);
-        _box.localPosition = new Vector3(place.X, place.Y, 0f);
+        _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
         _background.color = new Color(0f, 0f, 0f, backgroundPercent * PercentToAlpha);
         if (RuleLog.IsOn())
@@ -151,7 +159,7 @@ internal sealed class ChatBoxView
         bool alive = _box != null;
         if (alive)
         {
-            Object.Destroy(_box.gameObject);
+            Object.Destroy(_canvas.gameObject);
         }
 
         ModLog.Verbose($"ChatBoxView.Destroy: was alive={alive}");
@@ -177,28 +185,33 @@ internal sealed class ChatBoxView
         return text;
     }
 
+    // where the game writes its chat: its text sits in a frame that hangs on an edge of the screen
     private BoxRect GameRect()
     {
-        Rect rect = _gameWindow.rect;
-        Vector3 at = _gameWindow.localPosition;
+        var frame = (RectTransform)_gameText.parent;
+        BoxRect screen = ScreenRect();
+        Rect rect = _gameText.rect;
+        float x = frame.anchorMin.x * screen.Width + frame.anchoredPosition.x + _gameText.localPosition.x + rect.xMin;
+        float y = frame.anchorMin.y * screen.Height + frame.anchoredPosition.y + _gameText.localPosition.y + rect.yMin;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatBoxView.GameRect", RuleLog.DetailSeconds, $"ChatBoxView.GameRect: at={at}, rect={rect}");
+            ModLog.Every("ChatBoxView.GameRect", RuleLog.DetailSeconds,
+                $"ChatBoxView.GameRect: at {x:0}, {y:0}, size {rect.size}, frame at {frame.anchoredPosition}");
         }
-        return new BoxRect(at.x + rect.xMin, at.y + rect.yMin, rect.width, rect.height);
+
+        return new BoxRect(x, y, rect.width, rect.height);
     }
 
-    // the parent of the chat window has no size of its own, so the whole canvas is measured in the parent's units
+    // in the units of the game's menus: pixels divided by the GUI scale
     private BoxRect ScreenRect()
     {
-        _canvas.GetWorldCorners(_corners);
-        Vector3 low = _gameWindow.parent.InverseTransformPoint(_corners[0]);
-        Vector3 high = _gameWindow.parent.InverseTransformPoint(_corners[2]);
+        float scale = _gameScale.scaleFactor;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatBoxView.ScreenRect", RuleLog.DetailSeconds, $"ChatBoxView.ScreenRect: {low} to {high}");
+            ModLog.Every("ChatBoxView.ScreenRect", RuleLog.DetailSeconds,
+                $"ChatBoxView.ScreenRect: {Screen.width} x {Screen.height}, scale={scale}");
         }
 
-        return new BoxRect(low.x, low.y, high.x - low.x, high.y - low.y);
+        return new BoxRect(0f, 0f, Screen.width / scale, Screen.height / scale);
     }
 }
