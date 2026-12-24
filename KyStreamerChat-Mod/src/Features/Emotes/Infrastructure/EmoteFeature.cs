@@ -158,7 +158,6 @@ internal sealed class EmoteFeature : IFeature
             Hear(EmoteService.Bttv, message);
         }
 
-        Pictures.Tick();
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmoteFeature.Tick", RuleLog.DetailSeconds,

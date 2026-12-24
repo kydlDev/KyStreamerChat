@@ -14,6 +14,10 @@ namespace KyStreamerChat.Features.Emotes.Infrastructure;
 /// </summary>
 internal sealed class EmotePictures
 {
+    // Twitch's badge of a moderator, for all platforms (user, 2026-12-25); loaded from Twitch like an emote
+    private const string ModeratorBadge =
+        "https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/2";
+
     private const float IconHeight = 0.95f;
     private const int MostKept = 150;
     private const int MostLoading = 4;
@@ -82,6 +86,20 @@ internal sealed class EmotePictures
         }
 
         return picture.Place;
+    }
+
+    /// The place of the moderator's badge; null while it is not there yet.
+    internal EmotePlace Moderator()
+    {
+        EmotePicture picture = Get(ModeratorBadge, false, false);
+        picture.Place.Height = IconHeight;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EmotePictures.Moderator", RuleLog.StatusSeconds,
+                $"EmotePictures.Moderator: ready={picture.Ready}, failed={picture.Failed}");
+        }
+
+        return picture.Ready ? picture.Place : null;
     }
 
     /// The picture with this number; null when it has left.

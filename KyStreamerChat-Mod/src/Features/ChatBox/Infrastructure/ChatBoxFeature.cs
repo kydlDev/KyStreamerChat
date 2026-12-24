@@ -124,6 +124,7 @@ internal sealed class ChatBoxFeature : IFeature
     private bool Show(bool hudHidden)
     {
         _log.SetCapacity(ModSettings.MostMessages.Value);
+        _emotes.Pictures.Tick(); // here, because the moderator's badge is also shown while the emotes are off
         double age = _clock.Now - ChatLines.NewestAt(_log.Messages, Plan.WithGameLines);
         bool choosing = KyHub.IsOpen; // the player sees what a setting does while the F6 menu is open
         float alpha = choosing ? 1f : FadeRules.Alpha(ModSettings.FadeOut.Value, age);
@@ -180,7 +181,8 @@ internal sealed class ChatBoxFeature : IFeature
             _ => ChatIcon.Twitch
         };
         string icons = EmoteText.Icon(_emotes.Pictures.Icon(platform)) + " ";
-        icons += message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Moderator)) + " " : "";
+        string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
+        icons += badge.Length > 0 ? badge + " " : "";
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,

@@ -153,7 +153,7 @@ internal static class ModSettings
         Background = c.Bind(section, "Background", DefaultBackground,
             Range("How strong the grey behind the text is, in percent. 0: no background.", 0, Opaque));
         Icons = c.Bind(section, "Icons", true,
-            "Shows before every name which platform it is, and a shield for a moderator of the channel.");
+            "Shows before every name which platform it is, and a green sword for a moderator of the channel.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

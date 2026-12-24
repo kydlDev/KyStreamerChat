@@ -19,7 +19,6 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 internal sealed class ChatBoxView
 {
     private const float Grey = 0.12f;
-    private const float Outline = 0.18f;
     private const float LeastSide = 40f;
     private const float Padding = 6f;
     private const float PercentToAlpha = 0.01f;
@@ -196,8 +195,6 @@ internal sealed class ChatBoxView
         area.offsetMax = new Vector2(-Padding, -Padding);
         text.font = gameText.font;
         text.fontSharedMaterial = gameText.fontSharedMaterial;
-        text.outlineWidth = Outline; // on a copy of the game's material, so the game's own chat stays as it is
-        text.outlineColor = new Color32(0, 0, 0, byte.MaxValue);
         text.color = Color.white;
         text.alignment = TextAlignmentOptions.BottomLeft; // the newest line is at the bottom, old ones leave at the top
         text.overflowMode = TextOverflowModes.Overflow;
