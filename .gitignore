@@ -56,6 +56,10 @@ Environment.props
 /*-Unity/crashlytics-build.properties
 /*-Unity/Assets/AssetStoreTools*
 
+# Valheim's own UI atlases and fonts for the menu preview: KydlUiSync copies them from KydlCore, never in this repo
+/*-Unity/Assets/Kydl.Ui/Preview/GameAssets/
+/*-Unity/Assets/Kydl.Ui/Preview/GameAssets.meta
+
 # --- Blender ---
 *.blend1
 *.blend2
