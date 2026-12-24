@@ -1,0 +1,109 @@
+{
+  "name": "visual-icon",
+  "timeout": 120,
+  "description": "The photo for the mod's icon: the character with four short messages in big text - every platform, subscriber stars, the moderator's sword, emotes and a message for the streamer (icon rule, user 2026-12-25)",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Twitch/Channel": "kydldev",
+        "Chat Box/Text Size": 34,
+        "Chat Box/Width": 90,
+        "Chat Box/Move Right": -900,
+        "Chat Box/Move Up": 260
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.twitch.status",
+        "contains": "#kydldev"
+      },
+      "timeout": 10,
+      "label": "the mod knows the channel the messages tag"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Astrid",
+      "colour": "#5FC9F8",
+      "sub": 1,
+      "emotes": "9:6-7",
+      "text": "hello <3"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"App\\\\Events\\\\ChatMessageEvent\", \"channel\": \"chatrooms.1.v2\", \"data\": \"{\\\"id\\\": \\\"lab-i1\\\", \\\"content\\\": \\\"skal! [emote:37226:KEKW]\\\", \\\"sender\\\": {\\\"id\\\": 5, \\\"username\\\": \\\"Bjorn\\\", \\\"identity\\\": {\\\"color\\\": \\\"#53E628\\\", \\\"badges\\\": [{\\\"type\\\": \\\"moderator\\\"}, {\\\"type\\\": \\\"subscriber\\\"}]}}}\"}"
+      },
+      "expect": "Message",
+      "label": "a Kick moderator who subscribed"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.youtube.part",
+      "args": {
+        "part": "{\"continuationContents\": {\"liveChatContinuation\": {\"actions\": [{\"addChatItemAction\": {\"item\": {\"liveChatTextMessageRenderer\": {\"id\": \"lab-i2\", \"authorName\": {\"simpleText\": \"@Freya\"}, \"authorBadges\": [{\"liveChatAuthorBadgeRenderer\": {\"customThumbnail\": {\"thumbnails\": []}}}], \"message\": {\"runs\": [{\"text\": \"good luck \"}, {\"emoji\": {\"emojiId\": \"\\ud83e\\udd1e\", \"shortcuts\": [\":crossed_fingers:\"], \"image\": {\"thumbnails\": [{\"url\": \"https://fonts.gstatic.com/s/e/notoemoji/15.1/1f91e/72.png\"}]}}}]}}}}}]}}}"
+      },
+      "expect": 1,
+      "label": "a YouTube member"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Ulf",
+      "colour": "#FFB347",
+      "sub": 1,
+      "text": "@KydlDev behind you!"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.state",
+        "contains": "visible=True, stream=True"
+      },
+      "timeout": 15,
+      "label": "the box is on the screen"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.shown",
+        "min": 12
+      },
+      "timeout": 20,
+      "label": "icons and emotes are drawn"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.forStreamer",
+      "expect": 1,
+      "label": "the tag of the streamer stands out"
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}
