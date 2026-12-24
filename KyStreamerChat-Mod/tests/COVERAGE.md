@@ -22,6 +22,9 @@ Update this file with every feature and every new test.
 | Emotes: the news lines of 7TV and BTTV open in the game | EmoteTests | - | platforms-live | - | Automated |
 | Emotes: a real change by a streamer arrives while playing | - | - | - | add an emote on 7TV while playing | Gap |
 | Icons, moderator badge, plates behind the names | EmoteAddressTests, ChatLogTests | - | visual-box | look (user) | Automated + Manual |
+| Subscriber icon, messages for the streamer | TwitchTests, KickTests, YouTubeTests, MentionsTests, ChatLogTests | - | visual-box | look (user) | Unit automated; TestLab not run yet |
+| Status page: what every chat does, Reload emotes | MentionsTests | - | hub-page, feature-toggle, platforms-live | press the button | Unit automated; TestLab not run yet |
+| Anything a viewer or a service sends is safe | ChatPropertyTests (FsCheck) | - | - | - | Automated |
 | A lost connection comes back by itself | CoreTests (waiting times) | - | - | switch the network off and on | Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
