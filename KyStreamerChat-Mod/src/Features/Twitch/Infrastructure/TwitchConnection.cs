@@ -9,6 +9,7 @@ using System.Security.Authentication;
 using System.Text;
 using System.Threading.Tasks;
 using KydlCore.Common;
+using KydlCore.Core;
 using KyStreamerChat.Core;
 
 namespace KyStreamerChat.Features.Twitch.Infrastructure;
@@ -23,6 +24,7 @@ internal sealed class TwitchConnection
     private const int Port = 6697;
     private const int BufferBytes = 16384;
     private const int MostReadsPerFrame = 4;
+    private readonly List<string> _arrived = new();
     private readonly byte[] _buffer = new byte[BufferBytes];
     private readonly LineBuffer _lines = new();
     private readonly StringBuilder _toSend = new();
@@ -51,6 +53,11 @@ internal sealed class TwitchConnection
     internal bool Close()
     {
         bool had = State != ConnectionState.Closed;
+        if (_stream == null)
+        {
+            CloseLater(_opening);
+        }
+
         Forget(_opening);
         Forget(_reading);
         Forget(_writing);
@@ -77,24 +84,38 @@ internal sealed class TwitchConnection
     /// Every frame on the game thread: takes what arrived. Returns the new lines, mostly none.
     internal IReadOnlyList<string> Tick()
     {
-        var lines = new List<string>();
+        _arrived.Clear();
         try
         {
             FinishOpening();
             if (State == ConnectionState.Open)
             {
                 Write();
-                Read(lines);
+                Read();
             }
         }
         catch (AggregateException ex)
         {
             Fail(ex.GetBaseException());
-            ModLog.Verbose($"TwitchConnection.Tick: a background step failed - {ex.GetBaseException().Message}");
+            ModLog.Verbose($"TwitchConnection.Tick: a background step failed - {ex.GetType().FullName}: {ex.Message}");
+        }
+        catch (IOException ex) // the network went away between two frames
+        {
+            Fail(ex);
+            ModLog.Verbose($"TwitchConnection.Tick: the network failed - {ex.GetType().FullName}: {ex.Message}");
+        }
+        catch (InvalidOperationException ex) // the stream was closed from the other side
+        {
+            Fail(ex);
+            ModLog.Verbose($"TwitchConnection.Tick: the stream is closed - {ex.GetType().FullName}: {ex.Message}");
         }
 
-        ModLog.Every("TwitchConnection.Tick", 5d, $"TwitchConnection.Tick: state={State}, lines={lines.Count}");
-        return lines;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchConnection.Tick", RuleLog.DetailSeconds, $"TwitchConnection.Tick: state={State}, " +
+                $"lines={_arrived.Count}");
+        }
+        return _arrived;
     }
 
     // runs in the background: everything here may wait for the network
@@ -119,8 +140,11 @@ internal sealed class TwitchConnection
             ModLog.State("twitch connection", "opening", "open", $"{Host}:{Port}");
         }
 
-        ModLog.Every("TwitchConnection.FinishOpening", 5d,
-            $"TwitchConnection.FinishOpening: finished={finished}, state={State}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchConnection.FinishOpening", RuleLog.DetailSeconds,
+                $"TwitchConnection.FinishOpening: finished={finished}, state={State}");
+        }
     }
 
     private void Write()
@@ -138,11 +162,14 @@ internal sealed class TwitchConnection
             _writing = _stream.WriteAsync(bytes, 0, bytes.Length);
         }
 
-        ModLog.Every("TwitchConnection.Write", 5d,
-            $"TwitchConnection.Write: free={free}, waiting={_toSend.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchConnection.Write", RuleLog.DetailSeconds,
+                $"TwitchConnection.Write: free={free}, waiting={_toSend.Length} characters");
+        }
     }
 
-    private void Read(List<string> lines)
+    private void Read()
     {
         int reads = 0;
         while (State == ConnectionState.Open && reads < MostReadsPerFrame && _reading.IsCompleted)
@@ -155,12 +182,16 @@ internal sealed class TwitchConnection
             }
             else
             {
-                lines.AddRange(_lines.Add(_buffer, count));
+                _arrived.AddRange(_lines.Add(_buffer, count));
                 _reading = _stream.ReadAsync(_buffer, 0, BufferBytes);
             }
         }
 
-        ModLog.Every("TwitchConnection.Read", 5d, $"TwitchConnection.Read: reads={reads}, lines={lines.Count}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchConnection.Read", RuleLog.DetailSeconds, $"TwitchConnection.Read: reads={reads}, " +
+                $"lines={_arrived.Count}");
+        }
     }
 
     private void Fail(Exception reason)
@@ -170,6 +201,13 @@ internal sealed class TwitchConnection
         State = ConnectionState.Failed;
         Problem = $"{reason.GetType().Name}: {reason.Message}";
         ModLog.State("twitch connection", before.ToString(), "failed", Problem);
+    }
+
+    // the player changed the channel while the connection was still being made: close it as soon as it is there
+    private static void CloseLater(Task<Stream> opening)
+    {
+        opening?.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        ModLog.Verbose($"TwitchConnection.CloseLater: still opening={opening != null}");
     }
 
     // a task that is left behind fails when its stream closes: somebody has to look at that, or .NET reports it later

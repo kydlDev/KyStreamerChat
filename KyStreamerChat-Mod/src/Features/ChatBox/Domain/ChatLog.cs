@@ -29,9 +29,12 @@ internal sealed class ChatLog
         _messages.Add(message);
         Version++;
         int dropped = Trim();
-        RuleLog.Every("ChatLog.Add", RuleLog.StatusSeconds,
-            $"ChatLog.Add: platform={message.Platform}, length={message.Text.Length}, kept={_messages.Count}, " +
-            $"dropped={dropped}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLog.Add", RuleLog.StatusSeconds,
+                $"ChatLog.Add: platform={message.Platform}, length={message.Text.Length}, kept={_messages.Count}, " +
+                $"dropped={dropped}");
+        }
         return _messages.Count;
     }
 
@@ -40,8 +43,11 @@ internal sealed class ChatLog
     {
         _capacity = Math.Max(1, capacity);
         int dropped = Trim();
-        RuleLog.Every("ChatLog.SetCapacity", RuleLog.StatusSeconds,
-            $"ChatLog.SetCapacity: capacity={_capacity}, dropped={dropped}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLog.SetCapacity", RuleLog.StatusSeconds,
+                $"ChatLog.SetCapacity: capacity={_capacity}, dropped={dropped}");
+        }
         return dropped;
     }
 
@@ -90,7 +96,10 @@ internal sealed class ChatLog
             Version++;
         }
 
-        RuleLog.Every("ChatLog.Trim", RuleLog.StatusSeconds, $"ChatLog.Trim: dropped={over}, limit={_capacity}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLog.Trim", RuleLog.StatusSeconds, $"ChatLog.Trim: dropped={over}, limit={_capacity}");
+        }
         return over;
     }
 }

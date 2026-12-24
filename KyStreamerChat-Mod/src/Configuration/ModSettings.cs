@@ -2,6 +2,7 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Configuration;
@@ -52,7 +53,7 @@ internal static class ModSettings
     /// with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
-        bool on = On && (ownEnable == null || ownEnable.Value);
+        bool on = FeatureRules.IsOn(On, ownEnable == null || ownEnable.Value);
         if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,

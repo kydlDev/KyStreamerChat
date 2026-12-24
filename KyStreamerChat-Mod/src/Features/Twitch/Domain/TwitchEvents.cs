@@ -40,8 +40,11 @@ internal static class TwitchEvents
                 break;
         }
 
-        RuleLog.Every("TwitchEvents.From", RuleLog.StatusSeconds,
-            $"TwitchEvents.From: command={irc.Command}, returns {result.Kind}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchEvents.From", RuleLog.StatusSeconds,
+                $"TwitchEvents.From: command={irc.Command}, returns {result.Kind}");
+        }
         return result;
     }
 
@@ -54,8 +57,11 @@ internal static class TwitchEvents
 
     private static TwitchEvent About(TwitchEventKind kind, string subject)
     {
-        RuleLog.Every("TwitchEvents.About", RuleLog.StatusSeconds,
-            $"TwitchEvents.About: kind={kind}, subject={subject}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchEvents.About", RuleLog.StatusSeconds,
+                $"TwitchEvents.About: kind={kind}, subject={subject}");
+        }
         return new TwitchEvent { Kind = kind, Subject = subject };
     }
 
@@ -71,8 +77,11 @@ internal static class TwitchEvents
             Colour = irc.Tag("color"),
             Text = Plain(irc.Text)
         };
-        RuleLog.Every("TwitchEvents.Message", RuleLog.StatusSeconds,
-            $"TwitchEvents.Message: id={message.Id}, length={message.Text.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchEvents.Message", RuleLog.StatusSeconds,
+                $"TwitchEvents.Message: id={message.Id}, length={message.Text.Length}");
+        }
         return message;
     }
 
@@ -81,8 +90,11 @@ internal static class TwitchEvents
         string plain = text.StartsWith(ActionStart, StringComparison.Ordinal)
             ? text.Substring(ActionStart.Length).TrimEnd(ActionEnd)
             : text;
-        RuleLog.Every("TwitchEvents.Plain", RuleLog.StatusSeconds,
-            $"TwitchEvents.Plain: {text.Length} -> {plain.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchEvents.Plain", RuleLog.StatusSeconds,
+                $"TwitchEvents.Plain: {text.Length} -> {plain.Length} characters");
+        }
         return plain;
     }
 }

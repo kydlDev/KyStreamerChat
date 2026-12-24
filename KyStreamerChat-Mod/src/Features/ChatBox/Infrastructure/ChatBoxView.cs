@@ -2,6 +2,7 @@
 
 using System.Reflection;
 using KydlCore.Common;
+using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
 using TMPro;
 using UnityEngine;
@@ -66,7 +67,10 @@ internal sealed class ChatBoxView
     internal bool SetText(string text)
     {
         _text.text = text;
-        ModLog.Every("ChatBoxView.SetText", 2d, $"ChatBoxView.SetText: length={text.Length}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.SetText", RuleLog.StatusSeconds, $"ChatBoxView.SetText: length={text.Length}");
+        }
         return _text.text == text;
     }
 
@@ -80,7 +84,10 @@ internal sealed class ChatBoxView
         }
 
         _group.alpha = alpha;
-        ModLog.Every("ChatBoxView.SetAlpha", 5d, $"ChatBoxView.SetAlpha: alpha={alpha:0.00}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.SetAlpha", RuleLog.DetailSeconds, $"ChatBoxView.SetAlpha: alpha={alpha:0.00}");
+        }
         return _box.gameObject.activeSelf == visible;
     }
 
@@ -92,7 +99,11 @@ internal sealed class ChatBoxView
         _box.localPosition = new Vector3(place.X, place.Y, 0f);
         _text.fontSize = textSize;
         _background.color = new Color(0f, 0f, 0f, backgroundPercent * PercentToAlpha);
-        ModLog.Every("ChatBoxView.Place", 5d, $"ChatBoxView.Place: {place}, textSize={textSize}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
+                $"textSize={textSize}");
+        }
         return place;
     }
 
@@ -131,14 +142,20 @@ internal sealed class ChatBoxView
     {
         Rect rect = _gameWindow.rect;
         Vector3 at = _gameWindow.localPosition;
-        ModLog.Every("ChatBoxView.GameRect", 5d, $"ChatBoxView.GameRect: at={at}, rect={rect}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.GameRect", RuleLog.DetailSeconds, $"ChatBoxView.GameRect: at={at}, rect={rect}");
+        }
         return new BoxRect(at.x + rect.xMin, at.y + rect.yMin, rect.width, rect.height);
     }
 
     private BoxRect ScreenRect()
     {
         Rect rect = ((RectTransform)_gameWindow.parent).rect;
-        ModLog.Every("ChatBoxView.ScreenRect", 5d, $"ChatBoxView.ScreenRect: rect={rect}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.ScreenRect", RuleLog.DetailSeconds, $"ChatBoxView.ScreenRect: rect={rect}");
+        }
         return new BoxRect(rect.xMin, rect.yMin, rect.width, rect.height);
     }
 }

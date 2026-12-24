@@ -21,6 +21,12 @@ internal sealed class IrcMessage
     /// A tag's value, or an empty text when the line does not carry it.
     internal string Tag(string name)
     {
-        return Tags.TryGetValue(name, out string value) ? value : "";
+        string found = Tags.TryGetValue(name, out string value) ? value : "";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IrcMessage.Tag", RuleLog.DetailSeconds,
+                $"IrcMessage.Tag: {name}={found}");
+        }
+        return found;
     }
 }

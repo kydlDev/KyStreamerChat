@@ -25,8 +25,11 @@ internal static class LayoutRules
             plan = PlanTabs(view, typing);
         }
 
-        RuleLog.Every("LayoutRules.Plan", RuleLog.HotSeconds,
-            $"LayoutRules.Plan: {plan} - layout={layout}, view={view}, gameOpen={gameChatOpen}, typing={typing}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LayoutRules.Plan", RuleLog.HotSeconds,
+                $"LayoutRules.Plan: {plan} - layout={layout}, view={view}, gameOpen={gameChatOpen}, typing={typing}");
+        }
         return plan;
     }
 
@@ -34,7 +37,10 @@ internal static class LayoutRules
     {
         bool stream = view != ChatView.GameChatOnly && !typing;
         LayoutPlan plan = new(stream, stream, false, view == ChatView.AllChats);
-        RuleLog.Every("LayoutRules.PlanTabs", RuleLog.HotSeconds, $"LayoutRules.PlanTabs: {plan}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LayoutRules.PlanTabs", RuleLog.HotSeconds, $"LayoutRules.PlanTabs: {plan}");
+        }
         return plan;
     }
 }

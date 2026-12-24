@@ -21,15 +21,21 @@ internal static class BoxRules
         float x = Inside(game.X + wishes.MoveRight, screen.X, screen.X + screen.Width - width);
         float y = Inside(start + wishes.MoveUp, screen.Y, screen.Y + screen.Height - height);
         var box = new BoxRect(x, y, width, height);
-        RuleLog.Every("BoxRules.Place", RuleLog.DetailSeconds,
-            $"BoxRules.Place: {box} - game chat {game}, screen {screen}, above={above}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BoxRules.Place", RuleLog.DetailSeconds,
+                $"BoxRules.Place: {box} - game chat {game}, screen {screen}, above={above}");
+        }
         return box;
     }
 
     private static float Inside(float value, float least, float most)
     {
         float inside = Math.Max(least, Math.Min(most, value));
-        RuleLog.Every("BoxRules.Inside", RuleLog.DetailSeconds, $"BoxRules.Inside: {value:0} -> {inside:0}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BoxRules.Inside", RuleLog.DetailSeconds, $"BoxRules.Inside: {value:0} -> {inside:0}");
+        }
         return inside;
     }
 }

@@ -41,7 +41,10 @@ internal static class NameColour
         }
 
         string colour = "#" + Hex(rgb[0]) + Hex(rgb[1]) + Hex(rgb[Channels - 1]);
-        RuleLog.Every("NameColour.Of", RuleLog.StatusSeconds, $"NameColour.Of: chosen={chosen}, returns {colour}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("NameColour.Of", RuleLog.StatusSeconds, $"NameColour.Of: chosen={chosen}, returns {colour}");
+        }
         return colour;
     }
 
@@ -59,8 +62,11 @@ internal static class NameColour
             }
         }
 
-        RuleLog.Every("NameColour.Parse", RuleLog.StatusSeconds,
-            $"NameColour.Parse: hex={hex}, valid={rgb != null}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("NameColour.Parse", RuleLog.StatusSeconds,
+                $"NameColour.Parse: hex={hex}, valid={rgb != null}");
+        }
         return rgb;
     }
 
@@ -72,7 +78,10 @@ internal static class NameColour
             sum += rgb[i] * Weights[i];
         }
 
-        RuleLog.Every("NameColour.Brightness", RuleLog.StatusSeconds, $"NameColour.Brightness: returns {sum:0.00}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("NameColour.Brightness", RuleLog.StatusSeconds, $"NameColour.Brightness: returns {sum:0.00}");
+        }
         return sum;
     }
 
@@ -86,14 +95,20 @@ internal static class NameColour
         }
 
         string colour = Spare[hash % (uint)Spare.Length];
-        RuleLog.Every("NameColour.SpareFor", RuleLog.StatusSeconds, $"NameColour.SpareFor: returns {colour}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("NameColour.SpareFor", RuleLog.StatusSeconds, $"NameColour.SpareFor: returns {colour}");
+        }
         return colour;
     }
 
     private static string Hex(double channel)
     {
         string hex = ((int)Math.Round(channel * Full)).ToString("X2", CultureInfo.InvariantCulture);
-        RuleLog.Every("NameColour.Hex", RuleLog.StatusSeconds, $"NameColour.Hex: {channel:0.00} -> {hex}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("NameColour.Hex", RuleLog.StatusSeconds, $"NameColour.Hex: {channel:0.00} -> {hex}");
+        }
         return hex;
     }
 }

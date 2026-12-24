@@ -32,8 +32,11 @@ internal static class TextCleaner
         }
 
         string result = clean.ToString().Trim();
-        RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds,
-            $"TextCleaner.Clean: length {source.Length} -> {result.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds,
+                $"TextCleaner.Clean: length {source.Length} -> {result.Length}");
+        }
         return result;
     }
 
@@ -47,8 +50,11 @@ internal static class TextCleaner
         }
 
         string result = text.Substring(0, length);
-        RuleLog.Every("TextCleaner.Shorten", RuleLog.StatusSeconds,
-            $"TextCleaner.Shorten: {text.Length} -> {result.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.Shorten", RuleLog.StatusSeconds,
+                $"TextCleaner.Shorten: {text.Length} -> {result.Length} characters");
+        }
         return result;
     }
 
@@ -67,7 +73,10 @@ internal static class TextCleaner
             clean.Append(c);
         }
 
-        RuleLog.Every("TextCleaner.Append", RuleLog.StatusSeconds, $"TextCleaner.Append: length={clean.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.Append", RuleLog.StatusSeconds, $"TextCleaner.Append: length={clean.Length}");
+        }
     }
 
     private static void AppendSpace(StringBuilder clean)
@@ -77,15 +86,21 @@ internal static class TextCleaner
             clean.Append(' ');
         }
 
-        RuleLog.Every("TextCleaner.AppendSpace", RuleLog.StatusSeconds,
-            $"TextCleaner.AppendSpace: length={clean.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.AppendSpace", RuleLog.StatusSeconds,
+                $"TextCleaner.AppendSpace: length={clean.Length}");
+        }
     }
 
     private static bool IsMark(char c)
     {
         UnicodeCategory kind = CharUnicodeInfo.GetUnicodeCategory(c);
         bool mark = kind == UnicodeCategory.NonSpacingMark || kind == UnicodeCategory.EnclosingMark;
-        RuleLog.Every("TextCleaner.IsMark", RuleLog.StatusSeconds, $"TextCleaner.IsMark: {kind} -> {mark}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.IsMark", RuleLog.StatusSeconds, $"TextCleaner.IsMark: {kind} -> {mark}");
+        }
         return mark;
     }
 }

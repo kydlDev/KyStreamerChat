@@ -41,8 +41,11 @@ internal static class IrcParser
             : rest.IndexOf(" :", StringComparison.Ordinal) + 1;
         bool hasText = rest.Length > text && rest[text] == ':';
         message.Text = hasText ? rest.Substring(text + 1) : "";
-        RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,
-            $"IrcParser.Parse: command={message.Command}, tags={message.Tags.Count}, text={message.Text.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,
+                $"IrcParser.Parse: command={message.Command}, tags={message.Tags.Count}, text={message.Text.Length}");
+        }
         return message;
     }
 
@@ -51,8 +54,11 @@ internal static class IrcParser
         int end = rest.IndexOf(Space);
         string word = end < 0 ? rest : rest.Substring(0, end);
         rest = end < 0 ? "" : rest.Substring(end + 1).TrimStart(Space);
-        RuleLog.Every("IrcParser.TakeWord", RuleLog.StatusSeconds,
-            $"IrcParser.TakeWord: word={word.Length}, rest={rest.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IrcParser.TakeWord", RuleLog.StatusSeconds,
+                $"IrcParser.TakeWord: word={word.Length}, rest={rest.Length} characters");
+        }
         return word;
     }
 
@@ -67,7 +73,11 @@ internal static class IrcParser
             }
         }
 
-        RuleLog.Every("IrcParser.ReadTags", RuleLog.StatusSeconds, $"IrcParser.ReadTags: tags={message.Tags.Count}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IrcParser.ReadTags", RuleLog.StatusSeconds, $"IrcParser.ReadTags: " +
+                $"tags={message.Tags.Count}");
+        }
     }
 
     private static string Unescape(string value)
@@ -86,8 +96,11 @@ internal static class IrcParser
             }
         }
 
-        RuleLog.Every("IrcParser.Unescape", RuleLog.StatusSeconds,
-            $"IrcParser.Unescape: {value.Length} -> {plain.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IrcParser.Unescape", RuleLog.StatusSeconds,
+                $"IrcParser.Unescape: {value.Length} -> {plain.Length} characters");
+        }
         return plain.ToString();
     }
 }

@@ -8,6 +8,11 @@ internal readonly struct BoxRect
     internal BoxRect(float x, float y, float width, float height)
     {
         (X, Y, Width, Height) = (x, y, width, height);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BoxRect", RuleLog.DetailSeconds,
+                $"BoxRect: {width:0} x {height:0} at {x:0}, {y:0}");
+        }
     }
 
     internal float X { get; }
@@ -18,6 +23,6 @@ internal readonly struct BoxRect
     /// <inheritdoc />
     public override string ToString()
     {
-        return $"x={X:0}, y={Y:0}, width={Width:0}, height={Height:0}";
+        return RuleLog.Decision("BoxRect.ToString", $"x={X:0}, y={Y:0}, width={Width:0}, height={Height:0}");
     }
 }

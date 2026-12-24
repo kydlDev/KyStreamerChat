@@ -5,7 +5,6 @@ using KydlCore.Core;
 using KyStreamerChat.Configuration;
 using KyStreamerChat.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
-using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Twitch.Domain;
 using KyStreamerChat.Integrations.Unity;
 
@@ -21,7 +20,9 @@ internal sealed class TwitchFeature : IFeature
 
     // Twitch asks for a sign of life about every five minutes: longer silence means a dead connection
     private const double LongestSilence = 400d;
+    private const double LongestOpening = 30d;
     private const int GuestNumber = 48213;
+    private readonly IClock _clock;
     private readonly TwitchConnection _connection = new();
     private readonly ChatLog _log;
     private readonly RetryDelay _retry = new();
@@ -29,9 +30,11 @@ internal sealed class TwitchFeature : IFeature
     private double _heardAt;
     private double _retryAt;
     private FrameRunner _runner;
+    private string _typed = "";
 
-    internal TwitchFeature(ChatLog log)
+    internal TwitchFeature(ChatLog log, IClock clock)
     {
+        _clock = clock;
         _log = log;
         Instance = this;
         ModLog.Verbose($"TwitchFeature: made, id={FeatureId}");
@@ -51,7 +54,11 @@ internal sealed class TwitchFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(ModSettings.EnableTwitch);
-        ModLog.Every("TwitchFeature.IsEnabled", RuleLog.DetailSeconds, $"TwitchFeature.IsEnabled: returns {enabled}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchFeature.IsEnabled", RuleLog.DetailSeconds, $"TwitchFeature.IsEnabled: returns " +
+                $"{enabled}");
+        }
         return enabled;
     }
 
@@ -78,7 +85,7 @@ internal sealed class TwitchFeature : IFeature
         switch (happened.Kind)
         {
             case TwitchEventKind.Message:
-                happened.Message.At = ChatBoxFeature.Now();
+                happened.Message.At = _clock.Now;
                 _log.Add(happened.Message);
                 break;
             case TwitchEventKind.MessageDeleted:
@@ -100,23 +107,30 @@ internal sealed class TwitchFeature : IFeature
                 Connect();
                 break;
             default:
-                ModLog.Every("TwitchFeature.Handle.Other", RuleLog.DetailSeconds,
-                    $"TwitchFeature.Handle: nothing to do for {happened.Subject}");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("TwitchFeature.Handle.Other", RuleLog.DetailSeconds,
+                        $"TwitchFeature.Handle: nothing to do for {happened.Subject}");
+                }
                 break;
         }
 
-        ModLog.Every("TwitchFeature.Handle", RuleLog.StatusSeconds, $"TwitchFeature.Handle: returns {happened.Kind}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchFeature.Handle", RuleLog.StatusSeconds, $"TwitchFeature.Handle: returns " +
+                $"{happened.Kind}");
+        }
         return happened.Kind;
     }
 
     private void Tick()
     {
-        double now = ChatBoxFeature.Now();
-        string wanted = TwitchChannel.Name(ModSettings.TwitchChannel.Value);
-        if (wanted != _channel)
+        double now = _clock.Now;
+        if (_typed != ModSettings.TwitchChannel.Value)
         {
             Leave();
-            _channel = wanted;
+            _typed = ModSettings.TwitchChannel.Value;
+            _channel = TwitchChannel.Name(_typed);
             _retryAt = now;
         }
 
@@ -127,12 +141,16 @@ internal sealed class TwitchFeature : IFeature
         }
 
         KeepConnected(now);
-        ModLog.Every("TwitchFeature.Tick", RuleLog.DetailSeconds, $"TwitchFeature.Tick: {Status}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchFeature.Tick", RuleLog.DetailSeconds, $"TwitchFeature.Tick: {Status}");
+        }
     }
 
     private void KeepConnected(double now)
     {
-        bool silent = _connection.State == ConnectionState.Open && now - _heardAt > LongestSilence;
+        double patience = _connection.State == ConnectionState.Opening ? LongestOpening : LongestSilence;
+        bool silent = _connection.State != ConnectionState.Closed && now - _heardAt > patience;
         if (_connection.State == ConnectionState.Failed || silent)
         {
             _connection.Close();
@@ -144,14 +162,17 @@ internal sealed class TwitchFeature : IFeature
             Connect();
         }
 
-        ModLog.Every("TwitchFeature.KeepConnected", RuleLog.DetailSeconds,
-            $"TwitchFeature.KeepConnected: state={_connection.State}, silent={silent}, next try in " +
-            $"{_retryAt - now:0} s");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TwitchFeature.KeepConnected", RuleLog.DetailSeconds,
+                $"TwitchFeature.KeepConnected: state={_connection.State}, silent={silent}, next try in " +
+                $"{_retryAt - now:0} s");
+        }
     }
 
     private void Connect()
     {
-        _heardAt = ChatBoxFeature.Now();
+        _heardAt = _clock.Now;
         RoomId = "";
         _connection.Open();
         _connection.Send("CAP REQ :twitch.tv/tags twitch.tv/commands");
@@ -179,6 +200,7 @@ internal sealed class TwitchFeature : IFeature
         _retry.Reset();
         RoomId = "";
         _channel = "";
+        _typed = "";
         int removed = _log.RemovePlatform(ChatPlatform.Twitch);
         ModLog.Verbose($"TwitchFeature.Leave: messages removed={removed}");
     }

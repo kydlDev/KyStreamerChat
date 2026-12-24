@@ -9,6 +9,11 @@ internal readonly struct LayoutPlan
     {
         (ShowStream, HideGameChat, AboveGameChat, WithGameLines) =
             (showStream, hideGameChat, aboveGameChat, withGameLines);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LayoutPlan", RuleLog.DetailSeconds,
+                $"LayoutPlan: showStream={showStream}, hideGameChat={hideGameChat}");
+        }
     }
 
     /// The chat box of this mod is shown.
@@ -26,6 +31,7 @@ internal readonly struct LayoutPlan
     /// <inheritdoc />
     public override string ToString()
     {
-        return $"stream={ShowStream}, gameHidden={HideGameChat}, above={AboveGameChat}, gameLines={WithGameLines}";
+        return RuleLog.Decision("LayoutPlan.ToString",
+            $"stream={ShowStream}, gameHidden={HideGameChat}, above={AboveGameChat}, gameLines={WithGameLines}");
     }
 }

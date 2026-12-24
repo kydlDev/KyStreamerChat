@@ -22,13 +22,22 @@ internal static class TwitchChannel
         name = site < 0 ? name : name.Substring(site + Site.Length);
         name = name.TrimStart('#', '@').Split('/', '?')[0];
         bool valid = name.Length > 0 && name.Length <= MostCharacters && name.All(IsAllowed);
-        RuleLog.Every("TwitchChannel.Name", RuleLog.StatusSeconds,
-            $"TwitchChannel.Name: typed={typed}, name={name}, valid={valid}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchChannel.Name", RuleLog.StatusSeconds,
+                $"TwitchChannel.Name: typed={typed}, name={name}, valid={valid}");
+        }
         return valid ? name : "";
     }
 
     private static bool IsAllowed(char c)
     {
-        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+        bool allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchChannel.IsAllowed", RuleLog.DetailSeconds,
+                $"TwitchChannel.IsAllowed: '{c}' returns {allowed}");
+        }
+        return allowed;
     }
 }

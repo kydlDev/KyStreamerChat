@@ -5,6 +5,7 @@ using System.Reflection;
 using BepInEx;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Core;
 using KydlCore.Integrations.Harmony;
 using KyStreamerChat.Bootstrap;
 using KyStreamerChat.Configuration;
@@ -80,7 +81,10 @@ public sealed class Plugin : BaseUnityPlugin
     private void Update()
     {
         int written = _backgroundLog.Flush();
-        ModLog.Every("Plugin.Update", RuleLog.DetailSeconds, $"Plugin.Update: background lines={written}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Plugin.Update", RuleLog.DetailSeconds, $"Plugin.Update: background lines={written}");
+        }
     }
 
     private void OnDestroy()

@@ -5,7 +5,6 @@ using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
 using KyStreamerChat.Configuration;
 using KyStreamerChat.Features.ChatBox.Domain;
-using UnityEngine;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
@@ -16,6 +15,7 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 internal sealed class ChatBoxFeature : IFeature
 {
     internal const string FeatureId = "chat-box";
+    private readonly IClock _clock;
     private readonly ChatLog _log;
     private bool _running;
     private string _shown = "";
@@ -23,8 +23,10 @@ internal sealed class ChatBoxFeature : IFeature
     private ChatBoxView _view;
     private bool _withGameLines;
 
-    internal ChatBoxFeature(ChatLog log)
+    /// The clock is the one of KyModInstaller: it stands still while the game is paused, and so does the fading.
+    internal ChatBoxFeature(ChatLog log, IClock clock)
     {
+        _clock = clock;
         _log = log;
         Instance = this;
         ModLog.Verbose($"ChatBoxFeature: made, messages={log.Messages.Count}");
@@ -43,7 +45,11 @@ internal sealed class ChatBoxFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        ModLog.Every("ChatBoxFeature.IsEnabled", RuleLog.DetailSeconds, $"ChatBoxFeature.IsEnabled: returns {enabled}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.IsEnabled", RuleLog.DetailSeconds, $"ChatBoxFeature.IsEnabled: returns " +
+                $"{enabled}");
+        }
         return enabled;
     }
 
@@ -82,8 +88,11 @@ internal sealed class ChatBoxFeature : IFeature
             shown = Show(Hud.IsUserHidden());
         }
 
-        ModLog.Every("ChatBoxFeature.AfterGameChat", RuleLog.DetailSeconds,
-            $"ChatBoxFeature.AfterGameChat: running={_running}, shown={shown}, {Plan}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.AfterGameChat", RuleLog.DetailSeconds,
+                $"ChatBoxFeature.AfterGameChat: running={_running}, shown={shown}, {Plan}");
+        }
         return shown;
     }
 
@@ -93,17 +102,11 @@ internal sealed class ChatBoxFeature : IFeature
         bool inWorld = Player.m_localPlayer != null; // before that the game only writes its help lines
         if (_running && inWorld && line.Length > 0)
         {
-            _log.Add(new ChatMessage { Platform = ChatPlatform.Game, Text = line, At = Now() });
+            _log.Add(new ChatMessage { Platform = ChatPlatform.Game, Text = line, At = _clock.Now });
         }
 
         ModLog.Verbose($"ChatBoxFeature.AddGameLine: length={line.Length}, inWorld={inWorld}, running={_running}");
         return _log.Messages.Count;
-    }
-
-    /// The clock of the chat box, in seconds; it also runs while the game is paused.
-    internal static double Now()
-    {
-        return Time.realtimeSinceStartupAsDouble;
     }
 
     private ChatBoxView NewView(Chat chat)
@@ -117,7 +120,7 @@ internal sealed class ChatBoxFeature : IFeature
     private bool Show(bool hudHidden)
     {
         _log.SetCapacity(ModSettings.MostMessages.Value);
-        double age = Now() - ChatLines.NewestAt(_log.Messages, Plan.WithGameLines);
+        double age = _clock.Now - ChatLines.NewestAt(_log.Messages, Plan.WithGameLines);
         bool choosing = KyHub.IsOpen; // the player sees what a setting does while the F6 menu is open
         float alpha = choosing ? 1f : FadeRules.Alpha(ModSettings.FadeOut.Value, age);
         bool visible = Plan.ShowStream && !hudHidden && alpha > 0f;
@@ -128,9 +131,12 @@ internal sealed class ChatBoxFeature : IFeature
         }
 
         bool set = _view.SetAlpha(visible ? alpha : 0f);
-        ModLog.Every("ChatBoxFeature.Show", RuleLog.DetailSeconds,
-            $"ChatBoxFeature.Show: visible={visible}, set={set}, alpha={alpha:0.00}, age={age:0.0} s, " +
-            $"hudHidden={hudHidden}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Show", RuleLog.DetailSeconds,
+                $"ChatBoxFeature.Show: visible={visible}, set={set}, alpha={alpha:0.00}, age={age:0.0} s, " +
+                $"hudHidden={hudHidden}");
+        }
         return visible;
     }
 
@@ -150,8 +156,11 @@ internal sealed class ChatBoxFeature : IFeature
             _view.SetText(text);
         }
 
-        ModLog.Every("ChatBoxFeature.Refresh", RuleLog.DetailSeconds,
-            $"ChatBoxFeature.Refresh: changed={changed}, version={_shownVersion}, length={text.Length}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Refresh", RuleLog.DetailSeconds,
+                $"ChatBoxFeature.Refresh: changed={changed}, version={_shownVersion}, length={text.Length}");
+        }
         return changed;
     }
 
@@ -164,9 +173,12 @@ internal sealed class ChatBoxFeature : IFeature
             MoveRight = ModSettings.MoveRight.Value,
             MoveUp = ModSettings.MoveUp.Value
         };
-        ModLog.Every("ChatBoxFeature.Wishes", RuleLog.DetailSeconds,
-            $"ChatBoxFeature.Wishes: width={wishes.WidthPercent} %, height={wishes.HeightPercent} %, " +
-            $"right={wishes.MoveRight}, up={wishes.MoveUp}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Wishes", RuleLog.DetailSeconds,
+                $"ChatBoxFeature.Wishes: width={wishes.WidthPercent} %, height={wishes.HeightPercent} %, " +
+                $"right={wishes.MoveRight}, up={wishes.MoveUp}");
+        }
         return wishes;
     }
 }

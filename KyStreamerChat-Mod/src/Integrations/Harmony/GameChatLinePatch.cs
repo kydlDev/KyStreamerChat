@@ -2,6 +2,7 @@
 
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 
 namespace KyStreamerChat.Integrations.Harmony;
@@ -20,7 +21,10 @@ internal static class GameChatLinePatch
             ChatBoxFeature.Instance.AddGameLine(text ?? "");
         }
 
-        ModLog.Every("GameChatLinePatch.Postfix", 5d,
-            $"GameChatLinePatch.Postfix: {__instance.GetType().Name}, length={text?.Length ?? 0}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("GameChatLinePatch.Postfix", RuleLog.DetailSeconds,
+                $"GameChatLinePatch.Postfix: {__instance.GetType().Name}, length={text?.Length ?? 0}");
+        }
     }
 }

@@ -23,8 +23,11 @@ internal static class ChatLines
             }
         }
 
-        RuleLog.Every("ChatLines.Build", RuleLog.StatusSeconds,
-            $"ChatLines.Build: lines={lines} of {messages.Count}, length={text.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLines.Build", RuleLog.StatusSeconds,
+                $"ChatLines.Build: lines={lines} of {messages.Count}, length={text.Length}");
+        }
         return text.ToString();
     }
 
@@ -40,7 +43,10 @@ internal static class ChatLines
             }
         }
 
-        RuleLog.Every("ChatLines.NewestAt", RuleLog.StatusSeconds, $"ChatLines.NewestAt: returns {newest:0.0} s");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLines.NewestAt", RuleLog.StatusSeconds, $"ChatLines.NewestAt: returns {newest:0.0} s");
+        }
         return newest;
     }
 
@@ -55,8 +61,11 @@ internal static class ChatLines
                    TextCleaner.Clean(message.Text);
         }
 
-        RuleLog.Every("ChatLines.Line", RuleLog.StatusSeconds,
-            $"ChatLines.Line: platform={message.Platform}, length={line.Length}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ChatLines.Line", RuleLog.StatusSeconds,
+                $"ChatLines.Line: platform={message.Platform}, length={line.Length}");
+        }
         return line;
     }
 }
