@@ -23,6 +23,15 @@ internal sealed class ChatMessage
     /// The author is a moderator of the channel.
     internal bool IsModerator { get; set; }
 
+    /// The author pays for the channel: a subscriber on Twitch and Kick, a member on YouTube.
+    internal bool IsSubscriber { get; set; }
+
+    /// Whom the message answers, when the platform tells it; empty for a message of its own.
+    internal string ReplyTo { get; set; } = "";
+
+    /// The message is meant for the streamer: it tags the channel or answers it.
+    internal bool IsForStreamer { get; set; }
+
     /// The platform's own emotes in this message: the word in the text and the address of its picture.
     internal Dictionary<string, string> Emotes { get; } = new();
 

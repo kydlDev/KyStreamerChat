@@ -11,6 +11,7 @@ using KyStreamerChat.Features.Kick.Infrastructure;
 using KyStreamerChat.Features.Twitch.Infrastructure;
 using KyStreamerChat.Features.YouTube.Domain;
 using KyStreamerChat.Features.YouTube.Infrastructure;
+using KyStreamerChat.Presentation.Hub;
 
 namespace KyStreamerChat.Testing.TestHooks;
 
@@ -120,6 +121,20 @@ internal static class ModTestHooks
     private static int NamesShown()
     {
         return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Names;
+    }
+
+    /// How many messages for the streamer have a golden strip behind them now.
+    [TestHook("KyStreamerChat.box.forStreamer")]
+    private static int ForStreamerShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.ForStreamer;
+    }
+
+    /// What the Status page of the F6 menu says now.
+    [TestHook("KyStreamerChat.statusPage")]
+    private static string StatusPageText()
+    {
+        return StatusPage.Build().State;
     }
 
     /// The text the chat box holds now.

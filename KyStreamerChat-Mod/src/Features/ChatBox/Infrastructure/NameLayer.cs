@@ -1,95 +1,98 @@
-// NameLayer.cs - draws a dark plate behind every name.
+// NameLayer.cs - draws the plates behind the names and the strips behind the messages for the streamer.
 
-using System.Collections.Generic;
 using KydlCore.Common;
 using KyStreamerChat.Features.ChatBox.Domain;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
 /// <summary>
-///     Draws a dark plate behind every name, under the text, so a light name is readable over grass and snow (user,
-///     2026-12-25). The images are used again for the next text and can never be hit by the mouse.
+///     Draws a dark plate behind every name, so a light name is readable over grass and snow, and a golden strip behind
+///     every message that is meant for the streamer (user, 2026-12-25).
 /// </summary>
 internal sealed class NameLayer
 {
-    private const float Shade = 0.03f;
+    private const char NewLine = '\n';
 
     // in text sizes, measured from the line the letters stand on
     private const float Above = 0.95f;
     private const float Below = 0.3f;
     private const float Side = 0.14f;
 
-    private readonly RectTransform _area;
-    private readonly List<Image> _plates = new();
+    private static readonly Color Dark = new(0.03f, 0.03f, 0.03f, 0f);
+    private static readonly Color Gold = new(0.86f, 0.6f, 0.1f, 0f);
+
+    private readonly PlatePool _names;
+    private readonly PlatePool _strips;
     private readonly TextMeshProUGUI _text;
-    private float _alpha;
 
     internal NameLayer(TextMeshProUGUI text)
     {
         _text = text;
-        RectTransform over = text.rectTransform;
-        _area = (RectTransform)new GameObject("Names", typeof(RectTransform)).transform;
-        _area.SetParent(over.parent, false);
-        _area.SetSiblingIndex(over.GetSiblingIndex()); // drawn before the text, so behind it
-        _area.anchorMin = over.anchorMin;
-        _area.anchorMax = over.anchorMax;
-        _area.pivot = over.pivot;
-        _area.offsetMin = over.offsetMin;
-        _area.offsetMax = over.offsetMax;
-        ModLog.Verbose($"NameLayer: behind {text.name}, place={_area.GetSiblingIndex()}");
+        _strips = new PlatePool("Messages for the streamer", text, Gold);
+        _names = new PlatePool("Names", text, Dark);
+        ModLog.Verbose($"NameLayer: behind {text.name}");
     }
 
-    /// How many plates are drawn now.
-    internal int Count { get; private set; }
+    /// How many names have a plate now; a name on two lines has two.
+    internal int Names => _names.Count;
 
-    /// How strong the plates are, 0 to 1.
-    internal bool SetAlpha(float alpha)
+    /// How many messages for the streamer are shown now.
+    internal int Strips => _strips.Count;
+
+    /// How strong the plates and the strips are, 0 to 1.
+    internal bool SetAlpha(float names, float strips)
     {
-        bool changed = !Mathf.Approximately(_alpha, alpha);
-        _alpha = alpha;
-        if (changed)
+        bool changed = _names.SetAlpha(names);
+        changed |= _strips.SetAlpha(strips);
+        if (RuleLog.IsOn())
         {
-            _plates.ForEach(p => p.color = new Color(Shade, Shade, Shade, _alpha));
-            ModLog.Verbose($"NameLayer.SetAlpha: {alpha:0.00}, plates={_plates.Count}");
+            ModLog.Every("NameLayer.SetAlpha", RuleLog.DetailSeconds, $"NameLayer.SetAlpha: changed={changed}");
         }
 
         return changed;
     }
 
-    /// After the text changed or moved. Returns how many plates are shown; a name on two lines has two.
+    /// After the text changed or moved. Returns how many plates and strips are shown.
     internal int Arrange()
     {
-        Count = 0;
+        _names.Begin();
+        _strips.Begin();
         TMP_TextInfo info = _text.textInfo;
         for (int i = 0; i < info.linkCount; i++)
         {
             TMP_LinkInfo link = info.linkInfo[i];
-            if (link.linkTextLength > 0 && link.GetLinkID() == ChatLines.NameLink)
+            string id = link.GetLinkID();
+            bool forStreamer = id == ChatLines.ForStreamerLink;
+            if (link.linkTextLength > 0 && (forStreamer || id == ChatLines.NameLink))
             {
                 PutName(info.characterInfo, link.linkTextfirstCharacterIndex, link.linkTextLength);
             }
+
+            if (link.linkTextLength > 0 && forStreamer)
+            {
+                PutStrip(info, link.linkTextfirstCharacterIndex);
+            }
         }
 
-        for (int i = 0; i < _plates.Count; i++)
-        {
-            _plates[i].enabled = i < Count;
-        }
-
-        ModLog.Verbose($"NameLayer.Arrange: links={info.linkCount}, shown={Count}, plates={_plates.Count}");
-        return Count;
+        int shown = _names.End() + _strips.End();
+        ModLog.Verbose($"NameLayer.Arrange: links={info.linkCount}, names={Names}, for the streamer={Strips}");
+        return shown;
     }
 
     private void PutName(TMP_CharacterInfo[] characters, int first, int length)
     {
         int start = first;
+        float size = _text.fontSize;
         for (int i = first + 1; i <= first + length; i++)
         {
             if (i == first + length || characters[i].lineNumber != characters[start].lineNumber)
             {
-                Put(characters[start], characters[i - 1]);
+                float left = characters[start].origin - Side * size;
+                float right = characters[i - 1].xAdvance + Side * size;
+                _names.Put(new Vector2(left, characters[start].baseLine - Below * size),
+                    new Vector2(right - left, (Above + Below) * size));
                 start = i;
             }
         }
@@ -100,40 +103,25 @@ internal sealed class NameLayer
         }
     }
 
-    private void Put(TMP_CharacterInfo first, TMP_CharacterInfo last)
+    // from the line of the name to the last line of the message, as wide as the text
+    private void PutStrip(TMP_TextInfo info, int first)
     {
+        int last = first;
+        while (last + 1 < info.characterCount && info.characterInfo[last + 1].character != NewLine)
+        {
+            last++;
+        }
+
         float size = _text.fontSize;
-        RectTransform place = Plate(Count).rectTransform;
-        place.anchoredPosition = new Vector2(first.origin - Side * size, first.baseLine - Below * size);
-        place.sizeDelta = new Vector2(last.xAdvance - first.origin + Side * 2f * size, (Above + Below) * size);
-        Count++;
+        Rect area = _text.rectTransform.rect;
+        float top = info.characterInfo[first].baseLine + Above * size;
+        float bottom = info.characterInfo[last].baseLine - Below * size;
+        _strips.Put(new Vector2(area.xMin - Side * size, bottom),
+            new Vector2(area.width + Side * 2f * size, top - bottom));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("NameLayer.Put", RuleLog.StatusSeconds,
-                $"NameLayer.Put: at {place.anchoredPosition}, size {place.sizeDelta}");
+            ModLog.Every("NameLayer.PutStrip", RuleLog.StatusSeconds,
+                $"NameLayer.PutStrip: characters {first} to {last}, height {top - bottom:0}");
         }
-    }
-
-    private Image Plate(int index)
-    {
-        if (index == _plates.Count)
-        {
-            Image made = new GameObject("Name", typeof(RectTransform)).AddComponent<Image>();
-            made.raycastTarget = false;
-            made.color = new Color(Shade, Shade, Shade, _alpha);
-            RectTransform place = made.rectTransform;
-            place.SetParent(_area, false);
-            place.anchorMin = _area.pivot; // the characters are measured from the pivot of the text
-            place.anchorMax = _area.pivot;
-            place.pivot = Vector2.zero;
-            _plates.Add(made);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("NameLayer.Plate", RuleLog.StatusSeconds, $"NameLayer.Plate: {index} of {_plates.Count}");
-        }
-
-        return _plates[index];
     }
 }

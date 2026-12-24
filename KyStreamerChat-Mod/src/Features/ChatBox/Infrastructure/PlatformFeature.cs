@@ -43,6 +43,11 @@ internal abstract class PlatformFeature
     internal string Status =>
         $"{State} #{Channel} room={(RoomId.Length > 0 ? RoomId : "<none>")} {Problem}".Trim();
 
+    /// What the player reads on the Status page of the F6 menu.
+    internal string ForPlayer => Loc.T(StatusText.Key(IsEnabled(), ChannelSetting.Value, Channel,
+            State == ConnectionState.Open, Problem))
+        .Replace("{0}", Channel).Replace("{1}", Problem);
+
     /// Why there is no chat; empty while it works.
     internal abstract string Problem { get; }
 
@@ -109,6 +114,7 @@ internal abstract class PlatformFeature
         {
             case ChatEventKind.Message:
                 happened.Message.At = Clock.Now;
+                happened.Message.IsForStreamer = Mentions.IsForStreamer(happened.Message, Channel);
                 _log.Add(happened.Message);
                 break;
             case ChatEventKind.MessageDeleted:

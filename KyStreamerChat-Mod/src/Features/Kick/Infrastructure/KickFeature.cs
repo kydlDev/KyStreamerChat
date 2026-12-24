@@ -173,7 +173,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
         }
         else if (!wasRoom || _chatRoom.Length == 0)
         {
-            GiveUp(now, answered.Status == WebAsk<JsonValue>.NotFound ? "there is no such channel" : answered.Problem);
+            GiveUp(now, answered.Status == WebAsk<JsonValue>.NotFound ? StatusText.NoSuchChannel : answered.Problem);
         }
 
         ModLog.Verbose($"KickFeature.Use: chat room={_chatRoom}, line={line.Length > 0}, problem='{answered.Problem}'");

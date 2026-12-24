@@ -121,6 +121,20 @@
       "timeout": 5
     },
     {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.hubHasTab",
+        "args": {
+          "mod": "com.kydldev.KyStreamerChat",
+          "tab": "status"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "no stale Status tab"
+    },
+    {
       "do": "setConfig",
       "values": {
         "General/Enable Mod": true
@@ -149,6 +163,20 @@
         "expect": true
       },
       "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.hubHasTab",
+        "args": {
+          "mod": "com.kydldev.KyStreamerChat",
+          "tab": "status"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "the Status tab is back"
     },
     {
       "do": "cleanArena"

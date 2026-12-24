@@ -12,6 +12,9 @@ internal static class TwitchEvents
     private const string ActionStart = "\u0001ACTION ";
     private const char ActionEnd = '\u0001';
 
+    // one of the first subscribers of a channel wears this badge in place of the subscriber's
+    private const string FounderBadge = "founder/";
+
     internal static ChatEvent From(IrcMessage irc)
     {
         ChatEvent result;
@@ -76,7 +79,9 @@ internal static class TwitchEvents
             Author = name.Length > 0 ? name : irc.Sender,
             Colour = irc.Tag("color"),
             Text = Plain(irc.Text),
-            IsModerator = irc.Tag("mod") == "1"
+            IsModerator = irc.Tag("mod") == "1",
+            IsSubscriber = irc.Tag("subscriber") == "1" || irc.Tag("badges").Contains(FounderBadge),
+            ReplyTo = irc.Tag("reply-parent-user-login")
         };
         TwitchEmotes.Find(irc.Tag("emotes"), message.Text, message.Emotes);
         if (RuleLog.IsOn())

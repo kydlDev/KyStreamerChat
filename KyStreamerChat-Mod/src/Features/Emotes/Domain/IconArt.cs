@@ -1,4 +1,4 @@
-// IconArt.cs - draws the platform icons before a name.
+// IconArt.cs - draws the icons before a name.
 
 using System;
 using System.Collections.Generic;
@@ -6,8 +6,8 @@ using System.Collections.Generic;
 namespace KyStreamerChat.Features.Emotes.Domain;
 
 /// <summary>
-///     Draws the platform icons before a name, made for this mod: a rounded badge in the colour of the platform with
-///     its first letter. Drawn from lines, so every size is sharp.
+///     Draws the icons before a name, made for this mod: a rounded badge in the colour of the platform with its first
+///     letter, and a golden star on dark blue for a subscriber. Drawn from lines, so every size is sharp.
 /// </summary>
 internal static class IconArt
 {
@@ -16,6 +16,8 @@ internal static class IconArt
     private const float Middle = 0.5f;
     private const float Half = 0.46f, Corner = 0.16f;
     private const float Pen = 0.075f;
+    private const int StarPoints = 5;
+    private const float StarMiddle = 0.53f, StarTip = 0.38f, StarNotch = 0.17f;
 
     private static readonly byte[] White = { 255, 255, 255 };
     private static readonly byte[] Dark = { 20, 20, 20 };
@@ -45,7 +47,8 @@ internal static class IconArt
                     new[] { 0.34f, 0.26f, 0.34f, 0.75f }, new[] { 0.7f, 0.26f, 0.36f, 0.54f },
                     new[] { 0.47f, 0.46f, 0.71f, 0.75f }
                 })
-        }
+        },
+        { ChatIcon.Subscriber, (new byte[] { 30, 42, 84 }, new byte[] { 255, 205, 60 }, new float[0][]) }
     };
 
     /// Four bytes per pixel, Side by Side, row by row from the bottom, the way Unity wants a texture.
@@ -57,7 +60,7 @@ internal static class IconArt
         {
             float x = (i % Side + Middle) / Side, y = 1f - (i / Side + Middle) / Side;
             float body = Cover(ToBadge(x, y));
-            float letter = 0f;
+            float letter = icon == ChatIcon.Subscriber ? Cover(ToStar(x, y)) : 0f;
             foreach (float[] line in lines)
             {
                 letter = Math.Max(letter, Cover(ToLine(x, y, line) - Pen));
@@ -96,6 +99,26 @@ internal static class IconArt
         {
             RuleLog.Every("IconArt.ToBadge", RuleLog.DetailSeconds, $"IconArt.ToBadge: {x:0.00}, {y:0.00}: " +
                 $"{distance:0.00}");
+        }
+
+        return distance;
+    }
+
+    // every point of a star looks the same: the pixel is turned into the first one, whose one edge gives the distance
+    private static float ToStar(float x, float y)
+    {
+        double part = 2d * Math.PI / StarPoints;
+        double angle = Math.Atan2(x - Middle, StarMiddle - y);
+        angle = Math.Abs(angle - part * Math.Round(angle / part));
+        float away = Length(x - Middle, y - StarMiddle);
+        double across = away * Math.Sin(angle), along = away * Math.Cos(angle);
+        double notchAcross = StarNotch * Math.Sin(part / 2d), notchAlong = StarNotch * Math.Cos(part / 2d);
+        double edgeAlong = StarTip - notchAlong;
+        double edge = Math.Sqrt(edgeAlong * edgeAlong + notchAcross * notchAcross);
+        float distance = (float)((across * edgeAlong - (StarTip - along) * notchAcross) / edge);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("IconArt.ToStar", RuleLog.DetailSeconds, $"IconArt.ToStar: returns {distance:0.00}");
         }
 
         return distance;

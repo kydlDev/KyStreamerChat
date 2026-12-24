@@ -20,7 +20,7 @@ internal static class ModSettings
     private const int DefaultTextSize = 18, LeastTextSize = 10, MostTextSize = 48;
     private const int LeastPercent = 30, MostPercent = 400;
     private const int MostAcross = 1920, MostUp = 1080;
-    private const int Opaque = 100, DefaultBackground = 40, DefaultNameBackground = 60;
+    private const int Opaque = 100, DefaultBackground = 40, DefaultNameBackground = 60, DefaultHighlight = 45;
     private const int DefaultEmoteSize = 140, LeastEmoteSize = 50, MostEmoteSize = 300;
     private const int LeastMessages = 5, MostKept = 200;
 
@@ -43,6 +43,7 @@ internal static class ModSettings
     internal static ConfigEntry<int> MoveUp { get; private set; }
     internal static ConfigEntry<int> Background { get; private set; }
     internal static ConfigEntry<int> NameBackground { get; private set; }
+    internal static ConfigEntry<int> MentionHighlight { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
     internal static ConfigEntry<bool> Icons { get; private set; }
 
@@ -155,8 +156,12 @@ internal static class ModSettings
             Range("How strong the grey behind the text is, in percent. 0: no background.", 0, Opaque));
         NameBackground = c.Bind(section, "Name Background", DefaultNameBackground,
             Range("How strong the dark plate behind a name is, in percent. 0: no plate.", 0, Opaque));
+        MentionHighlight = c.Bind(section, "Mention Highlight", DefaultHighlight,
+            Range("How strong the golden strip is behind a message that tags the streamer (@name) or answers the " +
+                  "streamer, in percent. 0: such a message looks like every other.", 0, Opaque));
         Icons = c.Bind(section, "Icons", true,
-            "Shows before every name which platform it is, and a green sword for a moderator of the channel.");
+            "Shows before every name which platform it is, a green sword for a moderator of the channel and a golden " +
+            "star for a subscriber or member.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

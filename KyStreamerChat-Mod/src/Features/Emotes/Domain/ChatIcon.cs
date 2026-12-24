@@ -1,11 +1,12 @@
-// ChatIcon.cs - the platform icons before a name.
+// ChatIcon.cs - the icons before a name that the mod draws itself.
 
 namespace KyStreamerChat.Features.Emotes.Domain;
 
-/// <summary>The platform icons before a name: where the viewer writes.</summary>
+/// <summary>The icons before a name that the mod draws itself: where the viewer writes, and a subscriber.</summary>
 internal enum ChatIcon
 {
     Twitch,
     YouTube,
-    Kick
+    Kick,
+    Subscriber
 }

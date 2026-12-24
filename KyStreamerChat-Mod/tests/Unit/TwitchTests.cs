@@ -81,6 +81,23 @@ internal class TwitchTests
         Assert.That(message.IsModerator, Is.True);
     }
 
+    [TestCase("subscriber=1;badges=subscriber/12", true)]
+    [TestCase("subscriber=0;badges=founder/0", true)]
+    [TestCase("subscriber=0;badges=premium/1", false)]
+    [TestCase("color=", false)]
+    public void Message_KnowsASubscriber(string tags, bool expected)
+    {
+        Assert.That(Read($"@{tags} :a!a@a PRIVMSG #c :hi").Message.IsSubscriber, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Message_KnowsWhomItAnswers()
+    {
+        ChatMessage answer = Read("@reply-parent-user-login=chan :a!a@a PRIVMSG #chan :@chan hi").Message;
+        Assert.That(answer.ReplyTo, Is.EqualTo("chan"));
+        Assert.That(Read(Said).Message.ReplyTo, Is.Empty);
+    }
+
     [TestCase("25:9-20")]
     [TestCase("25:x-y")]
     [TestCase("25")]

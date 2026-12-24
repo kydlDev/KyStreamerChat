@@ -42,6 +42,21 @@
     },
     {
       "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.KyStreamerChat"
+      },
+      "contains": "status",
+      "label": "status tab"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.statusPage",
+      "contains": "No channel name yet",
+      "label": "the page says what is missing"
+    },
+    {
+      "do": "hook",
       "name": "kc.hubClose"
     },
     {

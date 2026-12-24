@@ -183,7 +183,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
         }
         else
         {
-            GiveUp(now, SecondsUntilLive, "the channel is not live");
+            GiveUp(now, SecondsUntilLive, StatusText.NotLive);
         }
 
         ModLog.Verbose($"YouTubeFeature.Use: video={_video}, goes on={_token.Length > 0}, problem='{_problem}'");
@@ -200,7 +200,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
         }
         else
         {
-            GiveUp(now, SecondsUntilLive, "the live stream has no chat, or it is over");
+            GiveUp(now, SecondsUntilLive, StatusText.NoChat);
         }
 
         ModLog.Verbose($"YouTubeFeature.GoOn: next in {_askAt - now:0.0} s, problem='{_problem}'");

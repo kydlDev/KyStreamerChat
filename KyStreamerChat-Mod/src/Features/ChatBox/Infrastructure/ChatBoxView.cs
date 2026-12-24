@@ -82,7 +82,8 @@ internal sealed class ChatBoxView
 
     internal string Text => _text.text;
     internal int Emotes => _emotes.Count;
-    internal int Names => _names.Count;
+    internal int Names => _names.Names;
+    internal int ForStreamer => _names.Strips;
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
@@ -119,7 +120,8 @@ internal sealed class ChatBoxView
     }
 
     /// Puts the box where the player wants it. Returns the place on the screen.
-    internal BoxRect Place(bool above, BoxWishes wishes, int textSize, (int Background, int Names) percent)
+    internal BoxRect Place(bool above, BoxWishes wishes, int textSize,
+        (int Background, int Names, int Mentions) percent)
     {
         _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
@@ -127,7 +129,7 @@ internal sealed class ChatBoxView
         _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
         _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
-        _names.SetAlpha(percent.Names * PercentToAlpha);
+        _names.SetAlpha(percent.Names * PercentToAlpha, percent.Mentions * PercentToAlpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +

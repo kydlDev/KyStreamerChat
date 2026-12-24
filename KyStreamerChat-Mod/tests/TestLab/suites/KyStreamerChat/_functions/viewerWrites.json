@@ -8,6 +8,9 @@
     },
     {
       "emotes": ""
+    },
+    {
+      "sub": 0
     }
   ],
   "actions": [
@@ -15,7 +18,7 @@
       "do": "hook",
       "name": "KyStreamerChat.twitch.line",
       "args": {
-        "line": "@mod={{mod}};emotes={{emotes}};color={{colour}};display-name={{who}};id=lab-{{who}};user-id=lab-{{who}} :{{who}}!v@v PRIVMSG #lab :{{text}}"
+        "line": "@mod={{mod}};subscriber={{sub}};emotes={{emotes}};color={{colour}};display-name={{who}};id=lab-{{who}};user-id=lab-{{who}} :{{who}}!v@v PRIVMSG #lab :{{text}}"
       },
       "expect": "Message",
       "label": "{{who}} writes in the Twitch chat"

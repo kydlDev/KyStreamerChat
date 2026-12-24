@@ -7,6 +7,7 @@ using KyStreamerChat.Configuration;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
 using KyStreamerChat.Features.Emotes.Infrastructure;
+using KyStreamerChat.Presentation.Hub;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
@@ -60,6 +61,7 @@ internal sealed class ChatBoxFeature : IFeature
     public bool Start()
     {
         _running = true;
+        StatusPage.Add();
         ModLog.State("chat box", "stopped", "started", $"layout {ModSettings.Layout.Value}");
         return _running;
     }
@@ -67,6 +69,7 @@ internal sealed class ChatBoxFeature : IFeature
     public bool Stop()
     {
         _running = false;
+        StatusPage.Remove();
         bool removed = _view != null && _view.Destroy();
         _view = null;
         _shownState = default;
@@ -133,7 +136,7 @@ internal sealed class ChatBoxFeature : IFeature
         {
             Refresh(choosing);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value,
-                (ModSettings.Background.Value, ModSettings.NameBackground.Value));
+                (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.MentionHighlight.Value));
             _view.Arrange(EmoteSize(), _clock.Now, choosing);
         }
 
@@ -184,10 +187,12 @@ internal sealed class ChatBoxFeature : IFeature
         string icons = EmoteText.Icon(_emotes.Pictures.Icon(platform)) + " ";
         string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
         icons += badge.Length > 0 ? badge + " " : "";
+        icons += message.IsSubscriber ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Subscriber)) + " " : "";
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
-                $"ChatBoxFeature.Icons: {platform}, moderator={message.IsModerator}");
+                $"ChatBoxFeature.Icons: {platform}, moderator={message.IsModerator}, " +
+                $"subscriber={message.IsSubscriber}");
         }
 
         return icons;

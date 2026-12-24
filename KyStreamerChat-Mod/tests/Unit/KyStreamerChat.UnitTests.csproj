@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity -->
+    <!-- the texts of the mod: a test checks that every text the rules ask for is there -->
+    <Compile Include="..\..\..\KyStreamerChat-Unity\Assets\KyStreamerChat_UI\Runtime\UiText.cs" Link="Mod\UiText.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\**\*.cs" Link="Mod\Core\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />

@@ -56,6 +56,7 @@ internal static class KickEvents
     private static ChatMessage Message(JsonValue data)
     {
         string content = data["content"].Text;
+        var badges = data["sender"]["identity"]["badges"].Items.Select(b => b["type"].Text).ToList();
         var message = new ChatMessage
         {
             Platform = ChatPlatform.Kick,
@@ -64,7 +65,9 @@ internal static class KickEvents
             Author = data["sender"]["username"].Text,
             Colour = data["sender"]["identity"]["color"].Text,
             Text = Emote.Replace(content, " $2 ").Trim(),
-            IsModerator = data["sender"]["identity"]["badges"].Items.Any(b => b["type"].Text == "moderator")
+            IsModerator = badges.Contains("moderator"),
+            IsSubscriber = badges.Contains("subscriber") || badges.Contains("founder"),
+            ReplyTo = data["metadata"]["original_sender"]["username"].Text
         };
         foreach (GroupCollection found in Emote.Matches(content).Cast<Match>().Select(m => m.Groups))
         {

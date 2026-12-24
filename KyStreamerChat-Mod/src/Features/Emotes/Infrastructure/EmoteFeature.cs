@@ -10,6 +10,7 @@ using KyStreamerChat.Core.Json;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 using KyStreamerChat.Features.Emotes.Domain;
+using KyStreamerChat.Integrations.Network;
 using KyStreamerChat.Integrations.Unity;
 
 namespace KyStreamerChat.Features.Emotes.Infrastructure;
@@ -51,6 +52,15 @@ internal sealed class EmoteFeature : IFeature
     internal static EmoteFeature Instance { get; private set; }
 
     internal EmoteBook Book { get; }
+
+    /// The chats whose emotes it keeps.
+    internal IReadOnlyList<PlatformFeature> Platforms => _platforms;
+
+    /// 7TV tells about a new emote at once; without its line the lists are read again every few minutes.
+    internal bool HearsSevenTv => _sevenTv.State == ConnectionState.Open;
+
+    internal bool HearsBttv => _bttv.State == ConnectionState.Open;
+
     internal EmotePictures Pictures { get; }
 
     /// For the F6 page and the tests.

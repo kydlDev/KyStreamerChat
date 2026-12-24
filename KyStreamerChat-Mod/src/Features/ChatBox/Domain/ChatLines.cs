@@ -12,6 +12,9 @@ internal static class ChatLines
     /// Marks a name in the text, so the box finds it and draws a dark plate behind it.
     internal const string NameLink = "name";
 
+    /// The same for a message that is meant for the streamer: the whole message gets a coloured strip too.
+    internal const string ForStreamerLink = "streamer";
+
     /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>before</c> writes the
     /// icons before a name, <c>said</c> turns the words of a viewer into pictures; null = no icons, only words.
     internal static string Build(IReadOnlyList<ChatMessage> messages, bool withGameLines,
@@ -64,7 +67,8 @@ internal static class ChatLines
             string colour = NameColour.Of(message.Colour, message.Author);
             string words = said == null ? TextCleaner.Clean(message.Text) : said(message);
             string name = $"<color={colour}><b>{TextCleaner.Clean(message.Author)}</b></color>:";
-            line = $"{icons}<link=\"{NameLink}\">{name}</link> {words}";
+            string link = message.IsForStreamer ? ForStreamerLink : NameLink;
+            line = $"{icons}<link=\"{link}\">{name}</link> {words}";
         }
 
         if (RuleLog.IsOn())

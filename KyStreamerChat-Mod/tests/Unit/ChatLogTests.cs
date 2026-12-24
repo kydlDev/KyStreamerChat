@@ -130,6 +130,16 @@ public class ChatLogTests
     }
 
     [Test]
+    public void Lines_MarkAMessageForTheStreamer()
+    {
+        ChatMessage message = Message("hi", ChatPlatform.Twitch);
+        message.IsForStreamer = true;
+        ChatLog log = new();
+        log.Add(message);
+        Assert.That(ChatLines.Build(log.Messages, false), Does.StartWith("<link=\"streamer\"><color="));
+    }
+
+    [Test]
     public void Lines_ShowTheIconsBeforeTheName()
     {
         ChatLog log = new();

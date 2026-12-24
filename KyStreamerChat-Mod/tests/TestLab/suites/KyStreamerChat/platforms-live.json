@@ -58,6 +58,12 @@
       "label": "BTTV tells about new emotes"
     },
     {
+      "do": "hook",
+      "name": "KyStreamerChat.statusPage",
+      "contains": "Connected to @LofiGirl",
+      "label": "the Status page says it"
+    },
+    {
       "do": "wait",
       "seconds": 12
     },

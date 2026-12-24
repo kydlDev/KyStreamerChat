@@ -87,6 +87,12 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
+      "key": "Mention Highlight",
+      "value": "45"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
       "key": "Messages",
       "value": "50"
     },

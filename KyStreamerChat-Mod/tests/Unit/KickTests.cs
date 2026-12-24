@@ -72,6 +72,27 @@ internal class KickTests
         Assert.That(KickChannel.InfoAddress("a-b"), Is.EqualTo("https://kick.com/api/v2/channels/a-b"));
     }
 
+    [TestCase("subscriber", true)]
+    [TestCase("founder", true)]
+    [TestCase("sub_gifter", false)]
+    [TestCase("verified", false)]
+    public void AMessage_KnowsASubscriber(string badge, bool expected)
+    {
+        ChatEvent said = Read(@"App\\Events\\ChatMessageEvent",
+            $@"{{""id"":""m"",""content"":""hi"",""sender"":{{""identity"":{{""badges"":[{{""type"":""{badge}""}}]" +
+                $@"}}}}}}");
+        Assert.That(said.Message.IsSubscriber, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AMessage_KnowsWhomItAnswers()
+    {
+        ChatEvent said = Read(@"App\\Events\\ChatMessageEvent",
+            @"{""id"":""m"",""content"":""hi"",""type"":""reply"",""metadata"":{""original_sender"":{""username"":""M" +
+                @"e""}}}");
+        Assert.That(said.Message.ReplyTo, Is.EqualTo("Me"));
+    }
+
     [Test]
     public void AMessage_CarriesEverythingTheBoxNeeds()
     {

@@ -114,6 +114,16 @@ public class YouTubeTests
         Assert.That(answer.Events.Single().Message.Text, Is.EqualTo(":heart_on_fire:"));
     }
 
+    [TestCase(@"{""customThumbnail"":{""thumbnails"":[{""url"":""u""}]},""tooltip"":""Member (1 year)""}", true)]
+    [TestCase(@"{""icon"":{""iconType"":""VERIFIED""},""tooltip"":""Verified""}", false)]
+    [TestCase(@"{""icon"":{""iconType"":""MODERATOR""}}", false)]
+    public void AMessage_KnowsAMember(string badge, bool expected)
+    {
+        YouTubeAnswer answer = Chat(@"{""addChatItemAction"":{""item"":{""liveChatTextMessageRenderer"":{""id"":""m"",
+            ""authorBadges"":[{""liveChatAuthorBadgeRenderer"":" + badge + "}]}}}}");
+        Assert.That(answer.Events.Single().Message.IsSubscriber, Is.EqualTo(expected));
+    }
+
     [Test]
     public void APaidMessage_ShowsTheAmount()
     {

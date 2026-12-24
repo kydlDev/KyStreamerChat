@@ -30,8 +30,8 @@ internal static class YouTubeChat
     {
         JsonValue next = (chat["continuations"].Items.FirstOrDefault() ?? JsonValue.None).Members?.Values
             .FirstOrDefault(v => v["continuation"].Text.Length > 0) ?? JsonValue.None;
-        bool told = double.TryParse(next["timeoutM" +
-            "s"].Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double wait);
+        bool told = double.TryParse(next["timeoutMs"].Text, NumberStyles.Float, CultureInfo.InvariantCulture,
+            out double wait);
         var answer = new YouTubeAnswer
         {
             Token = next["continuation"].Text,
@@ -84,7 +84,8 @@ internal static class YouTubeChat
             Id = said["id"].Text,
             UserId = said["authorExternalChannelId"].Text,
             Author = said["authorName"]["simpleText"].Text.TrimStart('@'),
-            IsModerator = said["authorBadges"].Items.Any(IsModerator)
+            IsModerator = said["authorBadges"].Items.Any(IsModerator),
+            IsSubscriber = said["authorBadges"].Items.Any(IsMember)
         };
         // only a paid one has it
         var text = new StringBuilder(said["purchaseAmountText"]["simpleText"].Text).Append(' ');
@@ -118,6 +119,19 @@ internal static class YouTubeChat
         }
 
         return kind == "MODERATOR";
+    }
+
+    // the badge of a member is a picture of the channel's own; every other badge is one of YouTube's icons
+    private static bool IsMember(JsonValue badge)
+    {
+        JsonValue picture = badge["liveChatAuthorBadgeRenderer"]["customThumbnail"];
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("YouTubeChat.IsMember", RuleLog.StatusSeconds,
+                $"YouTubeChat.IsMember: own picture={picture.Members != null}");
+        }
+
+        return picture.Members != null;
     }
 
     // the emoji itself, or its name when it is the channel's own or made of parts the text clean-up takes apart
