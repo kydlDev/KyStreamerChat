@@ -72,7 +72,7 @@ internal sealed class BackgroundWorkTests
             var source = new TaskCompletionSource<int>();
             var work = new BackgroundWork<int>(source.Task);
             BackgroundWork<bool> end = BackgroundTasks.Follow(source.Task);
-            source.SetResult(1);
+            new Thread(() => source.SetResult(1)).Start(); // like the network: from another thread
             Assert.That(() => work.IsOver && end.IsOver, Is.True.After(2000, 5));
         }
         finally

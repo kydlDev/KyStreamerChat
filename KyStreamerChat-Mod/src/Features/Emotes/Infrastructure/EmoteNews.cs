@@ -61,8 +61,7 @@ internal sealed class EmoteNews
             _watch.Worked();
         }
 
-        bool running = _line.State == ConnectionState.Opening || _line.State == ConnectionState.Open;
-        if (_line.State == ConnectionState.Failed || (running && _watch.IsSilent(now)))
+        if (IsLost(now))
         {
             _line.Close();
             _watch.Lost(now);
@@ -82,5 +81,19 @@ internal sealed class EmoteNews
         }
 
         return messages;
+    }
+
+    // it failed, or it says nothing for too long
+    private bool IsLost(double now)
+    {
+        bool running = State == ConnectionState.Opening || State == ConnectionState.Open;
+        bool lost = State == ConnectionState.Failed || (running && _watch.IsSilent(now));
+        if (RuleLog.IsOn() && ModLog.IsDue($"EmoteNews.IsLost {_address}", RuleLog.DetailSeconds))
+        {
+            ModLog.Every($"EmoteNews.IsLost {_address}", RuleLog.DetailSeconds,
+                $"EmoteNews.IsLost: {_address}, state={State}, returns {lost}");
+        }
+
+        return lost;
     }
 }

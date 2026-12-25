@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Core.Gif;
+using KyStreamerChat.Tests.Common;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -91,6 +92,14 @@ public class GifReaderTests
             int colour = p[3] == 0 ? 4 : Array.IndexOf(p, (byte)255, 0, 3) + 1;
             return "0123."[colour].ToString();
         }));
+    }
+
+    [Test]
+    public void AWholeMovingFile_IsRead()
+    {
+        GifImage gif = GifReader.Read(GifPacker.Moving(40, 5), Many);
+        Assert.That(gif.Frames.Select(f => f.Pixels[0]), Is.EqualTo(new[] { 0, 3, 6, 9, 12 }));
+        Assert.That(gif.Frames.Sum(f => f.Seconds), Is.EqualTo(0.2d).Within(0.0001d));
     }
 
     [Test]
