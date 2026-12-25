@@ -36,7 +36,7 @@ public sealed class Plugin : BaseUnityPlugin
     internal const string ModVersion = "1.0.0";
     internal const string BundleName = "kystreamerchat";
 
-    private static DeferredLog _backgroundLog;
+    private DeferredLog _backgroundLog;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }

@@ -238,13 +238,15 @@ internal sealed class ChatBoxFeature : IFeature
             ChatPlatform.Kick => ChatIcon.Kick,
             _ => ChatIcon.Twitch
         };
-        string icons = EmoteText.Icon(_emotes.Pictures.Icon(platform)) + " ";
         string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
-        icons += badge.Length > 0 ? badge + " " : "";
-        icons += message.IsSubscriber ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Subscriber)) + " " : "";
-        bool gave = message.Support != SupportKind.None && message.Support != SupportKind.Subscribed;
-        ChatIcon sign = message.Support == SupportKind.Raid ? ChatIcon.Raid : ChatIcon.Thanks;
-        icons += gave ? EmoteText.Icon(_emotes.Pictures.Icon(sign)) + " " : "";
+        string icons = Drawn(platform) + (badge.Length > 0 ? badge + " " : "");
+        icons += message.IsSubscriber ? Drawn(ChatIcon.Subscriber) : "";
+        icons += message.Support switch
+        {
+            SupportKind.None or SupportKind.Subscribed => "",
+            SupportKind.Raid => Drawn(ChatIcon.Raid),
+            _ => Drawn(ChatIcon.Thanks)
+        };
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
@@ -253,6 +255,19 @@ internal sealed class ChatBoxFeature : IFeature
         }
 
         return icons;
+    }
+
+    // room for one of the mod's own icons, and a space behind it
+    private string Drawn(ChatIcon icon)
+    {
+        string room = EmoteText.Icon(_emotes.Pictures.Icon(icon)) + " ";
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Drawn", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.Drawn: {icon}, length={room.Length}");
+        }
+
+        return room;
     }
 
     private static string Support(ChatMessage message)

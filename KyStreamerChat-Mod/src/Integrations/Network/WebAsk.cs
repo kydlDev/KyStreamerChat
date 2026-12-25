@@ -20,7 +20,7 @@ internal sealed class WebAsk<T> where T : class
     private const int TimeoutSeconds = 30;
     private readonly string _address;
     private readonly Func<byte[], T> _read;
-    private Task<T> _reading;
+    private BackgroundWork<T> _reading;
     private UnityWebRequest _request;
 
     /// <c>read</c> runs in the background.
@@ -28,7 +28,7 @@ internal sealed class WebAsk<T> where T : class
     {
         _address = question.Address;
         _read = read;
-        _request = question.Body == null ? UnityWebRequest.Get(_address) : Post(_address, question.Body);
+        _request = question.Body == null ? UnityWebRequest.Get(new Uri(_address)) : Post(_address, question.Body);
         _request.timeout = TimeoutSeconds;
         _request.SetRequestHeader("User-Agent", question.Agent);
         _request.SetRequestHeader("Accept-Language", "en");
@@ -56,9 +56,13 @@ internal sealed class WebAsk<T> where T : class
         {
             FinishDownload();
         }
-        else if (_reading != null && _reading.IsCompleted)
+        else if (_reading != null && _reading.IsOver)
         {
             FinishReading();
+        }
+        else
+        {
+            // still on its way
         }
 
         bool over = _request == null && _reading == null;
@@ -77,7 +81,6 @@ internal sealed class WebAsk<T> where T : class
         _request?.Abort();
         _request?.Dispose();
         _request = null;
-        LeftTasks.Leave(_reading);
         _reading = null;
         ModLog.Verbose($"WebAsk.Stop: {_address}, was running={running}");
         return running;
@@ -85,7 +88,7 @@ internal sealed class WebAsk<T> where T : class
 
     private static UnityWebRequest Post(string address, string body)
     {
-        var request = new UnityWebRequest(address, UnityWebRequest.kHttpVerbPOST)
+        var request = new UnityWebRequest(new Uri(address), UnityWebRequest.kHttpVerbPOST)
         {
             uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)) { contentType = "application/json" },
             downloadHandler = new DownloadHandlerBuffer()
@@ -100,7 +103,7 @@ internal sealed class WebAsk<T> where T : class
         if (_request.result == UnityWebRequest.Result.Success)
         {
             byte[] answer = _request.downloadHandler.data ?? Array.Empty<byte>();
-            _reading = Task.Run(() => _read(answer));
+            _reading = new BackgroundWork<T>(Task.Run(() => _read(answer)));
         }
         else
         {
@@ -114,14 +117,13 @@ internal sealed class WebAsk<T> where T : class
 
     private void FinishReading()
     {
-        if (_reading.Status == TaskStatus.RanToCompletion)
+        if (_reading.Problem == null)
         {
-            Answer = _reading.Result;
+            Answer = _reading.Answer;
         }
         else
         {
-            Exception reason = _reading.Exception?.GetBaseException();
-            Problem = $"{reason?.GetType().FullName}: {reason?.Message}";
+            Problem = $"{_reading.Problem.GetType().FullName}: {_reading.Problem.Message}";
         }
 
         _reading = null;

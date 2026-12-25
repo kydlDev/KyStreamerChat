@@ -77,7 +77,8 @@ internal static class KickChannel
 
     private static bool IsAllowed(char c)
     {
-        bool allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
+        bool letter = c >= 'a' && c <= 'z', digit = c >= '0' && c <= '9';
+        bool allowed = letter || digit || c == '-';
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KickChannel.IsAllowed", RuleLog.DetailSeconds, $"KickChannel.IsAllowed: '{c}' is {allowed}");

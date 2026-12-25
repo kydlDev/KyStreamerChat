@@ -3,6 +3,7 @@
 using System;
 using System.Threading.Tasks;
 using KydlCore.Common;
+using KyStreamerChat.Core;
 using KyStreamerChat.Core.Gif;
 using KyStreamerChat.Features.Emotes.Domain;
 using UnityEngine;
@@ -21,7 +22,7 @@ internal sealed class EmotePicture
     private const int MostPictures = 120;
     private readonly bool _animated;
     private bool _asPicture;
-    private Task<GifSheet> _reading;
+    private BackgroundWork<GifSheet> _reading;
     private UnityWebRequest _request;
     private GifSheet _sheet;
 
@@ -59,9 +60,18 @@ internal sealed class EmotePicture
 
     internal bool Begin()
     {
-        _request = _asPicture ? UnityWebRequestTexture.GetTexture(Address, true) : UnityWebRequest.Get(Address);
-        _request.timeout = TimeoutSeconds;
-        _request.SendWebRequest();
+        // the address may come from the chat itself: only a web address is asked
+        if (Uri.TryCreate(Address, UriKind.Absolute, out Uri web) && web.Scheme == Uri.UriSchemeHttps)
+        {
+            _request = _asPicture ? UnityWebRequestTexture.GetTexture(web, true) : UnityWebRequest.Get(web);
+            _request.timeout = TimeoutSeconds;
+            _request.SendWebRequest();
+        }
+        else
+        {
+            Take(null, "this is no web address");
+        }
+
         ModLog.Verbose($"EmotePicture.Begin: {Address}");
         return Loading;
     }
@@ -73,9 +83,13 @@ internal sealed class EmotePicture
         {
             FinishDownload();
         }
-        else if (_reading != null && _reading.IsCompleted)
+        else if (_reading != null && _reading.IsOver)
         {
             FinishReading();
+        }
+        else
+        {
+            // still on its way
         }
 
         if (RuleLog.IsOn())
@@ -130,7 +144,7 @@ internal sealed class EmotePicture
         if (file != null && file.Length > 0 && file[0] == 'G')
         {
             int most = _animated ? MostPictures : 1;
-            _reading = Task.Run(() => GifSheet.Of(GifReader.Read(file, most)));
+            _reading = new BackgroundWork<GifSheet>(Task.Run(() => GifSheet.Of(GifReader.Read(file, most))));
         }
         else if (file != null)
         {
@@ -150,9 +164,9 @@ internal sealed class EmotePicture
     {
         Texture2D texture = null;
         string problem = "";
-        if (_reading.Status == TaskStatus.RanToCompletion)
+        if (_reading.Problem == null)
         {
-            _sheet = _reading.Result;
+            _sheet = _reading.Answer;
             texture = new Texture2D(_sheet.Width, _sheet.Height, TextureFormat.RGBA32, false);
             texture.LoadRawTextureData(_sheet.Pixels);
             texture.Apply(false, true);
@@ -160,8 +174,7 @@ internal sealed class EmotePicture
         }
         else
         {
-            Exception reason = _reading.Exception?.GetBaseException();
-            problem = $"{reason?.GetType().FullName}: {reason?.Message}";
+            problem = $"{_reading.Problem.GetType().FullName}: {_reading.Problem.Message}";
         }
 
         _reading = null;

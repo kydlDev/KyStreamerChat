@@ -139,8 +139,9 @@ internal static class TextCleaner
         bool between = text[at] == Joiner && at > 0 && at + 1 < text.Length;
         char before = between ? text[at - 1] : ' ';
         char after = between ? text[at + 1] : ' ';
-        bool joins = (char.IsLowSurrogate(before) || before == AsPicture || IsSign(before)) &&
-                     (char.IsHighSurrogate(after) || IsSign(after));
+        bool ends = char.IsLowSurrogate(before) || before == AsPicture || IsSign(before);
+        bool starts = char.IsHighSurrogate(after) || IsSign(after);
+        bool joins = ends && starts;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("TextCleaner.JoinsEmoji", RuleLog.StatusSeconds, $"TextCleaner.JoinsEmoji: {at} {joins}");

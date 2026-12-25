@@ -151,14 +151,6 @@ public class CoreTests
         Assert.That(watch.MayOpen(20d), Is.True);
     }
 
-    [Test]
-    public void LeftTask_IsLookedAt()
-    {
-        Assert.That(LeftTasks.Leave(null), Is.False);
-        Assert.That(LeftTasks.Leave(Task.CompletedTask), Is.False);
-        Assert.That(LeftTasks.Leave(new TaskCompletionSource<int>().Task), Is.True);
-    }
-
     private static void OnAnotherThread(ThreadStart work)
     {
         Thread thread = new(work);

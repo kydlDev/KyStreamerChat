@@ -26,9 +26,9 @@ public class EmoteTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(emotes.Select(e => e.Name), Is.EqualTo(new[] { ":tf:", "SourPls" }));
-            Assert.That(emotes[0].StillUrl, Is.EqualTo("https://cdn.betterttv.net/emote/54fa/2x.png"));
+            Assert.That(emotes[0].StillPicture, Is.EqualTo("https://cdn.betterttv.net/emote/54fa/2x.png"));
             Assert.That(emotes[0].IsAnimated, Is.False);
-            Assert.That(emotes[1].AnimatedUrl, Is.EqualTo("https://cdn.betterttv.net/emote/566c/2x.gif"));
+            Assert.That(emotes[1].MovingPicture, Is.EqualTo("https://cdn.betterttv.net/emote/566c/2x.gif"));
             Assert.That(emotes[1].Service, Is.EqualTo(EmoteService.Bttv));
         }
     }
@@ -52,8 +52,8 @@ public class EmoteTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(read.Name, Is.EqualTo("catJAM"));
-            Assert.That(read.StillUrl, Is.EqualTo("https://cdn.7tv.app/emote/01F/2x_static.png"));
-            Assert.That(read.AnimatedUrl, Is.EqualTo("https://cdn.7tv.app/emote/01F/2x.gif"));
+            Assert.That(read.StillPicture, Is.EqualTo("https://cdn.7tv.app/emote/01F/2x_static.png"));
+            Assert.That(read.MovingPicture, Is.EqualTo("https://cdn.7tv.app/emote/01F/2x.gif"));
             Assert.That(read.OnTop, Is.False);
             Assert.That(read.Service, Is.EqualTo(EmoteService.SevenTv));
         }
@@ -69,7 +69,7 @@ public class EmoteTests
                      $@"s"":{own}}}}}";
         ChatEmote read = EmoteLists.SevenTvEmote(JsonReader.Read(one));
         Assert.That(read.OnTop, Is.EqualTo(onTop));
-        Assert.That(read.StillUrl, Is.EqualTo("https://cdn.7tv.app/emote/a/2x.png"));
+        Assert.That(read.StillPicture, Is.EqualTo("https://cdn.7tv.app/emote/a/2x.png"));
     }
 
     [Test]
@@ -83,9 +83,9 @@ public class EmoteTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(room.Select(e => e.Name), Is.EqualTo(new[] { "ZrehplaR", "Other" }));
-            Assert.That(room[0].StillUrl, Is.EqualTo("https://cdn.frankerfacez.com/emote/9/2"));
+            Assert.That(room[0].StillPicture, Is.EqualTo("https://cdn.frankerfacez.com/emote/9/2"));
             Assert.That(room[0].IsAnimated, Is.False);
-            Assert.That(room[1].AnimatedUrl, Is.EqualTo("https://cdn.frankerfacez.com/emote/10/animated/2.gif"));
+            Assert.That(room[1].MovingPicture, Is.EqualTo("https://cdn.frankerfacez.com/emote/10/animated/2.gif"));
         }
     }
 

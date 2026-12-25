@@ -85,16 +85,21 @@ internal static class IrcParser
     private static string Unescape(string value)
     {
         var plain = new StringBuilder(value.Length);
-        for (int i = 0; i < value.Length; i++)
+        bool escaped = false;
+        foreach (char c in value)
         {
-            if (value[i] != '\\')
+            if (escaped)
             {
-                plain.Append(value[i]);
+                plain.Append(Escapes.TryGetValue(c, out char real) ? real : c);
+                escaped = false;
             }
-            else if (i + 1 < value.Length)
+            else if (c == '\\')
             {
-                i++;
-                plain.Append(Escapes.TryGetValue(value[i], out char real) ? real : value[i]);
+                escaped = true; // the last character of a cut-off tag stands for nothing
+            }
+            else
+            {
+                plain.Append(c);
             }
         }
 

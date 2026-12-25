@@ -12,13 +12,13 @@ internal sealed class ChatEmote
     internal string Name { get; set; } = "";
 
     /// The address of the still picture (PNG).
-    internal string StillUrl { get; set; } = "";
+    internal string StillPicture { get; set; } = "";
 
     /// The address of the animation (GIF); empty for an emote that does not move.
-    internal string AnimatedUrl { get; set; } = "";
+    internal string MovingPicture { get; set; } = "";
 
     /// Drawn on top of the emote before it (7TV calls it zero-width).
     internal bool OnTop { get; set; }
 
-    internal bool IsAnimated => AnimatedUrl.Length > 0;
+    internal bool IsAnimated => MovingPicture.Length > 0;
 }

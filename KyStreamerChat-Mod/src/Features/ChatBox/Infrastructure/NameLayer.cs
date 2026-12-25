@@ -21,7 +21,7 @@ internal sealed class NameLayer
     // in text sizes, measured from the line the letters stand on
     internal const float Above = 0.95f;
     private const float Below = 0.3f;
-    private const float Side = 0.14f;
+    private const float Side = 0.14f, BothSides = 0.28f;
 
     private static readonly Color Dark = new(0.03f, 0.03f, 0.03f, 0f);
     private static readonly Color Gold = new(0.86f, 0.6f, 0.1f, 0f);
@@ -170,7 +170,7 @@ internal sealed class NameLayer
         float top = info.characterInfo[first].baseLine + Above * size;
         float bottom = info.characterInfo[last].baseLine - Below * size;
         strip.Put(new Vector2(area.xMin - Side * size, bottom),
-            new Vector2(area.width + Side * 2f * size, top - bottom));
+            new Vector2(area.width + BothSides * size, top - bottom));
         if (RuleLog.IsOn())
         {
             ModLog.Every("NameLayer.PutStrip", RuleLog.StatusSeconds,

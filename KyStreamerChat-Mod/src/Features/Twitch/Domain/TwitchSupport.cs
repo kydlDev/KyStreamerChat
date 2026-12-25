@@ -1,6 +1,7 @@
 // TwitchSupport.cs - finds subscriptions, gifts and donations in a line of the Twitch chat.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using KyStreamerChat.Features.ChatBox.Domain;
@@ -15,6 +16,20 @@ internal static class TwitchSupport
 {
     private const string Param = "msg-param-";
 
+    // what a notice tells: the kind, and how many or the tag that says how many
+    private static readonly Dictionary<string, (SupportKind Kind, int Count, string CountTag)> Notices = new()
+    {
+        { "sub", (SupportKind.Subscribed, 0, "cumulative-months") },
+        { "resub", (SupportKind.Subscribed, 0, "cumulative-months") },
+        { "giftpaidupgrade", (SupportKind.Subscribed, 1, "") },
+        { "anongiftpaidupgrade", (SupportKind.Subscribed, 1, "") },
+        { "primepaidupgrade", (SupportKind.Subscribed, 1, "") },
+        { "submysterygift", (SupportKind.Gifted, 0, "mass-gift-count") },
+        { "subgift", (SupportKind.Gifted, 1, "") },
+        { "charitydonation", (SupportKind.Money, 0, "") },
+        { "raid", (SupportKind.Raid, 0, "viewerCount") }
+    };
+
     // Cheer100: the bits stand in the message a second time
     private static readonly Regex Cheer = new(@"(?<!\S)cheer\d+(?!\S)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -22,18 +37,7 @@ internal static class TwitchSupport
     /// Writes into the message what the line tells. Returns what it was.
     internal static SupportKind Fill(IrcMessage irc, ChatMessage message)
     {
-        int bits = Number(irc, "bits");
-        bool ofGroup = irc.Tag(Param + "community-gift-id").Length > 0;
-        (message.Support, message.SupportCount) = irc.Tag("msg-id") switch
-        {
-            "sub" or "resub" => (SupportKind.Subscribed, Number(irc, Param + "cumulative-months")),
-            "giftpaidupgrade" or "anongiftpaidupgrade" or "primepaidupgrade" => (SupportKind.Subscribed, 1),
-            "submysterygift" => (SupportKind.Gifted, Number(irc, Param + "mass-gift-count")),
-            "subgift" when !ofGroup => (SupportKind.Gifted, 1),
-            "charitydonation" => (SupportKind.Money, 0),
-            "raid" => (SupportKind.Raid, Number(irc, Param + "viewerCount")),
-            _ => (bits > 0 ? SupportKind.Bits : SupportKind.None, bits)
-        };
+        (message.Support, message.SupportCount) = Read(irc);
         message.IsSubscriber |= message.Support == SupportKind.Subscribed;
         message.SupportAmount = message.Support == SupportKind.Money ? Money(irc) : "";
         message.Text = message.Support == SupportKind.Bits ? Cheer.Replace(message.Text, "").Trim() : message.Text;
@@ -44,6 +48,26 @@ internal static class TwitchSupport
         }
 
         return message.Support;
+    }
+
+    private static (SupportKind Kind, int Count) Read(IrcMessage irc)
+    {
+        string notice = irc.Tag("msg-id");
+        bool ofGroup = notice == "subgift" && irc.Tag(Param + "community-gift-id").Length > 0;
+        int bits = Number(irc, "bits");
+        (SupportKind Kind, int Count) read = (bits > 0 ? SupportKind.Bits : SupportKind.None, bits);
+        if (!ofGroup && Notices.TryGetValue(notice, out (SupportKind Kind, int Count, string CountTag) found))
+        {
+            read = (found.Kind, found.CountTag.Length > 0 ? Number(irc, Param + found.CountTag) : found.Count);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TwitchSupport.Read", RuleLog.StatusSeconds,
+                $"TwitchSupport.Read: '{notice}', of a bigger gift={ofGroup}, returns {read}");
+        }
+
+        return read;
     }
 
     // 1234 with the exponent 2 is 12.34

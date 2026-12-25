@@ -130,6 +130,10 @@ internal sealed class EmotePictures
             {
                 loading += picture.Begin() ? 1 : 0;
             }
+            else
+            {
+                // it is there, it failed, or enough others are on their way
+            }
         }
 
         MakeRoom();
@@ -173,7 +177,7 @@ internal sealed class EmotePictures
 
     private static string Address(ChatEmote emote, bool animated)
     {
-        string address = animated && emote.IsAnimated ? emote.AnimatedUrl : emote.StillUrl;
+        string address = animated && emote.IsAnimated ? emote.MovingPicture : emote.StillPicture;
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmotePictures.Address", RuleLog.StatusSeconds, $"EmotePictures.Address: {address}");

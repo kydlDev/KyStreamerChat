@@ -208,9 +208,9 @@ internal static class ModSettings
                        $"textSize={TextSize.Value}");
     }
 
-    private static ConfigDescription Range(string text, int least, int most)
+    private static ConfigDescription Range(string entry, int least, int most)
     {
-        ModLog.Verbose($"ModSettings.Range: {least} to {most} - {text}");
-        return new ConfigDescription(text, new AcceptableValueRange<int>(least, most));
+        ModLog.Verbose($"ModSettings.Range: {least} to {most} - {entry}");
+        return new ConfigDescription(entry, new AcceptableValueRange<int>(least, most));
     }
 }

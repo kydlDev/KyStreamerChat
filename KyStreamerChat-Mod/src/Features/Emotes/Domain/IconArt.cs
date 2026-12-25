@@ -127,7 +127,7 @@ internal static class IconArt
     // every point of a star looks the same: the pixel is turned into the first one, whose one edge gives the distance
     private static float ToStar(float x, float y)
     {
-        double part = 2d * Math.PI / StarPoints;
+        const double part = 2d * Math.PI / StarPoints;
         double angle = Math.Atan2(x - Middle, StarMiddle - y);
         angle = Math.Abs(angle - part * Math.Round(angle / part));
         float away = Length(x - Middle, y - StarMiddle);

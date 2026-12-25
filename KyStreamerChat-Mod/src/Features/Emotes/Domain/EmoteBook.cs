@@ -46,25 +46,14 @@ internal sealed class EmoteBook
     /// A channel's emote came, left or got another name while the player watches. Returns how many the list holds now.
     internal int Apply(EmoteChange change, ChatPlatform owner)
     {
-        if (!_shelves.TryGetValue((change.Service, owner), out Dictionary<string, ChatEmote> shelf))
-        {
-            shelf = new Dictionary<string, ChatEmote>();
-            _shelves[(change.Service, owner)] = shelf;
-        }
-
+        Dictionary<string, ChatEmote> shelf = Shelf(change.Service, owner);
         ChatEmote old = shelf.Values.FirstOrDefault(e => e.Id == change.Id);
         if (old != null)
         {
             shelf.Remove(old.Name);
         }
 
-        ChatEmote now = change.Added;
-        if (now == null && old != null && change.NewName.Length > 0)
-        {
-            old.Name = change.NewName;
-            now = old;
-        }
-
+        ChatEmote now = change.Added ?? Renamed(old, change.NewName);
         if (now != null)
         {
             shelf[now.Name] = now;
@@ -74,6 +63,31 @@ internal sealed class EmoteBook
         RuleLog.Verbose($"EmoteBook.Apply: {change.Service} of {owner}, {old?.Name ?? "<none>"} -> " +
                         $"{now?.Name ?? "<none>"}");
         return shelf.Count;
+    }
+
+    private Dictionary<string, ChatEmote> Shelf(EmoteService service, ChatPlatform owner)
+    {
+        if (!_shelves.TryGetValue((service, owner), out Dictionary<string, ChatEmote> shelf))
+        {
+            shelf = new Dictionary<string, ChatEmote>();
+            _shelves[(service, owner)] = shelf;
+        }
+
+        RuleLog.Verbose($"EmoteBook.Shelf: {service} of {owner}, emotes={shelf.Count}");
+        return shelf;
+    }
+
+    // null when the emote is not known or has no new name: then it left
+    private static ChatEmote Renamed(ChatEmote emote, string name)
+    {
+        bool stays = emote != null && name.Length > 0;
+        if (stays)
+        {
+            emote.Name = name;
+        }
+
+        RuleLog.Verbose($"EmoteBook.Renamed: '{name}', stays={stays}");
+        return stays ? emote : null;
     }
 
     /// The emotes of one platform's channel, or of everybody. Returns how many were taken away.

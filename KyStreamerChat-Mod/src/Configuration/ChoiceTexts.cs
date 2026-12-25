@@ -21,7 +21,8 @@ internal static class ChoiceTexts
     /// Call after KyConfigText.Register: a key that is registered again takes the newer text. Returns how many.
     internal static int Register(ConfigFile file)
     {
-        string mod = KyConfigTextRules.Slug(Plugin.ModName);
+        string name = Plugin.ModName;
+        string mod = KyConfigTextRules.Slug(name);
         var texts = new Dictionary<string, string>();
         foreach (ConfigDefinition setting in file.Keys.Where(k => file[k].SettingType.IsEnum))
         {

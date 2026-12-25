@@ -33,7 +33,8 @@ internal static class TwitchChannel
 
     private static bool IsAllowed(char c)
     {
-        bool allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+        bool letter = c >= 'a' && c <= 'z', digit = c >= '0' && c <= '9';
+        bool allowed = letter || digit || c == '_';
         if (RuleLog.IsOn())
         {
             RuleLog.Every("TwitchChannel.IsAllowed", RuleLog.DetailSeconds,

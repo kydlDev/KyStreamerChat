@@ -16,6 +16,13 @@ internal sealed class JsonReader
     internal const int MostDepth = 64;
     private const int UnicodeDigits = 4;
     private const char ObjectStart = '{', ObjectEnd = '}';
+
+    private static readonly Dictionary<char, char> Escapes = new()
+    {
+        { 'n', '\n' }, { 'r', '\r' }, { 't', '\t' }, { 'b', '\b' }, { 'f', '\f' }, { '"', '"' }, { '\\', '\\' },
+        { '/', '/' }
+    };
+
     private readonly StringBuilder _part = new();
     private readonly string _text;
     private int _at;
@@ -171,17 +178,12 @@ internal sealed class JsonReader
     {
         char kind = Peek();
         _at++;
-        char c = kind switch
+        if (!Escapes.TryGetValue(kind, out char c) && kind != 'u')
         {
-            'n' => '\n',
-            'r' => '\r',
-            't' => '\t',
-            'b' => '\b',
-            'f' => '\f',
-            'u' => ReadUnicode(),
-            '"' or '\\' or '/' => kind,
-            _ => throw Broken("unknown escape")
-        };
+            throw Broken("unknown escape");
+        }
+
+        c = kind == 'u' ? ReadUnicode() : c;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("JsonReader.ReadEscape", RuleLog.DetailSeconds, $"JsonReader.ReadEscape: {kind}");

@@ -40,8 +40,8 @@ internal static class EmoteLists
             Service = EmoteService.Bttv,
             Id = id,
             Name = one["code"].Text,
-            StillUrl = address + ".png",
-            AnimatedUrl = moves ? address + ".gif" : ""
+            StillPicture = address + ".png",
+            MovingPicture = moves ? address + ".gif" : ""
         };
     }
 
@@ -73,8 +73,8 @@ internal static class EmoteLists
             Service = EmoteService.SevenTv,
             Id = id,
             Name = one["name"].Text,
-            StillUrl = address + (moves ? "_static.png" : ".png"),
-            AnimatedUrl = moves ? address + ".gif" : "",
+            StillPicture = address + (moves ? "_static.png" : ".png"),
+            MovingPicture = moves ? address + ".gif" : "",
             OnTop = onTop
         };
     }
@@ -105,8 +105,8 @@ internal static class EmoteLists
             Service = EmoteService.Ffz,
             Id = id,
             Name = one["name"].Text,
-            StillUrl = $"https://cdn.frankerfacez.com/emote/{id}/2",
-            AnimatedUrl = moves ? $"https://cdn.frankerfacez.com/emote/{id}/animated/2.gif" : ""
+            StillPicture = $"https://cdn.frankerfacez.com/emote/{id}/2",
+            MovingPicture = moves ? $"https://cdn.frankerfacez.com/emote/{id}/animated/2.gif" : ""
         };
     }
 

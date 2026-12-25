@@ -1,6 +1,7 @@
 // GifReader.cs - turns a GIF file into finished pictures.
 
 using System;
+using System.Text;
 
 namespace KyStreamerChat.Core.Gif;
 
@@ -14,6 +15,9 @@ internal sealed class GifReader
 
     // like the browsers: "no time" and one hundredth of a second mean a tenth of a second
     internal const double UsualSeconds = 0.1d;
+    private const string Name = "GIF";
+    private const int UnusedBytes = 2; // background colour and pixel shape: no browser uses them
+    private const int DelayHigh = 2, SeeThroughColour = 3, Blue = 2;
     private const int ShortestDelay = 2;
     private const double HundredthsPerSecond = 100d;
     private const int BytesPerPixel = 4, BytesPerColour = 3, SignatureLength = 6;
@@ -68,7 +72,7 @@ internal sealed class GifReader
     private void ReadHeader()
     {
         byte[] signature = _bytes.Take(SignatureLength);
-        if (signature[0] != 'G' || signature[1] != 'I' || signature[2] != 'F')
+        if (Encoding.ASCII.GetString(signature, 0, Name.Length) != Name)
         {
             throw new FormatException("this is not a GIF");
         }
@@ -81,7 +85,7 @@ internal sealed class GifReader
         }
 
         int flags = _bytes.Next();
-        _bytes.Take(2); // background colour and pixel shape: no browser uses them
+        _bytes.Take(UnusedBytes);
         _colours = ReadColours(flags);
         _canvas = new byte[_width * _height * BytesPerPixel];
         RuleLog.Verbose($"GifReader.ReadHeader: {_width} x {_height}, colours={_colours != null}");
@@ -129,8 +133,8 @@ internal sealed class GifReader
         if (kind == Control && data.Length >= BytesPerPixel)
         {
             _disposal = (data[0] >> DisposalShift) & DisposalBits;
-            _delay = data[1] | (data[2] << 8);
-            _seeThrough = (data[0] & SeeThrough) != 0 ? data[3] : -1;
+            _delay = data[1] | (data[DelayHigh] << 8);
+            _seeThrough = (data[0] & SeeThrough) != 0 ? data[SeeThroughColour] : -1;
         }
 
         if (RuleLog.IsOn())
@@ -201,11 +205,11 @@ internal sealed class GifReader
         for (int i = 0; i < count; i++)
         {
             int number = pixels[from + i], colour = number * BytesPerColour, target = to + i * BytesPerPixel;
-            if (number != _seeThrough && colour + 2 < colours.Length)
+            if (number != _seeThrough && colour + Blue < colours.Length)
             {
                 _canvas[target] = colours[colour];
                 _canvas[target + 1] = colours[colour + 1];
-                _canvas[target + 2] = colours[colour + 2];
+                _canvas[target + Blue] = colours[colour + Blue];
                 _canvas[target + BytesPerColour] = Solid;
             }
         }

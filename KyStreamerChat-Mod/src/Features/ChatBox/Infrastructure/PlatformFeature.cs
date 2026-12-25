@@ -14,7 +14,7 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 ///     What the chat of every platform has in common: the channel name the player typed, starting over when it changes,
 ///     and handing messages and moderator actions to the chat box. No name = no connection.
 /// </summary>
-internal abstract class PlatformFeature
+internal abstract class PlatformFeature : IFeature
 {
     private readonly ChatLog _log;
     private FrameRunner _runner;

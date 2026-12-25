@@ -88,6 +88,20 @@ internal sealed class KickFeature : PlatformFeature, IFeature
             Use(answered, now);
         }
 
+        Listen(now);
+        if (_ask == null && _line.State == ConnectionState.Closed && _watch.MayOpen(now))
+        {
+            AskNext();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("KickFeature.Work", RuleLog.DetailSeconds, $"KickFeature.Work: state={State}, {_chatRoom}");
+        }
+    }
+
+    private void Listen(double now)
+    {
         foreach (string message in _line.Tick())
         {
             _watch.Heard(now);
@@ -100,14 +114,9 @@ internal sealed class KickFeature : PlatformFeature, IFeature
             GiveUp(now, _line.Problem.Length > 0 ? _line.Problem : "nothing was heard for too long");
         }
 
-        if (_ask == null && _line.State == ConnectionState.Closed && _watch.MayOpen(now))
-        {
-            AskNext();
-        }
-
         if (RuleLog.IsOn())
         {
-            ModLog.Every("KickFeature.Work", RuleLog.DetailSeconds, $"KickFeature.Work: state={State}, {_chatRoom}");
+            ModLog.Every("KickFeature.Listen", RuleLog.DetailSeconds, $"KickFeature.Listen: {_line.State}");
         }
     }
 
@@ -179,6 +188,10 @@ internal sealed class KickFeature : PlatformFeature, IFeature
         else if (!wasRoom || _chatRoom.Length == 0)
         {
             GiveUp(now, answered.Status == WebAsk<JsonValue>.NotFound ? StatusText.NoSuchChannel : answered.Problem);
+        }
+        else
+        {
+            // the chat room is known now: the next step asks where the chat is
         }
 
         ModLog.Verbose($"KickFeature.Use: chat room={_chatRoom}, line={line.Length > 0}, problem='{answered.Problem}'");

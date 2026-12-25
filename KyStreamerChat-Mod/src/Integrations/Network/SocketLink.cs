@@ -26,10 +26,10 @@ internal sealed class SocketLink
     private readonly MemoryStream _message = new();
     private readonly string _name;
     private readonly Queue<string> _toSend = new();
-    private Task _opening;
-    private Task<WebSocketReceiveResult> _reading;
+    private BackgroundWork<bool> _opening;
+    private BackgroundWork<WebSocketReceiveResult> _reading;
     private ClientWebSocket _socket;
-    private Task _writing;
+    private BackgroundWork<bool> _writing;
 
     internal SocketLink(string name)
     {
@@ -50,8 +50,9 @@ internal sealed class SocketLink
         Problem = "";
         var socket = new ClientWebSocket();
         _socket = socket;
-        _opening = Task.Run(() => socket.ConnectAsync(new Uri(address), CancellationToken.None));
-        ModLog.State(_name, "closed", "opening", new Uri(address).Host);
+        var place = new Uri(address);
+        _opening = BackgroundTasks.Follow(Task.Run(() => socket.ConnectAsync(place, CancellationToken.None)));
+        ModLog.State(_name, "closed", "opening", place.Host);
         return State == ConnectionState.Opening;
     }
 
@@ -59,9 +60,6 @@ internal sealed class SocketLink
     internal bool Close()
     {
         bool had = State != ConnectionState.Closed;
-        LeftTasks.Leave(_opening);
-        LeftTasks.Leave(_reading);
-        LeftTasks.Leave(_writing);
         _socket?.Abort();
         _socket?.Dispose();
         _socket = null;
@@ -76,10 +74,10 @@ internal sealed class SocketLink
     }
 
     /// Sends a message as soon as the line is free. Returns how many wait.
-    internal int Send(string message)
+    internal int Send(string entry)
     {
-        _toSend.Enqueue(message);
-        ModLog.Verbose($"SocketLink.Send: {_name}, length={message.Length}, waiting={_toSend.Count}");
+        _toSend.Enqueue(entry);
+        ModLog.Verbose($"SocketLink.Send: {_name}, length={entry.Length}, waiting={_toSend.Count}");
         return _toSend.Count;
     }
 
@@ -95,11 +93,6 @@ internal sealed class SocketLink
                 Write();
                 Read();
             }
-        }
-        catch (AggregateException ex)
-        {
-            Fail(ex.GetBaseException());
-            ModLog.Verbose($"SocketLink.Tick: a background step failed - {ex.GetType().FullName}: {ex.Message}");
         }
         catch (WebSocketException ex) // the line went away between two frames
         {
@@ -123,13 +116,20 @@ internal sealed class SocketLink
 
     private void FinishOpening()
     {
-        bool finished = State == ConnectionState.Opening && _opening.IsCompleted;
-        if (finished)
+        bool finished = State == ConnectionState.Opening && _opening.IsOver;
+        if (finished && _opening.Problem != null)
         {
-            _opening.Wait(); // finished already: this only throws what went wrong
+            Fail(_opening.Problem);
+        }
+        else if (finished)
+        {
             State = ConnectionState.Open;
-            _reading = _socket.ReceiveAsync(_buffer, CancellationToken.None);
+            _reading = Receive();
             ModLog.State(_name, "opening", "open", $"waiting to be sent {_toSend.Count}");
+        }
+        else
+        {
+            // it is open already, or still on its way
         }
 
         if (RuleLog.IsOn())
@@ -141,16 +141,20 @@ internal sealed class SocketLink
 
     private void Write()
     {
-        bool free = _writing == null || _writing.IsCompleted;
-        if (free && _writing != null)
+        bool free = _writing == null || _writing.IsOver;
+        if (free && _writing?.Problem != null)
         {
-            _writing.Wait();
+            Fail(_writing.Problem);
         }
-
-        if (free && _toSend.Count > 0)
+        else if (free && _toSend.Count > 0)
         {
             var bytes = new ArraySegment<byte>(Encoding.UTF8.GetBytes(_toSend.Dequeue()));
-            _writing = _socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+            _writing = BackgroundTasks.Follow(_socket.SendAsync(bytes, WebSocketMessageType.Text, true,
+                CancellationToken.None));
+        }
+        else
+        {
+            // the message before is still on its way, or there is none
         }
 
         if (RuleLog.IsOn())
@@ -163,19 +167,16 @@ internal sealed class SocketLink
     private void Read()
     {
         int reads = 0;
-        while (State == ConnectionState.Open && reads < MostReadsPerFrame && _reading.IsCompleted)
+        while (State == ConnectionState.Open && reads < MostReadsPerFrame && _reading.IsOver)
         {
-            WebSocketReceiveResult part = _reading.Result;
             reads++;
-            _message.Write(_buffer.Array, 0, part.Count);
-            if (part.MessageType == WebSocketMessageType.Close || _message.Length > MostBytes)
+            if (_reading.Problem != null)
             {
-                Fail(new IOException($"the service ended it: {part.CloseStatusDescription}"));
+                Fail(_reading.Problem);
             }
             else
             {
-                Finish(part.EndOfMessage);
-                _reading = _socket.ReceiveAsync(_buffer, CancellationToken.None);
+                Take(_reading.Answer);
             }
         }
 
@@ -183,6 +184,38 @@ internal sealed class SocketLink
         {
             ModLog.Every("SocketLink.Read", RuleLog.DetailSeconds, $"SocketLink.Read: {_name}, reads={reads}");
         }
+    }
+
+    private void Take(WebSocketReceiveResult part)
+    {
+        _message.Write(_buffer.Array, 0, part.Count);
+        if (part.MessageType == WebSocketMessageType.Close || _message.Length > MostBytes)
+        {
+            Fail(new IOException($"the service ended it: {part.CloseStatusDescription}"));
+        }
+        else
+        {
+            Finish(part.EndOfMessage);
+            _reading = Receive();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SocketLink.Take", RuleLog.DetailSeconds, $"SocketLink.Take: {_name}, {part.Count} bytes");
+        }
+    }
+
+    private BackgroundWork<WebSocketReceiveResult> Receive()
+    {
+        var work = new BackgroundWork<WebSocketReceiveResult>(
+            _socket.ReceiveAsync(_buffer, CancellationToken.None));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SocketLink.Receive", RuleLog.DetailSeconds,
+                $"SocketLink.Receive: {_name}, there at once={work.IsOver}");
+        }
+
+        return work;
     }
 
     private void Finish(bool complete)

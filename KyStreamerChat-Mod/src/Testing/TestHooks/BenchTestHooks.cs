@@ -18,6 +18,7 @@ internal static class BenchTestHooks
     private const int MostFrames = 200000;
     private const double Thousand = 1000d;
     private const double Low = 0.99d;
+    private const int Viewers = 40, EverySecond = 2;
 
     // words and emotes everybody has (7TV): some of them move
     private static readonly string[] Texts =
@@ -102,8 +103,8 @@ internal static class BenchTestHooks
             _nextAt += 1d / perSecond;
             _number++;
             TwitchFeature.Instance.Handle(
-                $"@display-name=Viewer{_number % 40};id=bench{_number};user-id={_number % 40};subscriber=" +
-                $"{_number % 2} :v!v@v PRIVMSG #lab :{Texts[_number % Texts.Length]}");
+                $"@display-name=Viewer{_number % Viewers};id=bench{_number};user-id={_number % Viewers};subscriber=" +
+                $"{_number % EverySecond} :v!v@v PRIVMSG #lab :{Texts[_number % Texts.Length]}");
         }
     }
 }

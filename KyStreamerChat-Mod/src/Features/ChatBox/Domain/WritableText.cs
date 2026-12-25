@@ -30,7 +30,8 @@ internal sealed class WritableText
     {
         var kept = new StringBuilder(text.Length);
         bool gap = false;
-        for (int i = 0; i < text.Length; i++)
+        int i = 0;
+        while (i < text.Length)
         {
             int length = char.IsSurrogatePair(text, i) ? 2 : 1;
             bool draws = Draws(text, i, length);
@@ -41,7 +42,7 @@ internal sealed class WritableText
             }
 
             gap = !draws || doubled;
-            i += length - 1;
+            i += length;
         }
 
         if (RuleLog.IsOn())

@@ -11,6 +11,7 @@ namespace KyStreamerChat.Core.Gif;
 /// </summary>
 internal sealed class GifFrames
 {
+    private const int Pair = 2;
     private readonly List<GifFrame> _kept = new();
     private readonly int _most;
     private int _seen;
@@ -56,14 +57,14 @@ internal sealed class GifFrames
     {
         for (int i = _kept.Count - 1; i > 0; i--)
         {
-            if (i % 2 == 1)
+            if (i % Pair != 0)
             {
                 _kept[i - 1].Seconds += _kept[i].Seconds;
                 _kept.RemoveAt(i);
             }
         }
 
-        _step *= 2;
+        _step *= Pair;
         RuleLog.Verbose($"GifFrames.ThinOut: every {_step}. picture is kept, now {_kept.Count}");
     }
 }

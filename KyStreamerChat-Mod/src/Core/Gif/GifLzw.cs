@@ -17,6 +17,20 @@ internal sealed class GifLzw
     private readonly int[] _before = new int[MostCodes]; // the code this one continues
     private readonly byte[] _last = new byte[MostCodes]; // the pixel it adds
     private readonly byte[] _turned = new byte[MostCodes + 1]; // a run of pixels comes out back to front
+    private int _at;
+    private int _bits;
+    private int _clear;
+    private int _codeSize;
+    private byte _first;
+    private int _held;
+    private int _heldBits;
+    private int _next;
+    private byte[] _packed;
+    private int _previous;
+    private byte[] _result;
+    private int _written;
+
+    private int End => _clear + 1;
 
     /// Returns one colour number per pixel; pixels a broken picture does not have stay 0.
     internal byte[] Unpack(byte[] packed, int codeSize, int pixels)
@@ -26,74 +40,119 @@ internal sealed class GifLzw
             throw new FormatException($"broken GIF: code size {codeSize}");
         }
 
-        byte[] result = new byte[pixels];
-        int clear = 1 << codeSize, end = clear + 1;
-        int next = end + 1, bits = codeSize + 1, previous = None, first = 0;
-        int written = 0, at = 0, held = 0, heldBits = 0;
-        for (int i = 0; i < clear; i++)
+        (_packed, _codeSize, _result) = (packed, codeSize, new byte[pixels]);
+        (_at, _held, _heldBits, _written, _first) = (0, 0, 0, 0, 0);
+        _clear = 1 << codeSize;
+        for (int i = 0; i < _clear; i++)
         {
             _last[i] = (byte)i;
         }
 
-        while (written < pixels)
+        StartOver();
+        for (int code = NextCode(); code != None; code = NextCode())
         {
-            while (heldBits < bits && at < packed.Length)
+            if (code == _clear)
             {
-                held |= packed[at++] << heldBits;
-                heldBits += BitsPerByte;
+                StartOver();
             }
-
-            int code = held & ((1 << bits) - 1);
-            bool usable = heldBits >= bits && code != end && (code <= next || code == clear);
-            if (!usable || (previous == None && code > end))
+            else
             {
-                break; // the end, or a picture that is cut off
+                Write(code);
             }
-
-            held >>= bits;
-            heldBits -= bits;
-            if (code == clear)
-            {
-                next = end + 1;
-                bits = codeSize + 1;
-                previous = None;
-                continue;
-            }
-
-            int count = 0, walk = code;
-            if (code == next)
-            {
-                _turned[count++] = (byte)first; // the code that is only being made: the run before plus its first pixel
-                walk = previous;
-            }
-
-            for (; walk > end; walk = _before[walk])
-            {
-                _turned[count++] = _last[walk];
-            }
-
-            first = _last[walk];
-            _turned[count++] = (byte)first;
-            while (count > 0 && written < pixels)
-            {
-                result[written++] = _turned[--count];
-            }
-
-            if (previous != None && next < MostCodes)
-            {
-                _before[next] = previous;
-                _last[next++] = (byte)first;
-                bits += next == 1 << bits && bits < MostBits ? 1 : 0;
-            }
-
-            previous = code;
         }
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GifLzw.Unpack", RuleLog.DetailSeconds, $"GifLzw.Unpack: {written} of {pixels} pixels");
+            RuleLog.Every("GifLzw.Unpack", RuleLog.DetailSeconds, $"GifLzw.Unpack: {_written} of {pixels} pixels");
         }
 
-        return result;
+        return _result;
+    }
+
+    // forgets all codes but the plain pixels
+    private void StartOver()
+    {
+        _next = End + 1;
+        _bits = _codeSize + 1;
+        _previous = None;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GifLzw.StartOver", RuleLog.DetailSeconds, $"GifLzw.StartOver: at {_at}, {_bits} bits");
+        }
+    }
+
+    // None at the end, and when the picture is cut off or broken
+    private int NextCode()
+    {
+        while (_heldBits < _bits && _at < _packed.Length)
+        {
+            _held |= _packed[_at++] << _heldBits;
+            _heldBits += BitsPerByte;
+        }
+
+        int code = _held & ((1 << _bits) - 1);
+        bool there = _written < _result.Length && _heldBits >= _bits && code != End;
+        int highest = _previous == None ? _clear : _next; // a run has to start with a plain pixel
+        if (there && code <= highest)
+        {
+            _held >>= _bits;
+            _heldBits -= _bits;
+        }
+        else
+        {
+            code = None;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GifLzw.NextCode", RuleLog.DetailSeconds, $"GifLzw.NextCode: {code}, {_heldBits} bits left");
+        }
+
+        return code;
+    }
+
+    private void Write(int code)
+    {
+        int count = 0, walk = code;
+        if (code == _next)
+        {
+            _turned[count++] = _first; // the code that is only being made: the run before plus its first pixel
+            walk = _previous;
+        }
+
+        for (; walk > End; walk = _before[walk])
+        {
+            _turned[count++] = _last[walk];
+        }
+
+        _first = _last[walk];
+        _turned[count++] = _first;
+        while (count > 0 && _written < _result.Length)
+        {
+            _result[_written++] = _turned[--count];
+        }
+
+        Remember();
+        _previous = code;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GifLzw.Write", RuleLog.DetailSeconds, $"GifLzw.Write: {code}, now {_written} pixels");
+        }
+    }
+
+    // the run before plus the first pixel of this one is a new code
+    private void Remember()
+    {
+        if (_previous != None && _next < MostCodes)
+        {
+            _before[_next] = _previous;
+            _last[_next++] = _first;
+            _bits += _next == 1 << _bits && _bits < MostBits ? 1 : 0;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GifLzw.Remember", RuleLog.DetailSeconds, $"GifLzw.Remember: next={_next}, {_bits} bits");
+        }
     }
 }

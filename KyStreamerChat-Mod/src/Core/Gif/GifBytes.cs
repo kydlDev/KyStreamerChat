@@ -70,10 +70,13 @@ internal sealed class GifBytes
 
         // the pieces are put together in one go: an emote has a hundred pictures, and each has dozens of pieces
         byte[] all = new byte[total];
-        for (int from = start, to = 0; to < total; from += _bytes[from] + 1)
+        int to = 0;
+        while (to < total)
         {
-            Array.Copy(_bytes, from + 1, all, to, _bytes[from]);
-            to += _bytes[from];
+            int length = _bytes[start];
+            Array.Copy(_bytes, start + 1, all, to, length);
+            start += length + 1;
+            to += length;
         }
 
         if (RuleLog.IsOn())

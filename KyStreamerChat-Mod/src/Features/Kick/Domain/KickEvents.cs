@@ -1,6 +1,7 @@
 // KickEvents.cs - turns a message of Kick's open line into what the mod does with it.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -19,7 +20,37 @@ internal static class KickEvents
     private const string Start = "App\\Events\\";
 
     // Kick writes its own emotes into the text: [emote:37226:KEKW]
-    private static readonly Regex Emote = new(@"\[emote:(\d{1,12}):([^\]\s]{1,60})\]", RegexOptions.CultureInvariant);
+    private static readonly Regex Emote = new(@"\[emote:(?<id>\d{1,12}):(?<word>[^\]\s]{1,60})\" +
+        @"]", RegexOptions.CultureInvariant);
+
+    // by name: what is made of the line and the contents in it
+    private static readonly Dictionary<string, Func<JsonValue, JsonValue, ChatEvent>> Readers = new()
+    {
+        { "ChatMessageEvent", (_, data) => new ChatEvent { Kind = ChatEventKind.Message, Message = Message(data) } },
+        {
+            "SubscriptionEvent",
+            (_, data) => Support(SupportKind.Subscribed, data["username"], data["months"], JsonValue.None)
+        },
+        {
+            "GiftedSubscriptionsEvent",
+            (_, data) => Support(SupportKind.Gifted, data["gifter_username"], data["gifted_total"],
+                data["correlation_id"])
+        },
+        { "KicksGifted", (_, data) => Kicks(data) },
+        {
+            "StreamHostEvent",
+            (_, data) => Support(SupportKind.Raid, data["host_username"], data["number_viewers"], JsonValue.None)
+        },
+        { "MessageDeletedEvent", (_, data) => About(ChatEventKind.MessageDeleted, data["message"]["id"].Text) },
+        { "UserBannedEvent", (_, data) => About(ChatEventKind.UserCleared, data["user"]["id"].Text) },
+        { "ChatroomClearEvent", (_, _) => About(ChatEventKind.ChatCleared, "") },
+        {
+            "pusher_internal:subscription_succeeded",
+            (line, _) => About(ChatEventKind.Joined, line["channel"].Text)
+        },
+        { "pusher:ping", (_, _) => About(ChatEventKind.Ping, "") },
+        { "pusher:error", (line, _) => About(ChatEventKind.Reconnect, line["data"].Text) }
+    };
 
     internal static ChatEvent From(JsonValue line)
     {
@@ -28,23 +59,10 @@ internal static class KickEvents
         bool ofService = name.StartsWith("pusher", StringComparison.Ordinal);
         bool packed = !ofService && line["data"].Text.Length > 0;
         JsonValue data = packed ? JsonReader.Read(line["data"].Text) : line["data"];
-        ChatEvent result = (known ? name.Substring(Start.Length) : name) switch
-        {
-            "ChatMessageEvent" => new ChatEvent { Kind = ChatEventKind.Message, Message = Message(data) },
-            "SubscriptionEvent" => Support(SupportKind.Subscribed, data["username"], data["months"], JsonValue.None),
-            "GiftedSubscriptionsEvent" => Support(SupportKind.Gifted, data["gifter_username"], data["gifted_total"],
-                data["correlation_id"]),
-            "KicksGifted" => Kicks(data),
-            "StreamHostEvent" => Support(SupportKind.Raid, data["host_username"], data["number_viewer" +
-                "s"], JsonValue.None),
-            "MessageDeletedEvent" => About(ChatEventKind.MessageDeleted, data["message"]["id"].Text),
-            "UserBannedEvent" => About(ChatEventKind.UserCleared, data["user"]["id"].Text),
-            "ChatroomClearEvent" => About(ChatEventKind.ChatCleared, ""),
-            "pusher_internal:subscription_succeeded" => About(ChatEventKind.Joined, line["channel"].Text),
-            "pusher:ping" => About(ChatEventKind.Ping, ""),
-            "pusher:error" => About(ChatEventKind.Reconnect, line["data"].Text),
-            _ => About(ChatEventKind.Other, name)
-        };
+        string kind = known ? name.Substring(Start.Length) : name;
+        ChatEvent result = Readers.TryGetValue(kind, out Func<JsonValue, JsonValue, ChatEvent> reader)
+            ? reader(line, data)
+            : About(ChatEventKind.Other, name);
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KickEvents.From", RuleLog.StatusSeconds, $"KickEvents.From: {name} is {result.Kind}");
@@ -108,7 +126,7 @@ internal static class KickEvents
             UserId = data["sender"]["id"].Text,
             Author = data["sender"]["username"].Text,
             Colour = data["sender"]["identity"]["color"].Text,
-            Text = Emote.Replace(content, " $2 ").Trim(),
+            Text = Emote.Replace(content, " ${word} ").Trim(),
             IsModerator = badges.Contains("moderator"),
             IsSubscriber = badges.Contains("subscriber") || badges.Contains("founder"),
             IsBot = badges.Contains("bot"),
@@ -122,7 +140,7 @@ internal static class KickEvents
 
         foreach (GroupCollection found in Emote.Matches(content).Cast<Match>().Select(m => m.Groups))
         {
-            message.Emotes[found[2].Value] = $"https://files.kick.com/emotes/{found[1].Value}/fullsize";
+            message.Emotes[found["word"].Value] = $"https://files.kick.com/emotes/{found["id"].Value}/fullsize";
         }
 
         if (RuleLog.IsOn())

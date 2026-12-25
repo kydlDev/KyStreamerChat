@@ -37,6 +37,10 @@ internal sealed class DeferredLog
         {
             _waiting.Enqueue(entry);
         }
+        else
+        {
+            // too many wait already: a lost debug line is better than memory that only grows
+        }
     }
 
     /// Writes the waiting lines (call it on the game thread). Returns how many were written.
