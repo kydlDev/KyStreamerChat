@@ -27,6 +27,7 @@ internal sealed class IrcMessage
             RuleLog.Every("IrcMessage.Tag", RuleLog.DetailSeconds,
                 $"IrcMessage.Tag: {name}={found}");
         }
+
         return found;
     }
 }

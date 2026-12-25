@@ -97,7 +97,7 @@ internal static class YouTubeSupport
         if (RuleLog.IsOn())
         {
             RuleLog.Every("YouTubeSupport.Raid", RuleLog.StatusSeconds, $"YouTubeSupport.Raid: '{name}', " +
-                $"comes={comes}");
+                                                                        $"comes={comes}");
         }
 
         return comes

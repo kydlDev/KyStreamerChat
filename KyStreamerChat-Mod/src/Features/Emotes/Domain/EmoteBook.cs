@@ -65,7 +65,7 @@ internal sealed class EmoteBook
 
         Changed();
         RuleLog.Verbose($"EmoteBook.Apply: {change.Service} of {owner}, {old?.Name ?? "<none>"} -> " +
-            $"{now?.Name ?? "<none>"}");
+                        $"{now?.Name ?? "<none>"}");
         return shelf.Count;
     }
 
@@ -101,7 +101,7 @@ internal sealed class EmoteBook
         if (RuleLog.IsOn())
         {
             RuleLog.Every("EmoteBook.Find", RuleLog.StatusSeconds, $"EmoteBook.Find: {word} is " +
-                $"{emote?.Id ?? "<none>"}");
+                                                                   $"{emote?.Id ?? "<none>"}");
         }
 
         return emote;

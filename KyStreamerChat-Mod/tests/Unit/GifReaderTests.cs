@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Core.Gif;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

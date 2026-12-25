@@ -5,7 +5,6 @@ using System.Text;
 using KyStreamerChat.Core.Json;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.YouTube.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -21,11 +20,11 @@ public class YouTubeTests
     }
 
     private static YouTubeAnswer Chat(string actions, string next = @"{""timedContinuationData"":{""timeoutMs"":2500" +
-        @",""continuation"":""T2""}}")
+                                                                    @",""continuation"":""T2""}}")
     {
         return YouTubeChat.Read(Bytes(
             $@"{{""continuationContents"":{{""liveChatContinuation"":{{""continuations"":[{next}],""actions"":" +
-                $@"[{actions}]}}}}}}"));
+            $@"[{actions}]}}}}}}"));
     }
 
     [TestCase("MyChannel", "@MyChannel")]
@@ -45,10 +44,10 @@ public class YouTubeTests
     public void Addresses_LeadToTheLiveStreamAndItsChat()
     {
         Assert.That(YouTubeChannel.LiveAddress("@Name"), Is.EqualTo("https://www.youtube.com/@Name/live"));
-        Assert.That(YouTubeChannel.LiveAddress(ChannelId), Is.EqualTo($"https://www.youtube.com/channel/{ChannelId}/l" +
-            $"ive"));
+        Assert.That(YouTubeChannel.LiveAddress(ChannelId), Is.EqualTo($"https://www.youtube.com/channel/{ChannelId}" +
+                                                                      $"/live"));
         Assert.That(YouTubeChannel.ChatAddress("abc"), Is.EqualTo("https://www.youtube.com/live_chat?v=abc&is_popout=" +
-            "1"));
+                                                                  "1"));
         JsonValue question = JsonReader.Read(YouTubeChannel.Question("T1", "2.1"));
         Assert.That(question["continuation"].Text + question["context"]["client"]["clientVersio" +
             "n"].Text, Is.EqualTo("T12.1"));
@@ -58,19 +57,19 @@ public class YouTubeTests
     public void LivePage_TellsTheVideo_OnlyWhileTheChannelIsLive()
     {
         string page = $@"<link rel=""canonical"" href=""https://www.youtube.com/watch?v=abc-DEF_123""> " +
-            $@"""channelId"":""{ChannelId}""";
+                      $@"""channelId"":""{ChannelId}""";
         YouTubeAnswer live = YouTubePages.Live(Bytes(page));
         Assert.That(live.Video, Is.EqualTo("abc-DEF_123"));
         Assert.That(live.ChannelId, Is.EqualTo(ChannelId));
         Assert.That(YouTubePages.Live(Bytes(@"<link rel=""canonical"" " +
-            @"href=""https://www.youtube.com/@Name"">")).Video, Is.Empty);
+                                            @"href=""https://www.youtube.com/@Name"">")).Video, Is.Empty);
     }
 
     [Test]
     public void ChatPage_LeadsToAllMessages_NotOnlyTheTopOnes()
     {
         const string page = @"<script>""INNERTUBE_CLIENT_VERSION"":""2.2026.1""; window[""ytInitialData""] = " +
-            @"{""contents"":{""liveChatRenderer"":{
+                            @"{""contents"":{""liveChatRenderer"":{
             ""continuations"":[{""invalidationContinuationData"":{""continuation"":""TOP""}}],
             ""header"":{""liveChatHeaderRenderer"":{""viewSelector"":{""sortFilterSubMenuRenderer"":{""subMenuItems"":[
               {""continuation"":{""reloadContinuationData"":{""continuation"":""TOP""}}},
@@ -78,7 +77,8 @@ public class YouTubeTests
         YouTubeAnswer chat = YouTubePages.Chat(Bytes(page));
         Assert.That(chat.Token + chat.Version, Is.EqualTo("ALL2.2026.1"));
         const string plain = @"ytInitialData = " +
-            @"{""contents"":{""liveChatRenderer"":{""continuations"":[{""a"":{""continuation"":""ONE""}}]}}};";
+                             @"{""contents"":{""liveChatRenderer"":{""continuations"":[{""a"":{""continuation"":""ON" +
+                             @"E""}}]}}};";
         Assert.That(YouTubePages.Chat(Bytes(plain)).Token, Is.EqualTo("ONE"));
         Assert.That(YouTubePages.Chat(Bytes("update your browser")).Token, Is.Empty);
     }
@@ -108,7 +108,7 @@ public class YouTubeTests
     public void AnEmojiMadeOfParts_IsWrittenWithItsName()
     {
         YouTubeAnswer answer = Chat(@"{""addChatItemAction"":{""item"":{""liveChatTextMessageRenderer"":{""i" +
-            @"d"":""m"",""message"":{""runs"":[
+                                    @"d"":""m"",""message"":{""runs"":[
             {""emoji"":{""emojiId"":""\u2764\u200d\ud83d\udd25"",""shortcuts"":["":heart_on_fire:""],
                 ""image"":{""thumbnails"":[{""url"":""u""}]}}}]}}}}}");
         Assert.That(answer.Events.Single().Message.Text, Is.EqualTo(":heart_on_fire:"));
@@ -130,7 +130,7 @@ public class YouTubeTests
         const string start = @"{""addChatItemAction"":{""item"":{""liveChatMembershipItemRenderer"":{""id"":""m"",";
         const string name = @"""authorName"":{""simpleText"":""@Ann""}";
         ChatMessage message = Chat(start + name + @",""message"":{""runs"":[{""text"":""a " +
-            @"year!""}]}}}}}").Events.Single().Message;
+                                   @"year!""}]}}}}}").Events.Single().Message;
         Assert.That(new[] { message.Author, message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
         ChatMessage quiet = Chat(start + name + "}}}}").Events.Single().Message;
         Assert.That($"{quiet.Support} {quiet.SupportCount}", Is.EqualTo("Subscribed 0"), "new, and writes nothing");
@@ -157,18 +157,18 @@ public class YouTubeTests
     }
 
     [TestCase(@"""liveChatPaidStickerRenderer"":{""authorName"":{""simpleText"":""@Ann""},""purchaseAmountText"":{""s" +
-        @"impleText"":""$2.00""}}",
+              @"impleText"":""$2.00""}}",
         "Ann Money $2.00")]
     [TestCase(@"""liveChatMembershipItemRenderer"":{""authorName"":{""simpleText"":""@Ann""},
         ""headerPrimaryText"":{""runs"":[{""text"":""Member for ""},{""text"":""10""},
         {""text"":"" months""}]}}", "Ann Subscribed 10")]
     [TestCase(@"""liveChatSponsorshipsGiftPurchaseAnnouncementRenderer"":{""id"":""g"",""header"":{""liveChatSponsors" +
-        @"hipsHeaderRenderer"":{
+              @"hipsHeaderRenderer"":{
         ""authorName"":{""simpleText"":""@Ann""},""primaryText"":{""runs"":[{""text"":""Sent ""},{""text"":""20""},
         {""text"":"" ""},
         {""text"":""5 Lives""},{""text"":"" gift memberships""}]}}}}", "Ann Gifted 20")]
     [TestCase(@"""giftMessageViewModel"":{""text"":{""content"":""sent Treat""},""authorName"":{""content"":""@Ann " +
-        @"""}}", "Ann Item sent Treat")]
+              @"""}}", "Ann Item sent Treat")]
     public void WhatAViewerDoesForTheStreamer_IsAMessage(string item, string expected)
     {
         ChatMessage message = Chat(@"{""addChatItemAction"":{""item"":{" + item + "}}}").Events.Single().Message;
@@ -179,7 +179,7 @@ public class YouTubeTests
     private static YouTubeAnswer Banner(string runs)
     {
         return Chat(@"{""addBannerToLiveChatCommand"":{""bannerRenderer"":{""liveChatBannerRenderer"":{""actionI" +
-            @"d"":""b1"",""contents"":{
+                    @"d"":""b1"",""contents"":{
             ""liveChatBannerRedirectRenderer"":{""bannerMessage"":{""runs"":[" + runs + "]}}}}}}}");
     }
 
@@ -190,7 +190,7 @@ public class YouTubeTests
             .Events.Single().Message;
         Assert.That($"{raid.Author} {raid.Support} {raid.Id}", Is.EqualTo("Ann Raid raid b1@Ann"));
         Assert.That(Banner(@"{""text"":""People are going to watch something from " +
-            @"""},{""text"":""@Ann""}").Events, Is.Empty,
+                           @"""},{""text"":""@Ann""}").Events, Is.Empty,
             "this channel sends its own viewers away");
     }
 
@@ -198,7 +198,7 @@ public class YouTubeTests
     public void EverybodyWhoGotAMembership_IsNotShown()
     {
         const string got = @"{""addChatItemAction"":{""item"":{""liveChatSponsorshipsGiftRedemptionAnnouncementRender" +
-            @"er"":{""id"":""r""}}}}";
+                           @"er"":{""id"":""r""}}}}";
         Assert.That(Chat(got).Events, Is.Empty);
     }
 
@@ -206,7 +206,7 @@ public class YouTubeTests
     public void Removals_AreFound_AndEverythingElseIsLeftOut()
     {
         YouTubeAnswer answer = Chat(@"{""removeChatItemAction"":{""targetItemId"":""m1""}},{""removeChatItemByAuthorA" +
-            @"ction"":{""externalChannelId"":""UCa""}},
+                                    @"ction"":{""externalChannelId"":""UCa""}},
             {""addBannerToLiveChatCommand"":{}},
                 {""addChatItemAction"":{""item"":{""liveChatPlaceholderItemRenderer"":{""id"":""p""}}}}");
         Assert.That(answer.Events.Select(e => $"{e.Kind} {e.Subject}"),

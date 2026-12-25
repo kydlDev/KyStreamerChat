@@ -65,8 +65,9 @@ internal sealed class ChatBoxFeature : IFeature
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.IsEnabled", RuleLog.DetailSeconds, $"ChatBoxFeature.IsEnabled: returns " +
-                $"{enabled}");
+                                                                            $"{enabled}");
         }
+
         return enabled;
     }
 
@@ -112,6 +113,7 @@ internal sealed class ChatBoxFeature : IFeature
             ModLog.Every("ChatBoxFeature.AfterGameChat", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.AfterGameChat: running={_running}, shown={shown}, {Plan}");
         }
+
         return shown;
     }
 
@@ -163,6 +165,7 @@ internal sealed class ChatBoxFeature : IFeature
                 $"ChatBoxFeature.Show: visible={visible}, set={set}, alpha={alpha:0.00}, age={age:0.0} s, " +
                 $"hudHidden={hudHidden}");
         }
+
         return visible;
     }
 
@@ -198,6 +201,7 @@ internal sealed class ChatBoxFeature : IFeature
             ModLog.Every("ChatBoxFeature.Refresh", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.Refresh: changed={changed}, state={_shownState}, length={text.Length}");
         }
+
         return changed;
     }
 
@@ -307,6 +311,7 @@ internal sealed class ChatBoxFeature : IFeature
                 $"ChatBoxFeature.Wishes: width={wishes.WidthPercent} %, height={wishes.HeightPercent} %, " +
                 $"right={wishes.MoveRight}, up={wishes.MoveUp}");
         }
+
         return wishes;
     }
 }

@@ -1,5 +1,6 @@
 // KickEvents.cs - turns a message of Kick's open line into what the mod does with it.
 
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -23,8 +24,8 @@ internal static class KickEvents
     internal static ChatEvent From(JsonValue line)
     {
         string name = line["event"].Text;
-        bool known = name.StartsWith(Start, System.StringComparison.Ordinal);
-        bool ofService = name.StartsWith("pusher", System.StringComparison.Ordinal);
+        bool known = name.StartsWith(Start, StringComparison.Ordinal);
+        bool ofService = name.StartsWith("pusher", StringComparison.Ordinal);
         bool packed = !ofService && line["data"].Text.Length > 0;
         JsonValue data = packed ? JsonReader.Read(line["data"].Text) : line["data"];
         ChatEvent result = (known ? name.Substring(Start.Length) : name) switch

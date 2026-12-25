@@ -2,7 +2,6 @@
 
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 
 namespace KyStreamerChat.Integrations.Harmony;

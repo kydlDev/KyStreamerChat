@@ -132,7 +132,7 @@ public class ChatLogTests
     [Test]
     public void Lines_MarkAMessageForTheStreamer()
     {
-        ChatMessage message = Message("hi", ChatPlatform.Twitch);
+        ChatMessage message = Message("hi");
         message.IsForStreamer = true;
         ChatLog log = new();
         log.Add(message);
@@ -143,7 +143,7 @@ public class ChatLogTests
     [TestCase("hi", "gifted 5:</link> hi")]
     public void Lines_SayWhatAViewerDidForTheStreamer(string text, string end)
     {
-        ChatMessage message = Message(text, ChatPlatform.Twitch);
+        ChatMessage message = Message(text);
         message.Support = SupportKind.Gifted;
         message.IsForStreamer = true;
         ChatLog log = new();

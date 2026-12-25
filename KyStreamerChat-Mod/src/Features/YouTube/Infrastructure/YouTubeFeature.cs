@@ -29,7 +29,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
     // the chat page only answers when it is told a browser version it can work with; the mod's own name stays in it
     private static readonly string Agent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 " +
-            "Safari/537.36 " +
+        "Safari/537.36 " +
         WebQuestion.OwnName;
 
     private readonly RetryDelay _retry = new();

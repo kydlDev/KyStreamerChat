@@ -82,7 +82,7 @@ internal sealed class EmotePictures
         if (RuleLog.IsOn())
         {
             ModLog.Every("EmotePictures.Icon", RuleLog.StatusSeconds, $"EmotePictures.Icon: {key}, " +
-                $"{picture.Place.Number}");
+                                                                      $"{picture.Place.Number}");
         }
 
         return picture.Place;

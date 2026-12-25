@@ -53,7 +53,7 @@ internal static class YouTubePages
             Token = all.Length > 0 ? all : YouTubeChat.Next(chat).Token
         };
         RuleLog.Verbose($"YouTubePages.Chat: length={text.Length}, version={answer.Version}, all " +
-            $"messages={all.Length > 0}");
+                        $"messages={all.Length > 0}");
         return answer;
     }
 

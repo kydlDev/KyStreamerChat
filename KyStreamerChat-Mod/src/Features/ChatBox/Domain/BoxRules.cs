@@ -35,6 +35,7 @@ internal static class BoxRules
             RuleLog.Every("BoxRules.Place", RuleLog.DetailSeconds,
                 $"BoxRules.Place: {box} - game chat {game}, screen {screen}, above={above}");
         }
+
         return box;
     }
 
@@ -45,6 +46,7 @@ internal static class BoxRules
         {
             RuleLog.Every("BoxRules.Inside", RuleLog.DetailSeconds, $"BoxRules.Inside: {value:0} -> {inside:0}");
         }
+
         return inside;
     }
 }

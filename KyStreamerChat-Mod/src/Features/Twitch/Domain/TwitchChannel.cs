@@ -27,6 +27,7 @@ internal static class TwitchChannel
             RuleLog.Every("TwitchChannel.Name", RuleLog.StatusSeconds,
                 $"TwitchChannel.Name: typed={typed}, name={name}, valid={valid}");
         }
+
         return valid ? name : "";
     }
 
@@ -38,6 +39,7 @@ internal static class TwitchChannel
             RuleLog.Every("TwitchChannel.IsAllowed", RuleLog.DetailSeconds,
                 $"TwitchChannel.IsAllowed: '{c}' returns {allowed}");
         }
+
         return allowed;
     }
 }

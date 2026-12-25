@@ -4,8 +4,9 @@ using System.Collections.Generic;
 
 namespace KyStreamerChat.Features.ChatBox.Domain;
 
-/// <summary>Which text the Status page shows for the chat of a platform: what works, or what the player can
-/// do.</summary>
+/// <summary>
+///     Which text the Status page shows for the chat of a platform: what works, or what the player can do.
+/// </summary>
 internal static class StatusText
 {
     internal const string NotLive = "the channel is not live";

@@ -1,12 +1,12 @@
 // ChatPropertyTests.cs - property tests (FsCheck): what must hold for anything a viewer or a service sends.
 
 using System;
+using FsCheck;
 using KyStreamerChat.Core.Json;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Kick.Domain;
 using KyStreamerChat.Features.Twitch.Domain;
 using KyStreamerChat.Tests.Common;
-using FsCheck;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -89,7 +89,7 @@ public class ChatPropertyTests
         Gen<string> lines = Props.TextFrom("@=;: /-,019ab!#", 80);
         Props.Check(Prop.ForAll(lines.ToArbitrary(), line =>
             TwitchEvents.From(IrcParser.Parse($"@emotes={line.Replace(' ', '_')} :a!a@a PRIVMSG #c " +
-                $":{line}")).Message != null &&
+                                              $":{line}")).Message != null &&
             TwitchEvents.From(IrcParser.Parse(line)) != null));
     }
 

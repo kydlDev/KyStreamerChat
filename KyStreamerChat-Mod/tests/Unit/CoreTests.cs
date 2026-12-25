@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using KyStreamerChat.Core;
 
 namespace KyStreamerChat.Tests.Unit;
@@ -154,8 +155,8 @@ public class CoreTests
     public void LeftTask_IsLookedAt()
     {
         Assert.That(LeftTasks.Leave(null), Is.False);
-        Assert.That(LeftTasks.Leave(System.Threading.Tasks.Task.CompletedTask), Is.False);
-        Assert.That(LeftTasks.Leave(new System.Threading.Tasks.TaskCompletionSource<int>().Task), Is.True);
+        Assert.That(LeftTasks.Leave(Task.CompletedTask), Is.False);
+        Assert.That(LeftTasks.Leave(new TaskCompletionSource<int>().Task), Is.True);
     }
 
     private static void OnAnotherThread(ThreadStart work)

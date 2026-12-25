@@ -6,8 +6,9 @@ using KyStreamerChat.Core.Json;
 
 namespace KyStreamerChat.Features.Emotes.Domain;
 
-/// <summary>Reads the live messages of 7TV and BTTV about emotes that come and go, and writes what asks for
-/// them.</summary>
+/// <summary>
+///     Reads the live messages of 7TV and BTTV about emotes that come and go, and writes what asks for them.
+/// </summary>
 internal static class EmoteChanges
 {
     internal const string SevenTvAddress = "wss://events.7tv.io/v3";
@@ -15,8 +16,8 @@ internal static class EmoteChanges
 
     internal static string SevenTvAsk(string setId)
     {
-        string ask = $"{{\"op\":35,\"d\":{{\"type\":\"emote_set.update\",\"condition\":{{\"object_id\":\"{setId}\"" +
-            $"}}}}}}";
+        string ask = $"{{\"op\":35,\"d\":{{\"type\":\"emote_set.update\",\"condition\":{{\"object_id\":\"{setId}" +
+                     $"\"}}}}}}";
         RuleLog.Verbose($"EmoteChanges.SevenTvAsk: returns {ask}");
         return ask;
     }
@@ -32,10 +33,8 @@ internal static class EmoteChanges
     {
         JsonValue body = message["d"]["type"].Text == "emote_set.update" ? message["d"]["body"] : JsonValue.None;
         string set = body["id"].Text;
-        List<EmoteChange> changes = body["pulled"].Items.Where(IsEmote).Select(p => new EmoteChange
-        {
-            Service = EmoteService.SevenTv, Source = set, Id = p["old_value"]["id"].Text
-        }).ToList();
+        var changes = body["pulled"].Items.Where(IsEmote).Select(p => p["old_value"]["id"].Text)
+            .Select(id => new EmoteChange { Service = EmoteService.SevenTv, Source = set, Id = id }).ToList();
         changes.AddRange(body["pushed"].Items.Concat(body["updated"].Items).Where(IsEmote)
             .Select(p => EmoteLists.SevenTvEmote(p["value"])).Where(e => e.Id.Length > 0 && e.Name.Length > 0)
             .Select(e => new EmoteChange { Service = EmoteService.SevenTv, Source = set, Id = e.Id, Added = e }));

@@ -18,7 +18,7 @@ internal static class EmoteLists
     /// BTTV: the global list is a plain list, a channel has its own emotes and shared ones.
     internal static List<ChatEmote> Bttv(JsonValue answer)
     {
-        List<ChatEmote> emotes = answer.Items.Concat(answer["channelEmotes"].Items).Concat(answer["sharedEmotes"].Items)
+        var emotes = answer.Items.Concat(answer["channelEmotes"].Items).Concat(answer["sharedEmotes"].Items)
             .Select(BttvEmote).Where(IsUsable).ToList();
         RuleLog.Verbose($"EmoteLists.Bttv: returns {emotes.Count}");
         return emotes;
@@ -49,7 +49,7 @@ internal static class EmoteLists
     internal static List<ChatEmote> SevenTv(JsonValue answer)
     {
         JsonValue set = answer["emote_set"].Members == null ? answer : answer["emote_set"];
-        List<ChatEmote> emotes = set["emotes"].Items.Select(SevenTvEmote).Where(IsUsable).ToList();
+        var emotes = set["emotes"].Items.Select(SevenTvEmote).Where(IsUsable).ToList();
         RuleLog.Verbose($"EmoteLists.SevenTv: returns {emotes.Count}, set={set["id"].Text}");
         return emotes;
     }
@@ -84,8 +84,8 @@ internal static class EmoteLists
     {
         var allowed = new HashSet<string>(answer["default_sets"].Items.Select(i => i.Text));
         IEnumerable<KeyValuePair<string, JsonValue>> sets = answer["set" +
-            "s"].Members ?? new Dictionary<string, JsonValue>();
-        List<ChatEmote> emotes = sets.Where(s => allowed.Count == 0 || allowed.Contains(s.Key))
+                                                                   "s"].Members ?? new Dictionary<string, JsonValue>();
+        var emotes = sets.Where(s => allowed.Count == 0 || allowed.Contains(s.Key))
             .SelectMany(s => s.Value["emoticons"].Items).Select(FfzEmote).Where(IsUsable).ToList();
         RuleLog.Verbose($"EmoteLists.Ffz: returns {emotes.Count}, default sets={allowed.Count}");
         return emotes;

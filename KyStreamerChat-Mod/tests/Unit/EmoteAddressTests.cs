@@ -4,7 +4,6 @@ using System;
 using System.Linq;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -28,7 +27,7 @@ internal class EmoteAddressTests
     public void EveryPlatform_HasAService()
     {
         Assert.That(Enum.GetValues(typeof(ChatPlatform)).Cast<ChatPlatform>().Select(p => EmoteAddresses.ServicesFor(p)
-            .Count),
+                .Count),
             Is.All.GreaterThan(0));
         Assert.That(EmoteAddresses.ServicesFor((ChatPlatform)99), Is.Empty);
     }
@@ -44,7 +43,7 @@ internal class EmoteAddressTests
             Assert.That(pixels[3], Is.Zero, "the corner is see-through");
             Assert.That(pixels[middle + 3], Is.EqualTo(255), "the middle is solid");
             Assert.That(Enumerable.Range(0, pixels.Length / 4).Select(i => (pixels[i * 4], pixels[i * 4 + 1]))
-                .Distinct().Count(),
+                    .Distinct().Count(),
                 Is.GreaterThan(2), "badge and letter differ");
         }
     }
@@ -53,7 +52,7 @@ internal class EmoteAddressTests
     public void TheIcons_DifferFromEachOther()
     {
         Assert.That(Enum.GetValues(typeof(ChatIcon)).Cast<ChatIcon>().Select(i => Convert.ToBase64String(
-            IconArt.Draw(i))),
+                IconArt.Draw(i))),
             Is.Unique);
     }
 }

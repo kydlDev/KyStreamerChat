@@ -2,7 +2,6 @@
 
 using System.Reflection;
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Infrastructure;
 using TMPro;
@@ -37,8 +36,8 @@ internal sealed class ChatBoxView
     private readonly RectTransform _box;
     private readonly Canvas _canvas;
     private readonly EmoteLayer _emotes;
-    private readonly RectTransform _gameText;
     private readonly Canvas _gameScale;
+    private readonly RectTransform _gameText;
     private readonly CanvasGroup _group;
     private readonly TMP_InputField _input;
     private readonly NameLayer _names;
@@ -155,6 +154,7 @@ internal sealed class ChatBoxView
         {
             ModLog.Every("ChatBoxView.SetText", RuleLog.StatusSeconds, $"ChatBoxView.SetText: length={text.Length}");
         }
+
         return _text.text == text;
     }
 
@@ -173,6 +173,7 @@ internal sealed class ChatBoxView
         {
             ModLog.Every("ChatBoxView.SetAlpha", RuleLog.DetailSeconds, $"ChatBoxView.SetAlpha: alpha={alpha:0.00}");
         }
+
         return _box.gameObject.activeSelf == visible;
     }
 
@@ -207,8 +208,9 @@ internal sealed class ChatBoxView
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
-                $"textSize={textSize}");
+                                                                     $"textSize={textSize}");
         }
+
         return place;
     }
 

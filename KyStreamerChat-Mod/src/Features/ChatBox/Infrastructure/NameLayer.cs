@@ -27,13 +27,13 @@ internal sealed class NameLayer
     private static readonly Color Gold = new(0.86f, 0.6f, 0.1f, 0f);
     private static readonly Color Purple = new(0.42f, 0.18f, 0.68f, 0f);
     private static readonly Color Orange = new(0.8f, 0.26f, 0.08f, 0f);
+    private readonly List<float> _lines = new();
 
     private readonly PlatePool _names;
     private readonly PlatePool _raids;
     private readonly PlatePool _strips;
     private readonly PlatePool _support;
     private readonly TextMeshProUGUI _text;
-    private readonly List<float> _lines = new();
 
     internal NameLayer(TextMeshProUGUI text)
     {

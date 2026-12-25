@@ -4,7 +4,6 @@ using System;
 using KyStreamerChat.Core.Json;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Kick.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -15,7 +14,7 @@ internal class KickTests
     private static ChatEvent Read(string name, string data)
     {
         string line = $@"{{""event"":""{name}"",""data"":""{data.Replace("\"", "\\\"")}"",""channel"":""chatrooms.1.v" +
-            $@"2""}}";
+                      $@"2""}}";
         return KickEvents.From(JsonReader.Read(line));
     }
 
@@ -51,9 +50,9 @@ internal class KickTests
     [TestCase(@"{}")]
     [TestCase(@"{""data"":{""connections"":[{""provider"":""other""}]}}")]
     [TestCase(@"{""data"":{""connections"":[{""provider"":""pusher"",""credentials"":{""app_key"":""a"",""cluste" +
-        @"r"":""evil.com/""}}]}}")]
+              @"r"":""evil.com/""}}]}}")]
     [TestCase(@"{""data"":{""connections"":[{""provider"":""pusher"",""credentials"":{""app_key"":"""",""cluste" +
-        @"r"":""eu""}}]}}")]
+              @"r"":""eu""}}]}}")]
     public void LineAddress_IsEmpty_WhenTheAnswerIsNoGood(string answer)
     {
         Assert.That(KickChannel.LineAddress(JsonReader.Read(answer)), Is.Empty);
@@ -62,7 +61,7 @@ internal class KickTests
     [Test]
     public void WhatIsSent_IsReadableJson()
     {
-        Guid visitor = Guid.NewGuid();
+        var visitor = Guid.NewGuid();
         JsonValue question = JsonReader.Read(KickChannel.ConnectionQuestion(visitor));
         Assert.That(question["client"]["id"].Text, Is.EqualTo(visitor.ToString()));
         Assert.That(question["capabilities"]["accepted_providers"].Items[0]["provider"].Text, Is.EqualTo("pusher"));
@@ -82,7 +81,7 @@ internal class KickTests
     {
         ChatEvent said = Read(@"App\\Events\\ChatMessageEvent",
             $@"{{""id"":""m"",""content"":""hi"",""sender"":{{""identity"":{{""badges"":[{{""type"":""{badge}""}}]" +
-                $@"}}}}}}");
+            $@"}}}}}}");
         Assert.That(said.Message.IsSubscriber, Is.EqualTo(expected));
         Assert.That(said.Message.IsBot, Is.EqualTo(badge == "bot"));
     }
@@ -91,11 +90,11 @@ internal class KickTests
         "Subscribed 2 ")]
     [TestCase("GiftedSubscriptionsEvent",
         @"{""correlation_id"":""g1"",""gifted_usernames"":[""B"",""C""],""gifter_username"":""Ann"",""gifted_total"":" +
-            @"20}",
+        @"20}",
         "Ann Gifted 20 g1")]
     [TestCase("KicksGifted",
         @"{""gift_transaction_id"":""k1"",""message"":""gg"",""sender"":{""id"":3,""username"":""Ann""},""gift"":{""a" +
-            @"mount"":1500}}",
+        @"mount"":1500}}",
         "Ann Kicks 1,500 k1")]
     public void WhatAViewerDoesForTheStreamer_IsAMessage(string name, string data, string expected)
     {
@@ -110,7 +109,7 @@ internal class KickTests
     {
         ChatMessage message = Read(@"App\\Events\\ChatMessageEvent",
             @"{""content"":""hi"",""type"":""celebration"",""metadata"":{""celebration"":{""total_months"":7}}" +
-                @"}").Message;
+            @"}").Message;
         Assert.That($"{message.Support} {message.SupportCount} {message.Text}", Is.EqualTo("Subscribed 7 hi"));
     }
 
@@ -133,7 +132,7 @@ internal class KickTests
     {
         ChatEvent said = Read(@"App\\Events\\ChatMessageEvent",
             @"{""id"":""m"",""content"":""hi"",""type"":""reply"",""metadata"":{""original_sender"":{""username"":""M" +
-                @"e""}}}");
+            @"e""}}}");
         Assert.That(said.Message.ReplyTo, Is.EqualTo("Me"));
     }
 
@@ -142,8 +141,8 @@ internal class KickTests
     {
         ChatEvent said = Read(@"App\\Events\\ChatMessageEvent",
             @"{""id"":""m1"",""content"":""hi[emote:37226:KEKW][emote:1:Two] " +
-                @"<3"",""sender"":{""id"":42,""username"":""Ann"",""identity"":{""color"":""#FF0000"",""badges"":[" +
-                    @"{""type"":""moderator""}]}}}");
+            @"<3"",""sender"":{""id"":42,""username"":""Ann"",""identity"":{""color"":""#FF0000"",""badges"":[" +
+            @"{""type"":""moderator""}]}}}");
         ChatMessage message = said.Message;
         using (Assert.EnterMultipleScope())
         {
@@ -159,7 +158,7 @@ internal class KickTests
     }
 
     [TestCase(@"App\\Events\\MessageDeletedEvent", @"{""id"":""x"",""message"":{""id"":""m1""}" +
-        @"}", ChatEventKind.MessageDeleted, "m1")]
+                                                   @"}", ChatEventKind.MessageDeleted, "m1")]
     [TestCase(@"App\\Events\\UserBannedEvent", @"{""user"":{""id"":42}}", ChatEventKind.UserCleared, "42")]
     [TestCase(@"App\\Events\\ChatroomClearEvent", "{}", ChatEventKind.ChatCleared, "")]
     [TestCase("pusher:ping", "{}", ChatEventKind.Ping, "")]

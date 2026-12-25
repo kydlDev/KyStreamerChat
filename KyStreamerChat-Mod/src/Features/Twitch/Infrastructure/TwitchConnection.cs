@@ -9,7 +9,6 @@ using System.Security.Authentication;
 using System.Text;
 using System.Threading.Tasks;
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Core;
 using KyStreamerChat.Integrations.Network;
 
@@ -114,8 +113,9 @@ internal sealed class TwitchConnection
         if (RuleLog.IsOn())
         {
             ModLog.Every("TwitchConnection.Tick", RuleLog.DetailSeconds, $"TwitchConnection.Tick: state={State}, " +
-                $"lines={_arrived.Count}");
+                                                                         $"lines={_arrived.Count}");
         }
+
         return _arrived;
     }
 
@@ -191,7 +191,7 @@ internal sealed class TwitchConnection
         if (RuleLog.IsOn())
         {
             ModLog.Every("TwitchConnection.Read", RuleLog.DetailSeconds, $"TwitchConnection.Read: reads={reads}, " +
-                $"lines={_arrived.Count}");
+                                                                         $"lines={_arrived.Count}");
         }
     }
 

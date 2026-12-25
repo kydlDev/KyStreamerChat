@@ -4,6 +4,7 @@ using System;
 using System.Text;
 using System.Threading.Tasks;
 using KydlCore.Common;
+using KyStreamerChat.Core;
 using UnityEngine.Networking;
 
 namespace KyStreamerChat.Integrations.Network;
@@ -76,7 +77,7 @@ internal sealed class WebAsk<T> where T : class
         _request?.Abort();
         _request?.Dispose();
         _request = null;
-        Core.LeftTasks.Leave(_reading);
+        LeftTasks.Leave(_reading);
         _reading = null;
         ModLog.Verbose($"WebAsk.Stop: {_address}, was running={running}");
         return running;

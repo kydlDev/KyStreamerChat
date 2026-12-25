@@ -1,12 +1,10 @@
 // EmoteTextTests.cs - unit tests of the room the text leaves for emotes and of the picture sheets.
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Core.Gif;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -111,9 +109,9 @@ public class EmoteTextTests
     public void Lines_ShowEmotesOnlyInWhatAViewerSaid()
     {
         ChatLog log = new();
-        log.Add(new ChatMessage { Platform = ChatPlatform.Game, Text = "Kappa" });
-        log.Add(new ChatMessage { Platform = ChatPlatform.Twitch, Author = "Kappa", Colour = "#FFFFFF", Text = "Kapp" +
-            "a" });
+        const string word = "Kappa";
+        log.Add(new ChatMessage { Platform = ChatPlatform.Game, Text = word });
+        log.Add(new ChatMessage { Platform = ChatPlatform.Twitch, Author = word, Colour = "#FFFFFF", Text = word });
         Assert.That(ChatLines.Build(log.Messages, true, null, m => Write(m.Text)),
             Is.EqualTo("Kappa\n<link=\"name\"><color=#FFFFFF><b>Kappa</b></color>:</link> " + Room("1", "0.5")));
     }
@@ -121,7 +119,7 @@ public class EmoteTextTests
     [Test]
     public void Sheet_HoldsEveryPicture_TheFirstAtTheTop()
     {
-        GifSheet sheet = GifSheet.Of(Image(2, 1, 1d, 1d, 1d));
+        var sheet = GifSheet.Of(Image(2, 1, 1d, 1d, 1d));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(new[] { sheet.Columns, sheet.Rows, sheet.Width, sheet.Height, sheet.Count },

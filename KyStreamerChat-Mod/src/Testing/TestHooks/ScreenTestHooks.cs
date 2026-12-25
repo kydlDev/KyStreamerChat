@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace KyStreamerChat.Testing.TestHooks;
 
-/// <summary>Test hooks that describe the game's menus around the chat, for finding out why something is not
-/// seen.</summary>
+/// <summary>
+///     Test hooks that describe the game's menus around the chat, for finding out why something is not seen.
+/// </summary>
 internal static class ScreenTestHooks
 {
     /// The chat window and everything above it, then its neighbours: canvas, size, place, components.
@@ -35,7 +35,7 @@ internal static class ScreenTestHooks
         string parts = string.Join("+",
             at.GetComponents<Component>().Where(c => c != null).Select(c => c.GetType().Name));
         string text = $"{at.name} active={at.gameObject.activeInHierarchy} [{parts}] " +
-            $"{Drawn(at.GetComponent<Canvas>())}; " +
+                      $"{Drawn(at.GetComponent<Canvas>())}; " +
                       Place(at as RectTransform);
         ModLog.Verbose($"ScreenTestHooks.Describe: {text.Length} characters, layer={at.gameObject.layer}");
         return text;

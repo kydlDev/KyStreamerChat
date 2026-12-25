@@ -74,7 +74,7 @@ internal class TwitchTests
     public void Message_KnowsTwitchsOwnEmotes_AndTheModerator()
     {
         ChatMessage message = Read("@mod=1;emotes=9:3-4/25:6-10,12-16 :a!a@a PRIVMSG #c :\U0001F600 x<3 Kappa " +
-            "Kappa").Message;
+                                   "Kappa").Message;
         Assert.That(message.Emotes, Has.Count.EqualTo(2));
         Assert.That(message.Emotes["<3"], Is.EqualTo("https://static-cdn.jtvnw.net/emoticons/v2/9/default/dark/2.0"));
         Assert.That(message.Emotes.Keys, Does.Contain("Kappa"));
@@ -94,12 +94,12 @@ internal class TwitchTests
     public void WhatAViewerWritesWithASubscription_IsAMessage()
     {
         ChatEvent said = Read("@display-name=Ann;login=ann;msg-id=resub;subscriber=1 :tmi.twitch.tv USERNOTICE #c :a " +
-            "year!");
+                              "year!");
         Assert.That(said.Kind, Is.EqualTo(ChatEventKind.Message));
         Assert.That(new[] { said.Message.Author, said.Message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
         Assert.That(Read("@login=ann :tmi.twitch.tv USERNOTICE #c :hi").Message.Author, Is.EqualTo("ann"));
         Assert.That(Read("@login=ann;msg-id=unraid :tmi.twitch.tv USERNOTICE " +
-            "#c").Kind, Is.EqualTo(ChatEventKind.Other));
+                         "#c").Kind, Is.EqualTo(ChatEventKind.Other));
     }
 
     [TestCase("msg-id=sub;msg-param-cumulative-months=1", "Subscribed 1")]
@@ -109,7 +109,7 @@ internal class TwitchTests
     [TestCase("msg-id=submysterygift;msg-param-mass-gift-count=20;msg-param-community-gift-id=7", "Gifted 20")]
     [TestCase("msg-id=subgift;msg-param-gift-months=1", "Gifted 1")]
     [TestCase("msg-id=charitydonation;msg-param-donation-amount=1234;msg-param-exponent=2;msg-param-donation-currency" +
-        "=EUR",
+              "=EUR",
         "Money 12.34 EUR")]
     public void WhatAViewerDoesForTheStreamer_IsAMessage(string tags, string expected)
     {

@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Common;
-using KydlCore.Core;
 using UnityEngine;
 
 namespace KyStreamerChat.Integrations.Unity;
@@ -17,8 +16,9 @@ internal sealed class FrameRunner : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Every("FrameRunner.Update", RuleLog.DetailSeconds, $"FrameRunner.Update: " +
-                $"running={_onFrame != null}");
+                                                                      $"running={_onFrame != null}");
         }
+
         _onFrame?.Invoke();
     }
 

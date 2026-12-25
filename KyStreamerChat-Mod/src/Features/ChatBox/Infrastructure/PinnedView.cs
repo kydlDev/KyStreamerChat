@@ -1,7 +1,6 @@
 // PinnedView.cs - the gifts, donations and raids that stay above the chat box for a while.
 
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Features.Emotes.Infrastructure;
 using TMPro;
 using UnityEngine;
@@ -90,7 +89,7 @@ internal sealed class PinnedView
         if (RuleLog.IsOn())
         {
             ModLog.Every("PinnedView.Show", RuleLog.DetailSeconds, $"PinnedView.Show: {Count} at " +
-                $"{_box.anchoredPosition}");
+                                                                   $"{_box.anchoredPosition}");
         }
 
         return pinned;

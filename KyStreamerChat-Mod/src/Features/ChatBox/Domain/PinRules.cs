@@ -22,7 +22,7 @@ internal static class PinRules
         if (log.Support.Any(m => IsPinned(m, raids, now, seconds)))
         {
             var seen = new HashSet<ChatMessage>(log.Messages.Where(m => m.Platform != ChatPlatform.Game).Skip(hidden));
-            List<ChatMessage> gone = log.Support.Where(m => IsPinned(m, raids, now, seconds) && !seen.Contains(m))
+            var gone = log.Support.Where(m => IsPinned(m, raids, now, seconds) && !seen.Contains(m))
                 .ToList();
             pins = gone.Skip(gone.Count - Most).ToList();
         }
@@ -30,7 +30,7 @@ internal static class PinRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("PinRules.Choose", RuleLog.DetailSeconds, $"PinRules.Choose: raids={raids}, " +
-                $"hidden={hidden}, pins={pins.Count}");
+                                                                    $"hidden={hidden}, pins={pins.Count}");
         }
 
         return pins;

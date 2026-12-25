@@ -44,6 +44,7 @@ internal sealed class LineBuffer
             RuleLog.Every("LineBuffer.Add", RuleLog.StatusSeconds,
                 $"LineBuffer.Add: bytes={count}, lines={lines.Count}, waiting={_open.Length}");
         }
+
         return lines;
     }
 
@@ -64,6 +65,7 @@ internal sealed class LineBuffer
         {
             RuleLog.Every("LineBuffer.TakeLine", RuleLog.StatusSeconds, $"LineBuffer.TakeLine: length={line.Length}");
         }
+
         return line;
     }
 }

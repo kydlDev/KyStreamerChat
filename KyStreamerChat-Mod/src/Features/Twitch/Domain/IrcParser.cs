@@ -46,6 +46,7 @@ internal static class IrcParser
             RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,
                 $"IrcParser.Parse: command={message.Command}, tags={message.Tags.Count}, text={message.Text.Length}");
         }
+
         return message;
     }
 
@@ -59,6 +60,7 @@ internal static class IrcParser
             RuleLog.Every("IrcParser.TakeWord", RuleLog.StatusSeconds,
                 $"IrcParser.TakeWord: word={word.Length}, rest={rest.Length} characters");
         }
+
         return word;
     }
 
@@ -76,7 +78,7 @@ internal static class IrcParser
         if (RuleLog.IsOn())
         {
             RuleLog.Every("IrcParser.ReadTags", RuleLog.StatusSeconds, $"IrcParser.ReadTags: " +
-                $"tags={message.Tags.Count}");
+                                                                       $"tags={message.Tags.Count}");
         }
     }
 
@@ -101,6 +103,7 @@ internal static class IrcParser
             RuleLog.Every("IrcParser.Unescape", RuleLog.StatusSeconds,
                 $"IrcParser.Unescape: {value.Length} -> {plain.Length} characters");
         }
+
         return plain.ToString();
     }
 }

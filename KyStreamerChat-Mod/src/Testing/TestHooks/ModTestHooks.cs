@@ -5,13 +5,14 @@ using System.Text;
 using KydlCore.Common;
 using KyStreamerChat.Bootstrap;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
-using KyStreamerChat.Features.Emotes.Infrastructure;
 using KyStreamerChat.Features.Emotes.Domain;
+using KyStreamerChat.Features.Emotes.Infrastructure;
 using KyStreamerChat.Features.Kick.Infrastructure;
 using KyStreamerChat.Features.Twitch.Infrastructure;
 using KyStreamerChat.Features.YouTube.Domain;
 using KyStreamerChat.Features.YouTube.Infrastructure;
 using KyStreamerChat.Presentation.Hub;
+using UnityEngine;
 
 namespace KyStreamerChat.Testing.TestHooks;
 
@@ -170,7 +171,7 @@ internal static class ModTestHooks
     private static string Memory(string label)
     {
         string state = $"{label}: collections={GC.CollectionCount(0)}, used={GC.GetTotalMemory(false) / 1048576} MB, " +
-                       $"at {UnityEngine.Time.realtimeSinceStartup:0.0} s";
+                       $"at {Time.realtimeSinceStartup:0.0} s";
         ModLog.Info("Memory " + state);
         return state;
     }

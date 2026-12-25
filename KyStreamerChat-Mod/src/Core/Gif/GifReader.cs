@@ -157,7 +157,7 @@ internal sealed class GifReader
         int[] rows = Rows(height, (flags & Interlaced) != 0);
         for (int y = 0; y < height; y++)
         {
-            Draw(pixels, y * width, width, (((top + rows[y]) * _width) + left) * BytesPerPixel, colours);
+            Draw(pixels, y * width, width, ((top + rows[y]) * _width + left) * BytesPerPixel, colours);
         }
 
         _frames.Add(_canvas, _delay < ShortestDelay ? UsualSeconds : _delay / HundredthsPerSecond);
@@ -200,7 +200,7 @@ internal sealed class GifReader
     {
         for (int i = 0; i < count; i++)
         {
-            int number = pixels[from + i], colour = number * BytesPerColour, target = to + (i * BytesPerPixel);
+            int number = pixels[from + i], colour = number * BytesPerColour, target = to + i * BytesPerPixel;
             if (number != _seeThrough && colour + 2 < colours.Length)
             {
                 _canvas[target] = colours[colour];
@@ -222,7 +222,7 @@ internal sealed class GifReader
         _canvas = before ?? _canvas;
         for (int y = top; _disposal == ClearAfter && y < top + height; y++)
         {
-            Array.Clear(_canvas, ((y * _width) + left) * BytesPerPixel, width * BytesPerPixel);
+            Array.Clear(_canvas, (y * _width + left) * BytesPerPixel, width * BytesPerPixel);
         }
 
         if (RuleLog.IsOn())

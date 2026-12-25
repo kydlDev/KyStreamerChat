@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

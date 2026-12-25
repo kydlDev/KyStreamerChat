@@ -5,7 +5,6 @@ using System.Linq;
 using KyStreamerChat.Core.Json;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
@@ -48,7 +47,7 @@ public class EmoteTests
     public void SevenTv_ReadsASetAndAChannel(string answer)
     {
         const string emote = @"{""id"":""01F"",""name"":""catJAM"",""flags"":0,""data"":{""animated"":true,""flags"":" +
-            @"0}}";
+                             @"0}}";
         ChatEmote read = EmoteLists.SevenTv(JsonReader.Read(answer.Replace("EMOTE", emote))).Single();
         using (Assert.EnterMultipleScope())
         {
@@ -67,7 +66,7 @@ public class EmoteTests
     public void SevenTv_KnowsTheEmotesThatGoOnTop(string active, string own, bool onTop)
     {
         string one = $@"{{""id"":""a"",""name"":""n"",""flags"":{active},""data"":{{""animated"":false,""flag" +
-            $@"s"":{own}}}}}";
+                     $@"s"":{own}}}}}";
         ChatEmote read = EmoteLists.SevenTvEmote(JsonReader.Read(one));
         Assert.That(read.OnTop, Is.EqualTo(onTop));
         Assert.That(read.StillUrl, Is.EqualTo("https://cdn.7tv.app/emote/a/2x.png"));
@@ -182,15 +181,15 @@ public class EmoteTests
             Assert.That(changes.Select(c => c.Source), Is.All.EqualTo("set1"));
             Assert.That(changes[1].Added.IsAnimated, Is.True);
             Assert.That(EmoteChanges.SevenTv(JsonReader.Read(@"{""op"":1,""d"":{""heartbeat_interval"":45000}" +
-                @"}")), Is.Empty);
+                                                             @"}")), Is.Empty);
         }
     }
 
     [TestCase(@"{""name"":""emote_create"",""data"":{""emote"":{""id"":""a"",""code"":""New"",""imageType"":""gif""}" +
-        @",""channel"":""twitch:7""}}",
+              @",""channel"":""twitch:7""}}",
         "a", "New", "")]
     [TestCase(@"{""name"":""emote_update"",""data"":{""emote"":{""id"":""a"",""code"":""Other""},""channel"":""twitch" +
-        @":7""}}", "a", null,
+              @":7""}}", "a", null,
         "Other")]
     [TestCase(@"{""name"":""emote_delete"",""data"":{""emoteId"":""a"",""channel"":""twitch:7""}}", "a", null, "")]
     public void BttvNews_TellWhatHappened(string news, string id, string added, string newName)
@@ -221,7 +220,7 @@ public class EmoteTests
 
     private static EmoteChange Come(string id, string name)
     {
-        return new EmoteChange { Service = EmoteService.SevenTv, Id = id, Added = Make(EmoteService.SevenTv, id,
-            name) };
+        ChatEmote emote = Make(EmoteService.SevenTv, id, name);
+        return new EmoteChange { Service = EmoteService.SevenTv, Id = id, Added = emote };
     }
 }

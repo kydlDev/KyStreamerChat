@@ -7,6 +7,7 @@ using KyStreamerChat.Core.Gif;
 using KyStreamerChat.Features.Emotes.Domain;
 using UnityEngine;
 using UnityEngine.Networking;
+using Object = UnityEngine.Object;
 
 namespace KyStreamerChat.Features.Emotes.Infrastructure;
 
@@ -111,7 +112,7 @@ internal sealed class EmotePicture
         _request?.Dispose();
         _request = null;
         _reading = null;
-        UnityEngine.Object.Destroy(Texture);
+        Object.Destroy(Texture);
         Texture = null;
         ModLog.Verbose($"EmotePicture.Destroy: {Address}, had a texture={had}");
         return had;
@@ -142,7 +143,7 @@ internal sealed class EmotePicture
         }
 
         ModLog.Verbose($"EmotePicture.FinishDownload: {Address}, worked={worked}, moves={_reading != null}, " +
-            $"failed={Failed}");
+                       $"failed={Failed}");
     }
 
     private void FinishReading()

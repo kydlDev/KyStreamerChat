@@ -70,7 +70,7 @@ internal static class YouTubeChannel
         if (RuleLog.IsOn())
         {
             RuleLog.Every("YouTubeChannel.IsAllowed", RuleLog.DetailSeconds, $"YouTubeChannel.IsAllowed: '{c}' " +
-                $"{allowed}");
+                                                                             $"{allowed}");
         }
 
         return allowed;

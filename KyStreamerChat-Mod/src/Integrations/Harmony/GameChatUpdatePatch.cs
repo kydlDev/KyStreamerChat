@@ -2,7 +2,6 @@
 
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Core;
 using KyStreamerChat.Features.ChatBox.Infrastructure;
 
 namespace KyStreamerChat.Integrations.Harmony;
@@ -17,7 +16,7 @@ internal static class GameChatUpdatePatch
         if (RuleLog.IsOn())
         {
             ModLog.Every("GameChatUpdatePatch.Postfix", RuleLog.DetailSeconds, $"GameChatUpdatePatch.Postfix: box " +
-                $"shown={shown}");
+                                                                               $"shown={shown}");
         }
     }
 }

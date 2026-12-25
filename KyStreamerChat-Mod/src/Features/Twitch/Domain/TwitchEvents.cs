@@ -51,6 +51,7 @@ internal static class TwitchEvents
             RuleLog.Every("TwitchEvents.From", RuleLog.StatusSeconds,
                 $"TwitchEvents.From: command={irc.Command}, returns {result.Kind}");
         }
+
         return result;
     }
 
@@ -83,6 +84,7 @@ internal static class TwitchEvents
             RuleLog.Every("TwitchEvents.About", RuleLog.StatusSeconds,
                 $"TwitchEvents.About: kind={kind}, subject={subject}");
         }
+
         return new ChatEvent { Kind = kind, Subject = subject };
     }
 
@@ -108,6 +110,7 @@ internal static class TwitchEvents
             RuleLog.Every("TwitchEvents.Message", RuleLog.StatusSeconds,
                 $"TwitchEvents.Message: id={message.Id}, length={message.Text.Length}");
         }
+
         return message;
     }
 
@@ -121,6 +124,7 @@ internal static class TwitchEvents
             RuleLog.Every("TwitchEvents.Plain", RuleLog.StatusSeconds,
                 $"TwitchEvents.Plain: {text.Length} -> {plain.Length} characters");
         }
+
         return plain;
     }
 }

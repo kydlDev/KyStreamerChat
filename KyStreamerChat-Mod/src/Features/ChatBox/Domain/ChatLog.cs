@@ -52,6 +52,7 @@ internal sealed class ChatLog
                 $"ChatLog.Add: platform={message.Platform}, length={message.Text.Length}, kept={_messages.Count}, " +
                 $"dropped={dropped}");
         }
+
         return _messages.Count;
     }
 
@@ -73,6 +74,7 @@ internal sealed class ChatLog
             RuleLog.Every("ChatLog.SetCapacity", RuleLog.StatusSeconds,
                 $"ChatLog.SetCapacity: capacity={_capacity}, dropped={dropped}");
         }
+
         return dropped;
     }
 
@@ -126,6 +128,7 @@ internal sealed class ChatLog
         {
             RuleLog.Every("ChatLog.Trim", RuleLog.StatusSeconds, $"ChatLog.Trim: dropped={over}, limit={_capacity}");
         }
+
         return over;
     }
 }

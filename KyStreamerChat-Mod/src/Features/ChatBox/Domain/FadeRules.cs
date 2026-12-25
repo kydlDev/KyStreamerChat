@@ -19,6 +19,7 @@ internal static class FadeRules
             RuleLog.Every("FadeRules.Alpha", RuleLog.HotSeconds,
                 $"FadeRules.Alpha: returns {alpha:0.00} - delay={delay}, age={age:0.0} s");
         }
+
         return (float)alpha;
     }
 }

@@ -3,7 +3,6 @@
 using System;
 using System.Linq;
 using KyStreamerChat.Core.Json;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

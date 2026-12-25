@@ -4,7 +4,6 @@ using System;
 using System.Linq;
 using KyStreamerChat.Core;
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

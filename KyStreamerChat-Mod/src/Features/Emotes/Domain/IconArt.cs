@@ -118,7 +118,7 @@ internal static class IconArt
         if (RuleLog.IsOn())
         {
             RuleLog.Every("IconArt.ToBadge", RuleLog.DetailSeconds, $"IconArt.ToBadge: {x:0.00}, {y:0.00}: " +
-                $"{distance:0.00}");
+                                                                    $"{distance:0.00}");
         }
 
         return distance;

@@ -65,6 +65,7 @@ internal static class TextCleaner
             RuleLog.Every("TextCleaner.Tidy", RuleLog.StatusSeconds,
                 $"TextCleaner.Tidy: length {source.Length} -> {result.Length}");
         }
+
         return result;
     }
 
@@ -83,6 +84,7 @@ internal static class TextCleaner
             RuleLog.Every("TextCleaner.Shorten", RuleLog.StatusSeconds,
                 $"TextCleaner.Shorten: {text.Length} -> {result.Length} characters");
         }
+
         return result;
     }
 
@@ -136,6 +138,7 @@ internal static class TextCleaner
         {
             RuleLog.Every("TextCleaner.IsMark", RuleLog.StatusSeconds, $"TextCleaner.IsMark: {kind} -> {mark}");
         }
+
         return mark;
     }
 }

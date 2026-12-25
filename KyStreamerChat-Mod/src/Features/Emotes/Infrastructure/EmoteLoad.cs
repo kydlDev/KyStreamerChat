@@ -1,6 +1,5 @@
 // EmoteLoad.cs - downloads one emote list and tries again when that fails.
 
-using System;
 using KydlCore.Common;
 using KyStreamerChat.Core;
 using KyStreamerChat.Core.Json;

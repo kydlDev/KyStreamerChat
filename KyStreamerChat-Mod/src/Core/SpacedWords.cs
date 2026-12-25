@@ -4,8 +4,9 @@ using System.Text;
 
 namespace KyStreamerChat.Core;
 
-/// <summary>Turns a name from the code into words a player reads: InPlaceOfGameChat is "In place of game
-/// chat".</summary>
+/// <summary>
+///     Turns a name from the code into words a player reads: InPlaceOfGameChat is "In place of game chat".
+/// </summary>
 internal static class SpacedWords
 {
     internal static string Of(string name)

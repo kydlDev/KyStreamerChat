@@ -32,7 +32,6 @@ internal sealed class EmoteFeature : IFeature
     private readonly EmoteNews _bttv = new("bttv news", EmoteChanges.BttvAddress, BttvSilence);
     private readonly IClock _clock;
     private readonly List<EmoteLoad> _loads = new();
-    private readonly IReadOnlyList<PlatformFeature> _platforms;
     private readonly Dictionary<ChatPlatform, string> _rooms = new();
     private readonly Dictionary<string, ChatPlatform> _sets = new();
     private readonly EmoteNews _sevenTv = new("7tv news", EmoteChanges.SevenTvAddress, SevenTvSilence);
@@ -44,7 +43,7 @@ internal sealed class EmoteFeature : IFeature
         Book = book;
         Pictures = new EmotePictures(book);
         _clock = clock;
-        _platforms = platforms;
+        Platforms = platforms;
         Instance = this;
         ModLog.Verbose($"EmoteFeature: made, platforms={platforms.Count}");
     }
@@ -54,7 +53,7 @@ internal sealed class EmoteFeature : IFeature
     internal EmoteBook Book { get; }
 
     /// The chats whose emotes it keeps.
-    internal IReadOnlyList<PlatformFeature> Platforms => _platforms;
+    internal IReadOnlyList<PlatformFeature> Platforms { get; }
 
     /// 7TV tells about a new emote at once; without its line the lists are read again every few minutes.
     internal bool HearsSevenTv => _sevenTv.State == ConnectionState.Open;
@@ -146,7 +145,7 @@ internal sealed class EmoteFeature : IFeature
     private void Tick()
     {
         double now = _clock.Now;
-        foreach (PlatformFeature platform in _platforms)
+        foreach (PlatformFeature platform in Platforms)
         {
             Follow(platform.Platform, platform.RoomId);
         }

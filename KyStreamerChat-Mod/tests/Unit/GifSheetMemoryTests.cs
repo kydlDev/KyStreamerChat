@@ -1,7 +1,6 @@
 // GifSheetMemoryTests.cs - the pixels of an emote leave the memory, the times of its pictures stay.
 
 using KyStreamerChat.Core.Gif;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
