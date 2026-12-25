@@ -49,6 +49,46 @@
     },
     {
       "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Painter;id=m8;user-id=9 :v9!v@v PRIVMSG #lab :\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f"
+      },
+      "expect": "Message",
+      "label": "a viewer posts a picture made of dots"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Mixer;id=m9;user-id=9 :v9!v@v PRIVMSG #lab :before \u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f\u2804\u28ff\u2819\u283f after"
+      },
+      "expect": "Message",
+      "label": "another one writes around it"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "before after"
+      },
+      "timeout": 5,
+      "label": "the words are there, the dots are not"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.text",
+      "contains": "(characters the game cannot show)",
+      "label": "a picture alone is named"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.missing",
+      "expect": 0,
+      "label": "the font can draw everything in the box"
+    },
+    {
+      "do": "hook",
       "name": "KyStreamerChat.box.clickThrough",
       "expect": true,
       "label": "no click is taken"

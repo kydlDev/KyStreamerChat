@@ -168,8 +168,8 @@ internal sealed class ChatBoxFeature : IFeature
         {
             _shownState = state;
             _emotes.Pictures.BeginText();
-            _shown = ChatLines.Build(_log.Messages, Plan.WithGameLines, ModSettings.Icons.Value ? Icons : null, Said,
-                Support);
+            _shown = _view.Writable(ChatLines.Build(_log.Messages, Plan.WithGameLines,
+                ModSettings.Icons.Value ? Icons : null, Said, Support));
         }
 
         string text = _shown.Length == 0 && choosing ? Loc.T("kystreamerchat_box_sample") : _shown;
@@ -196,7 +196,8 @@ internal sealed class ChatBoxFeature : IFeature
         if (changed || !pins.SequenceEqual(_pins))
         {
             _pins = pins;
-            _pinned = ChatLines.Build(pins, false, ModSettings.Icons.Value ? Icons : null, Said, Support);
+            _pinned = _view.Writable(ChatLines.Build(pins, false, ModSettings.Icons.Value ? Icons : null, Said,
+                Support));
         }
 
         _view.Pin(_pinned, EmoteSize(), now,
@@ -251,6 +252,9 @@ internal sealed class ChatBoxFeature : IFeature
         bool pictures = ModSettings.FeatureOn(ModSettings.EnableEmotes);
         string written = EmoteText.Write(said, EmoteSize(),
             word => pictures ? _emotes.Pictures.Find(word, message, ModSettings.AnimatedEmotes.Value) : null);
+        // a picture made of dots: the streamer sees that somebody wrote something
+        bool nothingLeft = said.Length > 0 && string.IsNullOrWhiteSpace(_view.Writable(written));
+        written = nothingLeft ? Loc.T("kystreamerchat_box_not_drawable") : written;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Said", RuleLog.StatusSeconds,

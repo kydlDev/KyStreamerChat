@@ -184,6 +184,14 @@ internal static class ModTestHooks
         return text.Length == 0 ? "<empty>" : text;
     }
 
+    /// How many characters of the box the font of the game cannot draw (each would be a box and a warning).
+    [TestHook("KyStreamerChat.box.missing")]
+    private static int MissingCharacters()
+    {
+        ChatBoxView view = ChatBoxFeature.Instance.View;
+        return view == null ? -1 : view.Missing(view.Text);
+    }
+
     /// Is the box on the screen, and which chats does the plan show?
     [TestHook("KyStreamerChat.box.state")]
     private static string BoxState()

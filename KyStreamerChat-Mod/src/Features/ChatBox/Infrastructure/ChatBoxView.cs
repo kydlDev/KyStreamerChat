@@ -43,6 +43,7 @@ internal sealed class ChatBoxView
     private readonly NameLayer _names;
     private readonly PinnedView _pins;
     private readonly TextMeshProUGUI _text;
+    private readonly WritableText _writable;
     private (float, float, float, int, string) _arranged;
     private float _height;
     private float _newestHeight;
@@ -69,6 +70,7 @@ internal sealed class ChatBoxView
         _group.interactable = false;
         _background = PanelParts.AddBackground(_box);
         _text = PanelParts.AddText(_box, chat.m_output);
+        _writable = new WritableText(character => Missing(character) == 0);
         _names = new NameLayer(_text);
         _emotes = new EmoteLayer(_text, pictures);
         _pins = new PinnedView(_canvas, chat.m_output, pictures);
@@ -106,6 +108,33 @@ internal sealed class ChatBoxView
                               _box.rect.height >= LeastRow && _text.textInfo.characterCount > 0 &&
                               _box.anchoredPosition.x < ScreenRect().Width &&
                               _box.anchoredPosition.y < ScreenRect().Height;
+
+    /// The text without the characters the font of the game cannot draw.
+    internal string Writable(string text)
+    {
+        string writable = _writable.Keep(text);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.Writable", RuleLog.StatusSeconds,
+                $"ChatBoxView.Writable: length {text.Length} -> {writable.Length}");
+        }
+
+        return writable;
+    }
+
+    /// How many characters of a text neither the font nor the ones that stand in for it can draw.
+    internal int Missing(string text)
+    {
+        _text.font.HasCharacters(text, out uint[] missing, true, true);
+        int count = missing?.Length ?? 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.Missing", RuleLog.StatusSeconds,
+                $"ChatBoxView.Missing: {count} of {text.Length} characters");
+        }
+
+        return count;
+    }
 
     internal bool SetText(string text)
     {
