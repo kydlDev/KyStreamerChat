@@ -11,8 +11,8 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
 /// <summary>
 ///     Draws a dark plate behind every name, so a light name is readable over grass and snow, and a golden strip behind
-///     every message that is meant for the streamer, and a purple one behind every subscription, gift and donation
-///     (user, 2026-12-25).
+///     every message that is meant for the streamer, and a purple one behind every subscription, gift and donation, and
+///     an orange one behind every raid (user, 2026-12-25).
 /// </summary>
 internal sealed class NameLayer
 {
@@ -26,8 +26,10 @@ internal sealed class NameLayer
     private static readonly Color Dark = new(0.03f, 0.03f, 0.03f, 0f);
     private static readonly Color Gold = new(0.86f, 0.6f, 0.1f, 0f);
     private static readonly Color Purple = new(0.42f, 0.18f, 0.68f, 0f);
+    private static readonly Color Orange = new(0.8f, 0.26f, 0.08f, 0f);
 
     private readonly PlatePool _names;
+    private readonly PlatePool _raids;
     private readonly PlatePool _strips;
     private readonly PlatePool _support;
     private readonly TextMeshProUGUI _text;
@@ -38,6 +40,7 @@ internal sealed class NameLayer
         _text = text;
         _strips = new PlatePool("Messages for the streamer", text, Gold);
         _support = new PlatePool("Support", text, Purple);
+        _raids = new PlatePool("Raids", text, Orange);
         _names = new PlatePool("Names", text, Dark);
         ModLog.Verbose($"NameLayer: behind {text.name}");
     }
@@ -50,6 +53,9 @@ internal sealed class NameLayer
 
     /// How many subscriptions, gifts and donations are shown now.
     internal int Support => _support.Count;
+
+    /// How many raids are shown now.
+    internal int Raids => _raids.Count;
 
     /// How many messages start above this height, measured from the lower edge of the text.
     internal int StartingAbove(float height)
@@ -65,11 +71,12 @@ internal sealed class NameLayer
     }
 
     /// How strong the plates and the strips are, 0 to 1.
-    internal bool SetAlpha(float names, float strips, float support)
+    internal bool SetAlpha(float names, float strips, float support, float raids)
     {
         bool changed = _names.SetAlpha(names);
         changed |= _strips.SetAlpha(strips);
         changed |= _support.SetAlpha(support);
+        changed |= _raids.SetAlpha(raids);
         if (RuleLog.IsOn())
         {
             ModLog.Every("NameLayer.SetAlpha", RuleLog.DetailSeconds, $"NameLayer.SetAlpha: changed={changed}");
@@ -84,6 +91,7 @@ internal sealed class NameLayer
         _names.Begin();
         _strips.Begin();
         _support.Begin();
+        _raids.Begin();
         _lines.Clear();
         TMP_TextInfo info = _text.textInfo;
         for (int i = 0; i < info.linkCount; i++)
@@ -103,9 +111,9 @@ internal sealed class NameLayer
             }
         }
 
-        int shown = _names.End() + _strips.End() + _support.End();
+        int shown = _names.End() + _strips.End() + _support.End() + _raids.End();
         ModLog.Verbose($"NameLayer.Arrange: links={info.linkCount}, names={Names}, for the streamer={Strips}, " +
-                       $"support={Support}");
+                       $"support={Support}, raids={Raids}");
         return shown;
     }
 
@@ -115,6 +123,7 @@ internal sealed class NameLayer
         {
             ChatLines.ForStreamerLink => _strips,
             ChatLines.SupportLink => _support,
+            ChatLines.RaidLink => _raids,
             _ => null
         };
         if (RuleLog.IsOn())

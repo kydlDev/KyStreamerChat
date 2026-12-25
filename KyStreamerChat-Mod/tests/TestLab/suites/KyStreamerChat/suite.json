@@ -93,30 +93,6 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
-      "key": "Support Highlight",
-      "value": "60"
-    },
-    {
-      "guid": "com.kydldev.KyStreamerChat",
-      "section": "Chat Box",
-      "key": "Raids",
-      "value": "true"
-    },
-    {
-      "guid": "com.kydldev.KyStreamerChat",
-      "section": "Chat Box",
-      "key": "Pin Donations",
-      "value": "true"
-    },
-    {
-      "guid": "com.kydldev.KyStreamerChat",
-      "section": "Chat Box",
-      "key": "Pin Seconds",
-      "value": "30"
-    },
-    {
-      "guid": "com.kydldev.KyStreamerChat",
-      "section": "Chat Box",
       "key": "Hide Bots",
       "value": "true"
     },
@@ -125,12 +101,6 @@
       "section": "Chat Box",
       "key": "Hidden Names",
       "value": ""
-    },
-    {
-      "guid": "com.kydldev.KyStreamerChat",
-      "section": "Chat Box",
-      "key": "Subscriptions And Donations",
-      "value": "true"
     },
     {
       "guid": "com.kydldev.KyStreamerChat",
@@ -185,6 +155,54 @@
       "section": "Chat Box",
       "key": "Icons",
       "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Donations",
+      "key": "Show",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Donations",
+      "key": "Highlight",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Donations",
+      "key": "Pin",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Donations",
+      "key": "Pin Seconds",
+      "value": "30"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Raids",
+      "key": "Show",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Raids",
+      "key": "Highlight",
+      "value": "60"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Raids",
+      "key": "Pin",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Raids",
+      "key": "Pin Seconds",
+      "value": "30"
     },
     {
       "guid": "com.kydldev.KyStreamerChat",

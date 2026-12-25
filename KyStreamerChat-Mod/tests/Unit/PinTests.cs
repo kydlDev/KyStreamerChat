@@ -60,10 +60,10 @@ internal class PinTests
         log.Add(Make(SupportKind.None, 11d));
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(PinRules.Choose(log, 0, 12d, 30d), Is.Empty, "still in the box");
-            Assert.That(PinRules.Choose(log, 1, 12d, 30d), Is.EqualTo(new[] { donation }));
-            Assert.That(PinRules.Choose(log, 1, 39.9d, 30d), Has.Count.EqualTo(1));
-            Assert.That(PinRules.Choose(log, 1, 40d, 30d), Is.Empty, "its time is over");
+            Assert.That(PinRules.Choose(log, false, 0, 12d, 30d), Is.Empty, "still in the box");
+            Assert.That(PinRules.Choose(log, false, 1, 12d, 30d), Is.EqualTo(new[] { donation }));
+            Assert.That(PinRules.Choose(log, false, 1, 39.9d, 30d), Has.Count.EqualTo(1));
+            Assert.That(PinRules.Choose(log, false, 1, 40d, 30d), Is.Empty, "its time is over");
         }
     }
 
@@ -78,10 +78,10 @@ internal class PinTests
             log.Add(Make(SupportKind.None, 1d));
         }
 
-        Assert.That(PinRules.Choose(log, 0, 2d, 30d).Single().Id, Is.EqualTo("g"));
+        Assert.That(PinRules.Choose(log, false, 0, 2d, 30d).Single().Id, Is.EqualTo("g"));
         Assert.That(log.Has(ChatPlatform.Kick, "g"), Is.True, "the second part of a big gift is still known");
         log.RemoveMessage(ChatPlatform.Kick, "g");
-        Assert.That(PinRules.Choose(log, 0, 2d, 30d), Is.Empty, "a moderator removed it");
+        Assert.That(PinRules.Choose(log, false, 0, 2d, 30d), Is.Empty, "a moderator removed it");
     }
 
     [Test]
@@ -95,9 +95,30 @@ internal class PinTests
         }
 
         log.Add(new ChatMessage { Platform = ChatPlatform.Game });
-        Assert.That(PinRules.Choose(log, 100, 2d, 30d).Select(m => m.Id),
+        Assert.That(PinRules.Choose(log, false, 100, 2d, 30d).Select(m => m.Id),
             Is.EqualTo(new[] { "2", "3", "4", "5", "6" }));
-        Assert.That(PinRules.Choose(log, 3, 2d, 30d).Select(m => m.Id), Is.EqualTo(new[] { "0", "1" }));
+        Assert.That(PinRules.Choose(log, false, 3, 2d, 30d).Select(m => m.Id), Is.EqualTo(new[] { "0", "1" }));
+    }
+
+    [Test]
+    public void ARaid_AndDonations_DoNotGetInEachOthersWay()
+    {
+        ChatLog log = new();
+        log.Add(Make(SupportKind.Raid, 0d, "raid"));
+        for (int i = 0; i < 40; i++)
+        {
+            log.Add(Make(SupportKind.Bits, 0d, i.ToString()));
+            log.Add(Make(SupportKind.Subscribed, 0d));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(PinRules.Choose(log, true, 100, 1d, 30d).Single().Id, Is.EqualTo("raid"));
+            Assert.That(PinRules.Choose(log, false, 100, 1d, 30d), Has.Count.EqualTo(PinRules.Most));
+            Assert.That(PinRules.Choose(log, false, 100, 1d, 30d).Select(m => m.Support),
+                Is.All.EqualTo(SupportKind.Bits));
+            Assert.That(PinRules.Choose(log, true, 100, 1d, 0d), Is.Empty, "raids are not pinned, donations may be");
+        }
     }
 
     [Test]

@@ -12,7 +12,8 @@
     {
       "do": "setConfig",
       "values": {
-        "Chat Box/Pin Seconds": 120
+        "Donations/Pin Seconds": 120,
+        "Raids/Pin Seconds": 120
       }
     },
     {
@@ -109,11 +110,21 @@
       "do": "wait",
       "until": {
         "check": "hook",
+        "name": "KyStreamerChat.box.raids",
+        "expect": 2
+      },
+      "timeout": 10,
+      "label": "two raids"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
         "name": "KyStreamerChat.box.support",
-        "expect": 9
+        "expect": 7
       },
       "timeout": 15,
-      "label": "nine lines, nobody who got a gift"
+      "label": "seven lines, nobody who got a gift"
     },
     {
       "do": "picture"
@@ -160,7 +171,7 @@
       "do": "setConfig",
       "values": {
         "Chat Box/Rows": 0,
-        "Chat Box/Subscriptions And Donations": false
+        "Donations/Show": false
       }
     },
     {
@@ -189,7 +200,7 @@
     {
       "do": "hook",
       "name": "KyStreamerChat.box.support",
-      "expect": 9,
+      "expect": 7,
       "label": "switched off: nothing new"
     },
     {
@@ -293,10 +304,10 @@
       "until": {
         "check": "hook",
         "name": "KyStreamerChat.box.pins",
-        "expect": 5
+        "expect": 7
       },
       "timeout": 5,
-      "label": "the gifts and donations that left the box are pinned above it"
+      "label": "the gifts, donations and raids that left the box are pinned above it"
     },
     {
       "do": "picture"
@@ -310,7 +321,23 @@
     {
       "do": "setConfig",
       "values": {
-        "Chat Box/Pin Donations": false
+        "Donations/Pin": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.pins",
+        "expect": 2
+      },
+      "timeout": 5,
+      "label": "donations are not pinned any more, the raids still are"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Raids/Pin": false
       }
     },
     {
@@ -321,7 +348,7 @@
         "expect": 0
       },
       "timeout": 5,
-      "label": "switched off: nothing is pinned"
+      "label": "nothing is pinned"
     },
     {
       "do": "cleanArena"

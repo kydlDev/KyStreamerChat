@@ -152,6 +152,17 @@ public class ChatLogTests
         Assert.That(line, Does.StartWith("<link=\"support\"><color=").And.EndsWith("</b></color> " + end));
     }
 
+    [TestCase(SupportKind.Raid, "raid")]
+    [TestCase(SupportKind.Money, "support")]
+    [TestCase(SupportKind.Subscribed, "support")]
+    [TestCase(SupportKind.None, "name")]
+    public void Lines_MarkRaidsAndDonationsDifferently(object kind, string link)
+    {
+        ChatLog log = new();
+        log.Add(new ChatMessage { Platform = ChatPlatform.Kick, Author = "Ann", Support = (SupportKind)kind });
+        Assert.That(ChatLines.Build(log.Messages, false), Does.StartWith($"<link=\"{link}\">"));
+    }
+
     [Test]
     public void Has_FindsAGiftByItsId()
     {

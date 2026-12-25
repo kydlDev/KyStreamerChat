@@ -19,7 +19,8 @@ internal sealed class ChatLog
 
     internal IReadOnlyList<ChatMessage> Messages => _messages;
 
-    /// The newest subscriptions, gifts and donations. They stay here when a busy chat already pushed them out.
+    /// The newest gifts, donations and raids, up to MostSupport of each. They stay here when a busy chat already pushed
+    /// them out. Not the subscriptions: they are never pinned, and there can be very many.
     internal IReadOnlyList<ChatMessage> Support => _support;
 
     internal int Version { get; private set; }
@@ -33,10 +34,14 @@ internal sealed class ChatLog
         }
 
         _messages.Add(message);
-        if (message.Support != SupportKind.None)
+        if (message.Support != SupportKind.None && message.Support != SupportKind.Subscribed)
         {
             _support.Add(message);
-            _support.RemoveRange(0, Math.Max(0, _support.Count - MostSupport));
+            bool raid = message.Support == SupportKind.Raid;
+            if (_support.FindAll(m => m.Support == SupportKind.Raid == raid).Count > MostSupport)
+            {
+                _support.RemoveAt(_support.FindIndex(m => m.Support == SupportKind.Raid == raid));
+            }
         }
 
         Version++;

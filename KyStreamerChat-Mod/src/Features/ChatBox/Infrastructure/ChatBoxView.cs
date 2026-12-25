@@ -90,6 +90,7 @@ internal sealed class ChatBoxView
     internal int Names => _names.Names;
     internal int ForStreamer => _names.Strips;
     internal int Support => _names.Support;
+    internal int Raids => _names.Raids;
     internal float Height => _box.sizeDelta.y;
     internal int Pins => _pins.Count;
 
@@ -146,7 +147,7 @@ internal sealed class ChatBoxView
 
     /// Puts the box where the player wants it. Returns the place on the screen.
     internal BoxRect Place(bool above, BoxWishes wishes, int textSize,
-        (int Background, int Names, int Mentions, int Support) percent)
+        (int Background, int Names, int Mentions, int Support, int Raids) percent)
     {
         _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
         wishes.RowsHeight = _rows > 0 ? _rowsHeight : 0f;
@@ -157,7 +158,7 @@ internal sealed class ChatBoxView
         _text.fontSize = textSize;
         _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
         _names.SetAlpha(percent.Names * PercentToAlpha, percent.Mentions * PercentToAlpha,
-            percent.Support * PercentToAlpha);
+            percent.Support * PercentToAlpha, percent.Raids * PercentToAlpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
@@ -198,8 +199,9 @@ internal sealed class ChatBoxView
         return shown;
     }
 
-    /// Shows the gifts and donations that left the box, right above its lines; an empty text shows nothing.
-    internal bool Pin(string text, float emoteSize, double seconds, (int Background, int Names, int Support) percent)
+    /// Shows the gifts, donations and raids that left the box, right above its lines; an empty text shows nothing.
+    internal bool Pin(string text, float emoteSize, double seconds,
+        (int Background, int Names, int Support, int Raids) percent)
     {
         float top = _box.anchoredPosition.y + _background.rectTransform.sizeDelta.y;
         var over = new Rect(_box.anchoredPosition.x, top, _box.sizeDelta.x, ScreenRect().Height);

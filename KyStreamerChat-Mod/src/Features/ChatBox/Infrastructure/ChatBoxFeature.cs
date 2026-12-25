@@ -144,7 +144,7 @@ internal sealed class ChatBoxFeature : IFeature
             _view.SetRows(ModSettings.Layout.Value == ChatLayout.Tabs ? 0 : ModSettings.Rows.Value);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value,
                 (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.MentionHighlight.Value,
-                    ModSettings.SupportHighlight.Value));
+                    ModSettings.Donations.Highlight.Value, ModSettings.Raids.Highlight.Value));
             _view.Arrange(EmoteSize(), _clock.Now, choosing);
             Pin(changed);
         }
@@ -189,17 +189,19 @@ internal sealed class ChatBoxFeature : IFeature
     // after Arrange, which knows what left the box
     private void Pin(bool changed)
     {
-        IReadOnlyList<ChatMessage> pins = ModSettings.PinDonations.Value
-            ? PinRules.Choose(_log, _view.Hidden, _clock.Now, ModSettings.PinSeconds.Value)
-            : Array.Empty<ChatMessage>();
+        double now = _clock.Now;
+        int hidden = _view.Hidden;
+        List<ChatMessage> pins = PinRules.Choose(_log, true, hidden, now, ModSettings.Raids.PinnedFor)
+            .Concat(PinRules.Choose(_log, false, hidden, now, ModSettings.Donations.PinnedFor)).ToList();
         if (changed || !pins.SequenceEqual(_pins))
         {
             _pins = pins;
             _pinned = ChatLines.Build(pins, false, ModSettings.Icons.Value ? Icons : null, Said, Support);
         }
 
-        _view.Pin(_pinned, EmoteSize(), _clock.Now,
-            (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.SupportHighlight.Value));
+        _view.Pin(_pinned, EmoteSize(), now,
+            (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.Donations.Highlight.Value,
+                ModSettings.Raids.Highlight.Value));
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Pin", RuleLog.DetailSeconds, $"ChatBoxFeature.Pin: pins={pins.Count}");

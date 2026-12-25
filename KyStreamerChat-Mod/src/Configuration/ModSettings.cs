@@ -46,16 +46,17 @@ internal static class ModSettings
     internal static ConfigEntry<int> Background { get; private set; }
     internal static ConfigEntry<int> NameBackground { get; private set; }
     internal static ConfigEntry<int> MentionHighlight { get; private set; }
-    internal static ConfigEntry<bool> ShowSupport { get; private set; }
-    internal static ConfigEntry<bool> ShowRaids { get; private set; }
-    internal static ConfigEntry<int> SupportHighlight { get; private set; }
     internal static ConfigEntry<int> Rows { get; private set; }
-    internal static ConfigEntry<bool> PinDonations { get; private set; }
-    internal static ConfigEntry<int> PinSeconds { get; private set; }
     internal static ConfigEntry<bool> HideBots { get; private set; }
     internal static ConfigEntry<string> HiddenNames { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
     internal static ConfigEntry<bool> Icons { get; private set; }
+
+    // [Donations]: subscriptions, gifts and donations
+    internal static AlertSettings Donations { get; private set; }
+
+    // [Raids]
+    internal static AlertSettings Raids { get; private set; }
 
     // [Emotes]
     internal static ConfigEntry<bool> AnimatedEmotes { get; private set; }
@@ -113,6 +114,12 @@ internal static class ModSettings
         EnableEmotes = c.Bind("General", "Enable Emotes", true,
             "Shows the emotes of BTTV, 7TV and FFZ as pictures. Off: their words are shown.");
         BindChatBox(c);
+        Donations = BindAlert(c, "Donations",
+            "Shows when somebody subscribes, gifts subscriptions or donates: money, bits, Kicks and gifts. For " +
+            "gifted subscriptions only the number is shown, not everybody who got one.", "purple", "gift or donation");
+        Raids = BindAlert(c, "Raids",
+            "Shows when another streamer raids the channel: who, on which platform and with how many viewers.",
+            "orange", "raid");
         AnimatedEmotes = c.Bind("Emotes", "Animated", true, "Emotes that can move do so. Off: they stand still.");
         EmoteSize = c.Bind("Emotes", "Size", DefaultEmoteSize,
             Range("The height of an emote in percent of the text size.", LeastEmoteSize, MostEmoteSize));
@@ -138,6 +145,22 @@ internal static class ModSettings
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
+    }
+
+    private static AlertSettings BindAlert(ConfigFile c, string section, string show, string colour, string what)
+    {
+        var alert = new AlertSettings
+        {
+            Show = c.Bind(section, "Show", true, show),
+            Highlight = c.Bind(section, "Highlight", DefaultSupport,
+                Range($"How strong the {colour} strip behind these lines is, in percent. 0: no strip.", 0, Opaque)),
+            Pin = c.Bind(section, "Pin", true,
+                $"A {what} that a busy chat pushes out of the box stays above it for a while, so nobody is missed."),
+            PinSeconds = c.Bind(section, "Pin Seconds", DefaultPin,
+                Range($"How long after it arrived a {what} stays pinned, in seconds.", ShortestPin, LongestPin))
+        };
+        ModLog.Verbose($"ModSettings.BindAlert: {section}, show={alert.Show.Value}, pinned for {alert.PinnedFor} s");
+        return alert;
     }
 
     private static void BindChatBox(ConfigFile c)
@@ -172,21 +195,6 @@ internal static class ModSettings
         MentionHighlight = c.Bind(section, "Mention Highlight", DefaultHighlight,
             Range("How strong the golden strip is behind a message that tags the streamer (@name) or answers the " +
                   "streamer, in percent. 0: such a message looks like every other.", 0, Opaque));
-        ShowSupport = c.Bind(section, "Subscriptions And Donations", true,
-            "Shows when somebody subscribes, gifts subscriptions or donates: money, bits, Kicks and gifts. For " +
-            "gifted subscriptions only the number is shown, not everybody who got one.");
-        ShowRaids = c.Bind(section, "Raids", true,
-            "Shows when another streamer raids the channel: who, on which platform and with how many viewers.");
-        SupportHighlight = c.Bind(section, "Support Highlight", DefaultSupport,
-            Range("How strong the purple strip behind a subscription, gift, donation or raid is, in percent. 0: no " +
-                "strip.", 0,
-                Opaque));
-        PinDonations = c.Bind(section, "Pin Donations", true,
-            "Gifts, donations and raids that a busy chat pushes out of the box stay above it for a while, so nobody " +
-                "is missed.");
-        PinSeconds = c.Bind(section, "Pin Seconds", DefaultPin,
-            Range("How long after it arrived a gift, donation or raid stays pinned, in " +
-                "seconds.", ShortestPin, LongestPin));
         HideBots = c.Bind(section, "Hide Bots", true,
             "Leaves out the messages of chat bots, such as Nightbot and StreamElements.");
         HiddenNames = c.Bind(section, "Hidden Names", "",

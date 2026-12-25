@@ -1,4 +1,4 @@
-// PinnedView.cs - the gifts and donations that stay above the chat box for a while.
+// PinnedView.cs - the gifts, donations and raids that stay above the chat box for a while.
 
 using KydlCore.Common;
 using KydlCore.Core;
@@ -10,8 +10,8 @@ using UnityEngine.UI;
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
 /// <summary>
-///     The gifts and donations that stay above the chat box for a while: a second small box, written like the lines of
-///     the chat. Like the chat box it never takes a click.
+///     The gifts, donations and raids that stay above the chat box for a while: a second small box, written like the
+///     lines of the chat. Like the chat box it never takes a click.
 /// </summary>
 internal sealed class PinnedView
 {
@@ -43,8 +43,8 @@ internal sealed class PinnedView
         ModLog.Verbose($"PinnedView: made, font={_text.font.name}");
     }
 
-    /// How many gifts and donations are pinned now.
-    internal int Count => _box.gameObject.activeSelf ? _names.Support : 0;
+    /// How many gifts, donations and raids are pinned now.
+    internal int Count => _box.gameObject.activeSelf ? _names.Support + _names.Raids : 0;
 
     internal bool ClickThrough => !_group.blocksRaycasts && !_group.interactable && !_background.raycastTarget &&
                                   !_text.raycastTarget;
@@ -64,7 +64,7 @@ internal sealed class PinnedView
     /// Every frame. <c>over</c>: the left edge, the upper edge of the chat's lines, the width, and the height of the
     /// screen. Returns whether something is pinned.
     internal bool Show(string text, Rect over, (float Text, float Emote) size, double seconds,
-        (int Background, int Names, int Support) percent)
+        (int Background, int Names, int Support, int Raids) percent)
     {
         bool pinned = text.Length > 0;
         if (_box.gameObject.activeSelf != pinned)
@@ -82,7 +82,8 @@ internal sealed class PinnedView
             _background.rectTransform.sizeDelta = new Vector2(0f, height);
             _background.color = new Color(PanelParts.Grey, PanelParts.Grey, PanelParts.Grey,
                 percent.Background * PanelParts.PercentToAlpha);
-            _names.SetAlpha(percent.Names * PanelParts.PercentToAlpha, 0f, percent.Support * PanelParts.PercentToAlpha);
+            _names.SetAlpha(percent.Names * PanelParts.PercentToAlpha, 0f, percent.Support * PanelParts.PercentToAlpha,
+                percent.Raids * PanelParts.PercentToAlpha);
             _emotes.Animate(seconds);
         }
 

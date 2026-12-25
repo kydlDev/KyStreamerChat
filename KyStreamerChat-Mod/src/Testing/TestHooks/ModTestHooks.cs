@@ -137,7 +137,14 @@ internal static class ModTestHooks
         return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Support;
     }
 
-    /// How many gifts and donations are pinned above the box now.
+    /// How many raids are shown now.
+    [TestHook("KyStreamerChat.box.raids")]
+    private static int RaidsShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Raids;
+    }
+
+    /// How many gifts, donations and raids are pinned above the box now.
     [TestHook("KyStreamerChat.box.pins")]
     private static int PinsShown()
     {

@@ -18,6 +18,9 @@ internal static class ChatLines
     /// The same for a message that comes with a subscription, a gift or a donation.
     internal const string SupportLink = "support";
 
+    /// The same for a raid.
+    internal const string RaidLink = "raid";
+
     /// The text of all messages; the game's own lines only when <c>withGameLines</c> is set. <c>before</c> writes the
     /// icons before a name, <c>said</c> turns the words of a viewer into pictures; null = no icons, only words.
     /// <c>support</c> says what the viewer did for the streamer; it stands right after the name.
@@ -90,6 +93,7 @@ internal static class ChatLines
     {
         string link = message.IsForStreamer ? ForStreamerLink : NameLink;
         link = message.Support == SupportKind.None ? link : SupportLink;
+        link = message.Support == SupportKind.Raid ? RaidLink : link;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ChatLines.Link", RuleLog.StatusSeconds, $"ChatLines.Link: returns {link}");

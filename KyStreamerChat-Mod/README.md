@@ -47,15 +47,16 @@ YouTube has a chat only while the channel is live. The emotes of a channel come 
 | Chat Box | Background | 40 | How strong the grey behind the text is, in percent; 0 is none |
 | Chat Box | Name Background | 60 | How strong the dark plate behind a name is, in percent; 0 is none |
 | Chat Box | Mention Highlight | 45 | How strong the golden strip is behind a message for the streamer, in percent; 0 is none |
-| Chat Box | Subscriptions And Donations | true | Shows when somebody subscribes, gifts subscriptions or donates |
-| Chat Box | Raids | true | Shows who is raiding the channel, on which platform and with how many viewers |
-| Chat Box | Support Highlight | 60 | How strong the purple strip behind such a line is, in percent; 0 is none |
-| Chat Box | Pin Donations | true | Gifts, donations and raids that a busy chat pushes out of the box stay above it for a while |
-| Chat Box | Pin Seconds | 30 | How long they stay, counted from when they arrived (5 to 300) |
 | Chat Box | Hide Bots | true | Leaves out the messages of chat bots |
 | Chat Box | Hidden Names | empty | More names whose messages are not shown, separated by commas |
 | Chat Box | Icons | true | The platform before every name, a green sword for moderators, a golden star for subscribers, a heart for gifts and donations |
 | Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |
+| Donations | Show | true | Shows when somebody subscribes, gifts subscriptions or donates |
+| Donations | Highlight | 60 | How strong the purple strip behind such a line is, in percent; 0 is none |
+| Donations | Pin, Pin Seconds | true, 30 | A gift or donation that a busy chat pushes out of the box stays above it, up to so many seconds after it arrived (5 to 300) |
+| Raids | Show | true | Shows who is raiding the channel, on which platform and with how many viewers |
+| Raids | Highlight | 60 | How strong the orange strip behind a raid is, in percent; 0 is none |
+| Raids | Pin, Pin Seconds | true, 30 | The same as for donations, but for raids |
 | Emotes | Animated | true | Off: emotes that move stand still |
 | Emotes | Size | 140 | Height of an emote in percent of the text (50 to 300) |
 | Twitch, YouTube, Kick | Channel | empty | The channel name, for example mychannel |
