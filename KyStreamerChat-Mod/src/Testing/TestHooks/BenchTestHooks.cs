@@ -22,7 +22,7 @@ internal static class BenchTestHooks
     // words and emotes everybody has (7TV): some of them move
     private static readonly string[] Texts =
     {
-        "hello from the stream", "EZ Clap", "that jump was close RainbowPls", "what is this place called?",
+        "hello from the stream", "EZ Clap", "that jump was close PepePls", "what is this place called?",
         "peepoHappy peepoHappy", "FeelsDankMan a longer message that needs a second line in the box, like many do",
         "gg", "PartyParrot PartyParrot PartyParrot", "is this the new version of the game", "FeelsStrongMan Clap"
     };
