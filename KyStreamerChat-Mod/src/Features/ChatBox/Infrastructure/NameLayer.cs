@@ -19,7 +19,7 @@ internal sealed class NameLayer
     private const char NewLine = '\n';
 
     // in text sizes, measured from the line the letters stand on
-    private const float Above = 0.95f;
+    internal const float Above = 0.95f;
     private const float Below = 0.3f;
     private const float Side = 0.14f;
 

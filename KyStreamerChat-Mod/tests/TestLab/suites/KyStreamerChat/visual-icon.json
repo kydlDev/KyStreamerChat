@@ -12,11 +12,37 @@
     {
       "do": "setConfig",
       "values": {
+        "General/Enable YouTube": false,
+        "General/Enable Kick": false,
+        "General/Enable Twitch": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "expect": "<empty>"
+      },
+      "timeout": 10,
+      "label": "an empty box"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable YouTube": true,
+        "General/Enable Kick": true,
+        "General/Enable Twitch": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
         "Twitch/Channel": "kydldev",
         "Chat Box/Text Size": 34,
         "Chat Box/Width": 90,
         "Chat Box/Move Right": -900,
-        "Chat Box/Move Up": 260
+        "Chat Box/Move Up": 170
       }
     },
     {
@@ -60,7 +86,7 @@
       "who": "Ulf",
       "colour": "#FFB347",
       "sub": 1,
-      "text": "@KydlDev behind you!"
+      "text": "@KydlDev hi!"
     },
     {
       "do": "wait",

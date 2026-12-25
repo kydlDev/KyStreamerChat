@@ -165,6 +165,16 @@ internal static class ModTestHooks
         return StatusPage.Build().State;
     }
 
+    /// Writes into the log how often the memory was cleaned up so far: two of these lines say what a while costs.
+    [TestHook("KyStreamerChat.memory")]
+    private static string Memory(string label)
+    {
+        string state = $"{label}: collections={GC.CollectionCount(0)}, used={GC.GetTotalMemory(false) / 1048576} MB, " +
+                       $"at {UnityEngine.Time.realtimeSinceStartup:0.0} s";
+        ModLog.Info("Memory " + state);
+        return state;
+    }
+
     /// The text the chat box holds now.
     [TestHook("KyStreamerChat.box.text")]
     private static string BoxText()

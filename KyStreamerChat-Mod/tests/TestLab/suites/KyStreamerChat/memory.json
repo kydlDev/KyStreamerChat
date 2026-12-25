@@ -1,0 +1,103 @@
+{
+  "name": "memory",
+  "timeout": 300,
+  "description": "What a busy chat costs: how often the memory is cleaned up in 60 seconds, without the mod and with three live chats after everything is loaded",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.memory",
+      "args": {
+        "label": "off, start"
+      },
+      "contains": "off, start",
+      "label": "off, start"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.memory",
+      "args": {
+        "label": "off, end"
+      },
+      "contains": "off, end",
+      "label": "off, end"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "xqc",
+        "Kick/Channel": "xqc",
+        "YouTube/Channel": "@LofiGirl"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.memory",
+      "args": {
+        "label": "loading, start"
+      },
+      "contains": "loading, start",
+      "label": "loading, start"
+    },
+    {
+      "do": "wait",
+      "seconds": 40
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.memory",
+      "args": {
+        "label": "on, start"
+      },
+      "contains": "on, start",
+      "label": "on, start"
+    },
+    {
+      "do": "wait",
+      "seconds": 60
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.memory",
+      "args": {
+        "label": "on, end"
+      },
+      "contains": "on, end",
+      "label": "on, end"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

@@ -201,7 +201,7 @@ internal static class ModSettings
             "More names whose messages are not shown, separated by commas, for example your own bot.");
         Icons = c.Bind(section, "Icons", true,
             "Shows before every name which platform it is, a green sword for a moderator of the channel, a golden " +
-            "star for a subscriber or member a heart for a gift or donation and arrows for a raid.");
+            "star for a subscriber or member, a heart for a gift or donation, and arrows for a raid.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

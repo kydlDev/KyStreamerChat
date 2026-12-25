@@ -21,6 +21,8 @@ internal sealed class ChatBoxView
 {
     private const float Grey = PanelParts.Grey;
     private const float LeastSide = 40f;
+    private const float Edge = 2f;
+    private const float LeastRow = 20f;
     private const float Padding = PanelParts.Padding;
     private const float PercentToAlpha = PanelParts.PercentToAlpha;
     private const float HundredthsOfText = 100f;
@@ -42,6 +44,7 @@ internal sealed class ChatBoxView
     private readonly PinnedView _pins;
     private readonly TextMeshProUGUI _text;
     private (float, float, float, int, string) _arranged;
+    private float _height;
     private float _newestHeight;
     private int _rows;
     private float _rowsHeight;
@@ -100,7 +103,7 @@ internal sealed class ChatBoxView
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
     internal bool OnScreen => Alpha > 0f && _canvas.isActiveAndEnabled && _box.rect.width >= LeastSide &&
-                              _box.rect.height >= LeastSide && _text.textInfo.characterCount > 0 &&
+                              _box.rect.height >= LeastRow && _text.textInfo.characterCount > 0 &&
                               _box.anchoredPosition.x < ScreenRect().Width &&
                               _box.anchoredPosition.y < ScreenRect().Height;
 
@@ -153,7 +156,8 @@ internal sealed class ChatBoxView
         wishes.RowsHeight = _rows > 0 ? _rowsHeight : 0f;
         wishes.LeastHeight = _newestHeight;
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
-        _box.sizeDelta = new Vector2(place.Width, place.Height);
+        _height = place.Height;
+        _box.sizeDelta = new Vector2(place.Width, _rows > 0 ? _height : WholeRows(_height));
         _box.anchoredPosition = new Vector2(place.X, place.Y);
         _text.fontSize = textSize;
         _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
@@ -182,7 +186,7 @@ internal sealed class ChatBoxView
             _names.Arrange();
             _rowsHeight = RowsHeight(_rows);
             _newestHeight = RowsHeight(NewestRows());
-            float chosen = _rows > 0 ? _rowsHeight : _box.sizeDelta.y;
+            float chosen = _rows > 0 ? _rowsHeight : WholeRows(_height);
             _box.sizeDelta = new Vector2(_box.sizeDelta.x, Mathf.Max(chosen, _newestHeight));
         }
 
@@ -241,7 +245,7 @@ internal sealed class ChatBoxView
         return rows;
     }
 
-    // exactly as high as the newest rows, so no row is cut in half; empty rows count with the height of the font
+    // the height that shows the newest rows and nothing of the one above; empty rows count with the height of the font
     private float RowsHeight(int rows)
     {
         TMP_TextInfo info = _text.textInfo;
@@ -249,14 +253,40 @@ internal sealed class ChatBoxView
         float size = _text.fontSize;
         float row = size * (face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText);
         int written = info.characterCount > 0 ? Mathf.Min(rows, info.lineCount) : 0;
-        float height = (rows - written) * row + Padding * 2f;
+        float height = (rows - written) * row + Padding + Edge;
         if (written > 0)
         {
-            height += info.lineInfo[info.lineCount - written].ascender - info.lineInfo[info.lineCount - 1].descender;
+            height += info.lineInfo[info.lineCount - written].baseline + NameLayer.Above * size -
+                      info.lineInfo[info.lineCount - 1].descender;
         }
 
-        ModLog.Verbose($"ChatBoxView.RowsHeight: rows={rows}, written={written}, one row={row:0.0}, all={height:0}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.RowsHeight", RuleLog.DetailSeconds,
+                $"ChatBoxView.RowsHeight: rows={rows}, written={written}, one row={row:0.0}, all={height:0}");
+        }
+
         return height;
+    }
+
+    // a height the player chose in percent rarely fits the rows: the one that would be cut in half is left out
+    private float WholeRows(float height)
+    {
+        int lines = _text.textInfo.characterCount > 0 ? _text.textInfo.lineCount : 0;
+        int rows = 0;
+        while (rows < lines && RowsHeight(rows + 1) <= height)
+        {
+            rows++;
+        }
+
+        bool cut = rows > 0 && rows < lines;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.WholeRows", RuleLog.DetailSeconds,
+                $"ChatBoxView.WholeRows: {rows} of {lines} rows in {height:0}");
+        }
+
+        return cut ? RowsHeight(rows) : height;
     }
 
     // where the game writes its chat: its text sits in a frame that hangs on an edge of the screen

@@ -12,6 +12,32 @@
     {
       "do": "setConfig",
       "values": {
+        "General/Enable YouTube": false,
+        "General/Enable Kick": false,
+        "General/Enable Twitch": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "expect": "<empty>"
+      },
+      "timeout": 10,
+      "label": "an empty box"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable YouTube": true,
+        "General/Enable Kick": true,
+        "General/Enable Twitch": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "values": {
         "Donations/Pin Seconds": 120,
         "Raids/Pin Seconds": 120
       }
