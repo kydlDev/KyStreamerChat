@@ -16,6 +16,7 @@ internal static class UiText
         { "kystreamerchat_menu_title", "KyStreamerChat" },
         { "kystreamerchat_menu_footer", "Esc to close" },
         { "kystreamerchat_box_sample", "The stream chat is shown here." },
+        { "kystreamerchat_box_not_drawable", "(characters the game cannot show)" },
         { "kystreamerchat_support_subscribed", "just subscribed" },
         { "kystreamerchat_support_subscribed_months", "subscribed for {0} months" },
         { "kystreamerchat_support_member", "just became a member" },
