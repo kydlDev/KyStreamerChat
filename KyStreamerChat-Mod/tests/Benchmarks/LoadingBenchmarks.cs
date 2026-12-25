@@ -62,6 +62,6 @@ public class LoadingBenchmarks
             "\"message\":{\"runs\":[{\"text\":\"what a good fight this was \"}]}}}}}"));
         return "{\"continuationContents\":{\"liveChatContinuation\":{\"continuations\":[" +
                "{\"timedContinuationData\":{\"timeoutMs\":2500,\"continuation\":\"T2\"}}],\"actions\":" +
-                   "[" + actions + "]}}}";
+               "[" + actions + "]}}}";
     }
 }

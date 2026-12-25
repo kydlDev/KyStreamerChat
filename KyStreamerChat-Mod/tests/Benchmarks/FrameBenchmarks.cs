@@ -16,14 +16,15 @@ public class FrameBenchmarks
 {
     private const int History = 200;
     private const int Burst = 100;
-    private readonly ChatLog _log = BusyChat.Log(History);
-    private readonly GifSheet _sheet = GifSheet.Of(GifReader.Read(GifPacker.Moving(32, 100), 100));
 
     private readonly string[] _lines = Enumerable.Range(0, Burst).Select(i =>
         "@badge-info=subscriber/12;badges=subscriber/12;color=#1E90FF;display-name=Viewer" + i +
         ";emotes=25:0-4;id=abc" + i + ";mod=0;room-id=1;subscriber=1;tmi-sent-ts=1;user-id=" + i +
         " :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #channel :Kappa this was a really good fight " +
-            "@streamer").ToArray();
+        "@streamer").ToArray();
+
+    private readonly ChatLog _log = BusyChat.Log(History);
+    private readonly GifSheet _sheet = GifSheet.Of(GifReader.Read(GifPacker.Moving(32, 100), 100));
 
     private double _now;
 
