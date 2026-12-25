@@ -23,6 +23,15 @@ internal class EmoteAddressTests
         Assert.That(EmoteAddresses.List(service, platform, "7"), Is.EqualTo(expected));
     }
 
+    [TestCase(ChatPlatform.Twitch, new[] { EmoteService.Ffz, EmoteService.Bttv })]
+    [TestCase(ChatPlatform.YouTube, new[] { EmoteService.Bttv })]
+    [TestCase(ChatPlatform.Kick, new EmoteService[0], Description = "7TV tells it at once")]
+    [TestCase(ChatPlatform.Game, new EmoteService[0], Description = "the ones for everybody hardly ever change")]
+    public void WithoutNews_AreTheServicesToAskAgain(ChatPlatform platform, EmoteService[] expected)
+    {
+        Assert.That(EmoteAddresses.WithoutNews(platform), Is.EqualTo(expected));
+    }
+
     [Test]
     public void EveryPlatform_HasAService()
     {

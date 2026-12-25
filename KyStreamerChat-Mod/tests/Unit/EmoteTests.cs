@@ -131,6 +131,32 @@ public class EmoteTests
     }
 
     [Test]
+    public void TheSameListAgain_ChangesNothing_ANewEmoteInItDoes()
+    {
+        EmoteBook book = new();
+        ChatEmote[] list = { Make(EmoteService.Bttv, "1", "Head"), Make(EmoteService.Bttv, "2", "Tail") };
+        book.Set(EmoteService.Bttv, ChatPlatform.Twitch, list);
+        int version = book.Version;
+        Assert.That(book.Set(EmoteService.Bttv, ChatPlatform.Twitch, list), Is.EqualTo(2));
+        Assert.That(book.Version, Is.EqualTo(version), "the text is not written again for nothing");
+
+        book.Set(EmoteService.Bttv, ChatPlatform.Twitch, list.Append(Make(EmoteService.Bttv, "3", "Body")));
+        Assert.That(book.Find("Body").Id, Is.EqualTo("3"));
+        Assert.That(book.Version, Is.GreaterThan(version));
+    }
+
+    [TestCase("2", "Other", Description = "another name")]
+    [TestCase("9", "Tail", Description = "another picture")]
+    public void AListOfTheSameLength_WithAnotherEmote_IsTaken(string id, string name)
+    {
+        EmoteBook book = new();
+        ChatEmote head = Make(EmoteService.Bttv, "1", "Head");
+        book.Set(EmoteService.Bttv, ChatPlatform.Twitch, new[] { head, Make(EmoteService.Bttv, "2", "Tail") });
+        book.Set(EmoteService.Bttv, ChatPlatform.Twitch, new[] { head, Make(EmoteService.Bttv, id, name) });
+        Assert.That(book.Find(name).Id, Is.EqualTo(id));
+    }
+
+    [Test]
     public void ANewName_ReplacesTheOldOne()
     {
         EmoteBook book = new();

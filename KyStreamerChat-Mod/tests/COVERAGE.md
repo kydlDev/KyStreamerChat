@@ -19,7 +19,8 @@ Update this file with every feature and every new test.
 | Kick and YouTube: channel names, messages, deletes, moderators | KickTests, YouTubeTests | - | visual-box | a real channel | Automated |
 | Kick and YouTube: real connections in the game | - | - | platforms-live | - | Automated |
 | Emotes: lists, order, changes while playing, GIF | EmoteTests, EmoteAddressTests, EmoteTextTests, JsonReaderTests, GifReaderTests | - | twitch-live | look of the emotes (user) | Automated + Manual |
-| Emotes: the news lines of 7TV and BTTV open in the game | EmoteTests | - | platforms-live | - | Automated |
+| Emotes: the news line of 7TV opens in the game | EmoteTests | - | platforms-live | - | Automated |
+| Emotes: the lists of BTTV and FFZ are read every minute | EmoteTests, EmoteAddressTests | - | emote-update | - | Automated |
 | Emotes: a real change by a streamer arrives while playing | - | - | - | add an emote on 7TV while playing | Gap |
 | Icons, moderator badge, plates behind the names | EmoteAddressTests, ChatLogTests | - | visual-box | look (user) | Automated + Manual |
 | Subscriber icon, messages for the streamer | TwitchTests, KickTests, YouTubeTests, MentionsTests, ChatLogTests | - | visual-box | look (user) | Automated |

@@ -110,6 +110,13 @@ internal static class ModTestHooks
         return EmoteFeature.Instance.Book.Count;
     }
 
+    /// Is this word an emote of BTTV, 7TV or FFZ now?
+    [TestHook("KyStreamerChat.emotes.knows")]
+    private static bool KnowsEmote(string word)
+    {
+        return EmoteFeature.Instance.Book.Find(word) != null;
+    }
+
     /// How many emote pictures the chat box draws now.
     [TestHook("KyStreamerChat.emotes.shown")]
     private static int EmotesShown()

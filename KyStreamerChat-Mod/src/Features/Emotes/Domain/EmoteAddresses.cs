@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Emotes.Domain;
@@ -26,6 +27,17 @@ internal static class EmoteAddresses
         bool isKnown = Known.TryGetValue(platform, out EmoteService[] known);
         EmoteService[] services = isKnown ? known : Array.Empty<EmoteService>();
         RuleLog.Verbose($"EmoteAddresses.ServicesFor: {platform} has {services.Length}");
+        return services;
+    }
+
+    /// The services of a channel whose new emotes only a look at the list tells: FFZ has no live line, and the one of
+    /// BTTV only takes TLS 1.3, which the game does not know (2026-12-25).
+    internal static IReadOnlyList<EmoteService> WithoutNews(ChatPlatform platform)
+    {
+        EmoteService[] services = platform == ChatPlatform.Game
+            ? Array.Empty<EmoteService>()
+            : ServicesFor(platform).Where(s => s != EmoteService.SevenTv).ToArray();
+        RuleLog.Verbose($"EmoteAddresses.WithoutNews: {platform} has {services.Length}");
         return services;
     }
 

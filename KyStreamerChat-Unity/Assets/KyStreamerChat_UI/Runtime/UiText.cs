@@ -48,7 +48,7 @@ internal static class UiText
         { "kystreamerchat_status_new_bttv", "New BTTV emotes" },
         { "kystreamerchat_status_new_ffz", "New FFZ emotes" },
         { "kystreamerchat_status_at_once", "Shown at once" },
-        { "kystreamerchat_status_later", "Shown within 5 minutes" },
+        { "kystreamerchat_status_later", "Shown within a few minutes" },
         { "kystreamerchat_status_reload", "Reload emotes" },
         { "kystreamerchat_status_reload_note", "Loads all emotes again now, for example right after you added one." }
     };

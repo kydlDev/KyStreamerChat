@@ -1,7 +1,7 @@
 {
   "name": "platforms-live",
   "timeout": 200,
-  "description": "Real connections to Kick and YouTube from inside the game, both without a login, and the live lines of 7TV and BTTV (needs the internet; the YouTube channel streams day and night)",
+  "description": "Real connections to Kick and YouTube from inside the game, both without a login, and the live line of 7TV (needs the internet; the YouTube channel streams day and night)",
   "steps": [
     {
       "do": "hook",
@@ -42,20 +42,10 @@
       "until": {
         "check": "hook",
         "name": "KyStreamerChat.emotes.status",
-        "contains": "7TV news Open"
+        "contains": "7TV news Open,"
       },
       "timeout": 45,
       "label": "7TV tells about new emotes"
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "KyStreamerChat.emotes.status",
-        "contains": "BTTV news Open"
-      },
-      "timeout": 45,
-      "label": "BTTV tells about new emotes"
     },
     {
       "do": "hook",

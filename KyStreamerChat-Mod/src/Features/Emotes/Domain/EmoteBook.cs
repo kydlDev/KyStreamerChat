@@ -21,7 +21,7 @@ internal sealed class EmoteBook
 
     internal int Count => _shelves.Values.Sum(shelf => shelf.Count);
 
-    /// Replaces a whole list. Returns how many emotes it holds now.
+    /// Replaces a whole list; the same list again changes nothing. Returns how many emotes it holds now.
     internal int Set(EmoteService service, ChatPlatform owner, IEnumerable<ChatEmote> emotes)
     {
         var shelf = new Dictionary<string, ChatEmote>();
@@ -30,9 +30,16 @@ internal sealed class EmoteBook
             shelf[emote.Name] = emote;
         }
 
-        _shelves[(service, owner)] = shelf;
-        Changed();
-        RuleLog.Verbose($"EmoteBook.Set: {service} of {owner}, emotes={shelf.Count}");
+        bool same = _shelves.TryGetValue((service, owner), out Dictionary<string, ChatEmote> before) &&
+                    before.Count == shelf.Count &&
+                    shelf.All(e => before.TryGetValue(e.Key, out ChatEmote old) && old.Id == e.Value.Id);
+        if (!same)
+        {
+            _shelves[(service, owner)] = shelf;
+            Changed();
+        }
+
+        RuleLog.Verbose($"EmoteBook.Set: {service} of {owner}, emotes={shelf.Count}, same as before={same}");
         return shelf.Count;
     }
 

@@ -1,0 +1,79 @@
+{
+  "name": "emote-update",
+  "timeout": 180,
+  "description": "The BTTV list of the channel is read again every minute: an emote it does not have is gone from the box a minute later",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Twitch/Channel": "xqc"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.status",
+        "contains": "7TV news Open,"
+      },
+      "timeout": 45,
+      "label": "the emotes of the channel are there"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.emotes.news",
+      "args": {
+        "service": "Bttv",
+        "message": "{\"name\": \"emote_create\", \"data\": {\"channel\": \"twitch:1\", \"emote\": {\"id\": \"5f1b0186cf6d2144653d2970\", \"code\": \"KyLabEmote\", \"imageType\": \"gif\", \"animated\": true}}}"
+      },
+      "expect": 1,
+      "label": "an emote BTTV's list does not have"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.emotes.knows",
+      "args": {
+        "word": "KyLabEmote"
+      },
+      "expect": true,
+      "label": "the mod knows it"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.emotes.knows",
+        "args": {
+          "word": "KyLabEmote"
+        },
+        "expect": false
+      },
+      "timeout": 80,
+      "label": "the next look at the list takes it away"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}
