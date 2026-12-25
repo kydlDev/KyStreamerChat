@@ -74,7 +74,7 @@ internal static class ModSettings
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
-    /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
+    /// Is the mod switched on ([General] Enable Mod)? Off = inert: no box and no connections.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable {Feature} (null = a mod
@@ -103,8 +103,7 @@ internal static class ModSettings
         // then KyMovedSettings.Old(c, true, "Old section", "Old key")
         EnableMod = c.Bind("General", "Enable Mod", true,
             ConfigOrder.First(
-                "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
-                "stay in the world."));
+                "Switches the whole mod on / off while playing. Off: no stream chat, only the chat of the game."));
         EnableTwitch = c.Bind("General", "Enable Twitch", true,
             "Shows the chat of the Twitch channel you typed in the Twitch settings.");
         EnableYouTube = c.Bind("General", "Enable YouTube", true,
