@@ -62,7 +62,7 @@ internal sealed class ChatBoxFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.IsEnabled", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.IsEnabled", RuleLog.DetailSeconds, $"ChatBoxFeature.IsEnabled: returns " +
                                                                             $"{enabled}");
@@ -108,7 +108,7 @@ internal sealed class ChatBoxFeature : IFeature
             shown = Show(Hud.IsUserHidden());
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.AfterGameChat", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.AfterGameChat", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.AfterGameChat: running={_running}, shown={shown}, {Plan}");
@@ -159,7 +159,7 @@ internal sealed class ChatBoxFeature : IFeature
         }
 
         bool set = _view.SetAlpha(visible ? alpha : 0f);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Show", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.Show", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.Show: visible={visible}, set={set}, alpha={alpha:0.00}, age={age:0.0} s, " +
@@ -196,7 +196,7 @@ internal sealed class ChatBoxFeature : IFeature
             _view.SetText(text);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Refresh", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.Refresh", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.Refresh: changed={changed}, state={_shownState}, length={text.Length}");
@@ -224,7 +224,7 @@ internal sealed class ChatBoxFeature : IFeature
         _view.Pin(_pinned, EmoteSize(), now,
             (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.Donations.Highlight.Value,
                 ModSettings.Raids.Highlight.Value));
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Pin", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.Pin", RuleLog.DetailSeconds, $"ChatBoxFeature.Pin: pins={pins.Count}");
         }
@@ -232,36 +232,47 @@ internal sealed class ChatBoxFeature : IFeature
 
     private string Icons(ChatMessage message)
     {
-        ChatIcon platform = message.Platform switch
+        string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
+        string icons = Drawn(IconOf(message.Platform)) + (badge.Length > 0 ? badge + " " : "");
+        icons += message.IsSubscriber ? Drawn(ChatIcon.Subscriber) : "";
+        bool gave = message.Support != SupportKind.None && message.Support != SupportKind.Subscribed;
+        if (gave)
+        {
+            icons += Drawn(message.Support == SupportKind.Raid ? ChatIcon.Raid : ChatIcon.Thanks);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Icons", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.Icons: {message.Platform}, moderator={message.IsModerator}, " +
+                $"subscriber={message.IsSubscriber}, gave={gave}");
+        }
+
+        return icons;
+    }
+
+    private static ChatIcon IconOf(ChatPlatform platform)
+    {
+        ChatIcon icon = platform switch
         {
             ChatPlatform.YouTube => ChatIcon.YouTube,
             ChatPlatform.Kick => ChatIcon.Kick,
             _ => ChatIcon.Twitch
         };
-        string badge = message.IsModerator ? EmoteText.Icon(_emotes.Pictures.Moderator()) : "";
-        string icons = Drawn(platform) + (badge.Length > 0 ? badge + " " : "");
-        icons += message.IsSubscriber ? Drawn(ChatIcon.Subscriber) : "";
-        icons += message.Support switch
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.IconOf", RuleLog.StatusSeconds))
         {
-            SupportKind.None or SupportKind.Subscribed => "",
-            SupportKind.Raid => Drawn(ChatIcon.Raid),
-            _ => Drawn(ChatIcon.Thanks)
-        };
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
-                $"ChatBoxFeature.Icons: {platform}, moderator={message.IsModerator}, " +
-                $"subscriber={message.IsSubscriber}");
+            ModLog.Every("ChatBoxFeature.IconOf", RuleLog.StatusSeconds,
+                $"ChatBoxFeature.IconOf: {platform}, returns {icon}");
         }
 
-        return icons;
+        return icon;
     }
 
     // room for one of the mod's own icons, and a space behind it
     private string Drawn(ChatIcon icon)
     {
         string room = EmoteText.Icon(_emotes.Pictures.Icon(icon)) + " ";
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Drawn", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxFeature.Drawn", RuleLog.StatusSeconds,
                 $"ChatBoxFeature.Drawn: {icon}, length={room.Length}");
@@ -274,7 +285,7 @@ internal sealed class ChatBoxFeature : IFeature
     {
         string text = Loc.T(SupportText.Key(message)).Replace("{1}", message.Platform.ToString())
             .Replace("{0}", SupportText.Value(message));
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Support", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxFeature.Support", RuleLog.StatusSeconds, $"ChatBoxFeature.Support: {text}");
         }
@@ -291,7 +302,7 @@ internal sealed class ChatBoxFeature : IFeature
         // a picture made of dots: the streamer sees that somebody wrote something
         bool nothingLeft = said.Length > 0 && string.IsNullOrWhiteSpace(_view.Writable(written));
         written = nothingLeft ? Loc.T("kystreamerchat_box_not_drawable") : written;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Said", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxFeature.Said", RuleLog.StatusSeconds,
                 $"ChatBoxFeature.Said: length {said.Length} -> {written.Length}");
@@ -303,7 +314,7 @@ internal sealed class ChatBoxFeature : IFeature
     private static float EmoteSize()
     {
         float size = ModSettings.EmoteSize.Value / Percent;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.EmoteSize", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.EmoteSize", RuleLog.DetailSeconds, $"ChatBoxFeature.EmoteSize: {size}");
         }
@@ -320,7 +331,7 @@ internal sealed class ChatBoxFeature : IFeature
             MoveRight = ModSettings.MoveRight.Value,
             MoveUp = ModSettings.MoveUp.Value
         };
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxFeature.Wishes", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxFeature.Wishes", RuleLog.DetailSeconds,
                 $"ChatBoxFeature.Wishes: width={wishes.WidthPercent} %, height={wishes.HeightPercent} %, " +

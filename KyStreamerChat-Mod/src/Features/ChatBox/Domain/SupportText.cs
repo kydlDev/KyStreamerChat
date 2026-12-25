@@ -34,7 +34,7 @@ internal static class SupportText
         bool known = texts.TryGetValue(message.Support, out (string One, string Several) key);
         string name = message.SupportCount > 1 ? key.Several : key.One;
         string full = known ? Start + name : "";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("SupportText.Key", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SupportText.Key", RuleLog.StatusSeconds, $"SupportText.Key: {message.Support}, '{full}'");
         }
@@ -47,7 +47,7 @@ internal static class SupportText
     {
         string count = message.SupportCount.ToString("N0", CultureInfo.InvariantCulture);
         string value = message.SupportAmount.Length > 0 ? TextCleaner.Clean(message.SupportAmount) : count;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("SupportText.Value", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SupportText.Value", RuleLog.StatusSeconds, $"SupportText.Value: returns '{value}'");
         }

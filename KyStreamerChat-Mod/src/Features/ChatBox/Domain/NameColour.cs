@@ -41,7 +41,7 @@ internal static class NameColour
         }
 
         string colour = "#" + Hex(rgb[0]) + Hex(rgb[1]) + Hex(rgb[Channels - 1]);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NameColour.Of", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NameColour.Of", RuleLog.StatusSeconds, $"NameColour.Of: chosen={chosen}, returns {colour}");
         }
@@ -63,7 +63,7 @@ internal static class NameColour
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NameColour.Parse", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NameColour.Parse", RuleLog.StatusSeconds,
                 $"NameColour.Parse: hex={hex}, valid={rgb != null}");
@@ -80,7 +80,7 @@ internal static class NameColour
             sum += rgb[i] * Weights[i];
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NameColour.Brightness", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NameColour.Brightness", RuleLog.StatusSeconds, $"NameColour.Brightness: returns {sum:0.00}");
         }
@@ -98,7 +98,7 @@ internal static class NameColour
         }
 
         string colour = Spare[hash % (uint)Spare.Length];
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NameColour.SpareFor", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NameColour.SpareFor", RuleLog.StatusSeconds, $"NameColour.SpareFor: returns {colour}");
         }
@@ -109,7 +109,7 @@ internal static class NameColour
     private static string Hex(double channel)
     {
         string hex = ((int)Math.Round(channel * Full)).ToString("X2", CultureInfo.InvariantCulture);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NameColour.Hex", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NameColour.Hex", RuleLog.StatusSeconds, $"NameColour.Hex: {channel:0.00} -> {hex}");
         }

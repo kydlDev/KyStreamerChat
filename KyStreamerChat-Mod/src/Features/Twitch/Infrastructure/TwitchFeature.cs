@@ -56,7 +56,7 @@ internal sealed class TwitchFeature : PlatformFeature, IFeature
                 break;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchFeature.Handle", RuleLog.StatusSeconds))
         {
             ModLog.Every("TwitchFeature.Handle", RuleLog.StatusSeconds, $"TwitchFeature.Handle: {happened.Kind}");
         }
@@ -93,7 +93,7 @@ internal sealed class TwitchFeature : PlatformFeature, IFeature
             Connect(now);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchFeature.Work", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchFeature.Work", RuleLog.DetailSeconds, $"TwitchFeature.Work: state={State}");
         }

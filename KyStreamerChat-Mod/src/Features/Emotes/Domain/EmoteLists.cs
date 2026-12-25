@@ -30,7 +30,7 @@ internal static class EmoteLists
         string id = one["id"].Text;
         string address = $"https://cdn.betterttv.net/emote/{id}/2x";
         bool moves = one["animated"].IsTrue || one["imageType"].Text == "gif";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteLists.BttvEmote", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EmoteLists.BttvEmote", RuleLog.DetailSeconds, $"EmoteLists.BttvEmote: {id}, moves={moves}");
         }
@@ -62,7 +62,7 @@ internal static class EmoteLists
         bool moves = one["data"]["animated"].IsTrue;
         bool onTop = (Number(one["flags"]) & SevenTvActiveOnTop) != 0 ||
                      (Number(one["data"]["flags"]) & SevenTvOnTop) != 0;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteLists.SevenTvEmote", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EmoteLists.SevenTvEmote", RuleLog.DetailSeconds,
                 $"EmoteLists.SevenTvEmote: {id}, moves={moves}, onTop={onTop}");
@@ -95,7 +95,7 @@ internal static class EmoteLists
     {
         string id = one["id"].Text;
         bool moves = one["animated"].Members != null;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteLists.FfzEmote", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EmoteLists.FfzEmote", RuleLog.DetailSeconds, $"EmoteLists.FfzEmote: {id}, moves={moves}");
         }
@@ -114,7 +114,7 @@ internal static class EmoteLists
     private static bool IsUsable(ChatEmote emote)
     {
         bool usable = emote.Name.Length > 0 && emote.Id.Length > 0 && emote.Id.All(char.IsLetterOrDigit);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteLists.IsUsable", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EmoteLists.IsUsable", RuleLog.DetailSeconds, $"EmoteLists.IsUsable: {emote.Id} is {usable}");
         }
@@ -125,7 +125,7 @@ internal static class EmoteLists
     private static int Number(JsonValue value)
     {
         int number = int.TryParse(value.Text, out int read) ? read : 0;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteLists.Number", RuleLog.DetailSeconds))
         {
             RuleLog.Every("EmoteLists.Number", RuleLog.DetailSeconds, $"EmoteLists.Number: returns {number}");
         }

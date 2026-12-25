@@ -49,7 +49,7 @@ internal static class Emoji
             end = Sign(text, at);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.LengthAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.LengthAt", RuleLog.StatusSeconds, $"Emoji.LengthAt: U+{first:X4} takes {end - at}");
         }
@@ -67,7 +67,7 @@ internal static class Emoji
             address = Pictures + string.Join("_", parts) + Size;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.Address", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.Address", RuleLog.StatusSeconds, $"Emoji.Address: '{word}' is '{address}'");
         }
@@ -98,7 +98,7 @@ internal static class Emoji
             next = CodeAt(text, end) == Joiner ? end + 1 : -1;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.Sign", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.Sign", RuleLog.StatusSeconds, $"Emoji.Sign: from {at} to {end}");
         }
@@ -109,7 +109,7 @@ internal static class Emoji
     private static int SkipAsPicture(string text, int at)
     {
         int after = CodeAt(text, at) == AsPicture ? at + 1 : at;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.SkipAsPicture", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.SkipAsPicture", RuleLog.StatusSeconds, $"Emoji.SkipAsPicture: {at} -> {after}");
         }
@@ -125,7 +125,7 @@ internal static class Emoji
             codes.Add(CodeAt(word, at));
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.Codes", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.Codes", RuleLog.StatusSeconds, $"Emoji.Codes: {codes.Count} in {word.Length}");
         }
@@ -138,7 +138,7 @@ internal static class Emoji
     {
         int alone = at < text.Length ? text[at] : 0;
         int code = at + 1 < text.Length && char.IsSurrogatePair(text, at) ? char.ConvertToUtf32(text, at) : alone;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.CodeAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.CodeAt", RuleLog.StatusSeconds, $"Emoji.CodeAt: {at} is U+{code:X4}");
         }
@@ -149,7 +149,7 @@ internal static class Emoji
     private static int SizeOf(int code)
     {
         int size = code > char.MaxValue ? 2 : 1;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.SizeOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.SizeOf", RuleLog.StatusSeconds, $"Emoji.SizeOf: U+{code:X4} takes {size}");
         }
@@ -160,7 +160,7 @@ internal static class Emoji
     private static bool IsIn(int code, (int First, int Last)[] ranges)
     {
         bool found = ranges.Any(r => code >= r.First && code <= r.Last);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoji.IsIn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.IsIn", RuleLog.StatusSeconds, $"Emoji.IsIn: U+{code:X4} {found}");
         }

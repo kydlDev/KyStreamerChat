@@ -46,7 +46,7 @@ internal static class TwitchEvents
                 break;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEvents.From", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEvents.From", RuleLog.StatusSeconds,
                 $"TwitchEvents.From: command={irc.Command}, returns {result.Kind}");
@@ -60,7 +60,7 @@ internal static class TwitchEvents
         ChatMessage message = Message(irc);
         SupportKind support = TwitchSupport.Fill(irc, message);
         bool shown = irc.Command == "PRIVMSG" || support != SupportKind.None || message.Text.Length > 0;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEvents.Said", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEvents.Said", RuleLog.StatusSeconds, $"TwitchEvents.Said: {support}, shown={shown}");
         }
@@ -79,7 +79,7 @@ internal static class TwitchEvents
 
     private static ChatEvent About(ChatEventKind kind, string subject)
     {
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEvents.About", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEvents.About", RuleLog.StatusSeconds,
                 $"TwitchEvents.About: kind={kind}, subject={subject}");
@@ -105,7 +105,7 @@ internal static class TwitchEvents
             ReplyTo = irc.Tag("reply-parent-user-login")
         };
         TwitchEmotes.Find(irc.Tag("emotes"), message.Text, message.Emotes);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEvents.Message", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEvents.Message", RuleLog.StatusSeconds,
                 $"TwitchEvents.Message: id={message.Id}, length={message.Text.Length}");
@@ -119,7 +119,7 @@ internal static class TwitchEvents
         string plain = text.StartsWith(ActionStart, StringComparison.Ordinal)
             ? text.Substring(ActionStart.Length).TrimEnd(ActionEnd)
             : text;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEvents.Plain", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEvents.Plain", RuleLog.StatusSeconds,
                 $"TwitchEvents.Plain: {text.Length} -> {plain.Length} characters");

@@ -63,7 +63,7 @@ internal abstract class PlatformFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(Switch);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"PlatformFeature.IsEnabled {Platform}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"PlatformFeature.IsEnabled {Platform}", RuleLog.DetailSeconds,
                 $"PlatformFeature.IsEnabled: {Platform}, returns {enabled}");
@@ -129,7 +129,7 @@ internal abstract class PlatformFeature : IFeature
                 _log.RemovePlatform(Platform);
                 break;
             default:
-                if (RuleLog.IsOn())
+                if (RuleLog.IsOn() && ModLog.IsDue("PlatformFeature.Apply.Other", RuleLog.DetailSeconds))
                 {
                     ModLog.Every("PlatformFeature.Apply.Other", RuleLog.DetailSeconds,
                         $"PlatformFeature.Apply: {Platform}, nothing to do for {happened.Kind} {happened.Subject}");
@@ -138,7 +138,7 @@ internal abstract class PlatformFeature : IFeature
                 break;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("PlatformFeature.Apply", RuleLog.StatusSeconds))
         {
             ModLog.Every("PlatformFeature.Apply", RuleLog.StatusSeconds,
                 $"PlatformFeature.Apply: {Platform}, {happened.Kind}, kept={_log.Messages.Count}");
@@ -167,7 +167,7 @@ internal abstract class PlatformFeature : IFeature
             _log.Add(message);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("PlatformFeature.Take", RuleLog.StatusSeconds))
         {
             ModLog.Every("PlatformFeature.Take", RuleLog.StatusSeconds,
                 $"PlatformFeature.Take: {Platform}, support={message.Support}, wanted={wanted}");
@@ -188,7 +188,7 @@ internal abstract class PlatformFeature : IFeature
             Work(Clock.Now);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"PlatformFeature.Tick {Platform}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"PlatformFeature.Tick {Platform}", RuleLog.DetailSeconds,
                 $"PlatformFeature.Tick: {Platform}, {Status}");

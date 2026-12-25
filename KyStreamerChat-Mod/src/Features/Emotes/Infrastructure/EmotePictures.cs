@@ -59,7 +59,7 @@ internal sealed class EmotePictures
         }
 
         EmotePicture picture = address.Length == 0 ? null : Get(address, animated, emote != null && emote.OnTop);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Find", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Find", RuleLog.StatusSeconds,
                 $"EmotePictures.Find: {word}, address='{address}', ready={picture?.Ready}");
@@ -79,7 +79,7 @@ internal sealed class EmotePictures
         }
 
         picture.UsedIn = _build;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Icon", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Icon", RuleLog.StatusSeconds, $"EmotePictures.Icon: {key}, " +
                                                                       $"{picture.Place.Number}");
@@ -93,7 +93,7 @@ internal sealed class EmotePictures
     {
         EmotePicture picture = Get(ModeratorBadge, false, false);
         picture.Place.Height = IconHeight;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Moderator", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Moderator", RuleLog.StatusSeconds,
                 $"EmotePictures.Moderator: ready={picture.Ready}, failed={picture.Failed}");
@@ -106,7 +106,7 @@ internal sealed class EmotePictures
     internal EmotePicture Numbered(int number)
     {
         _byNumber.TryGetValue(number, out EmotePicture picture);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Numbered", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmotePictures.Numbered", RuleLog.DetailSeconds,
                 $"EmotePictures.Numbered: {number} is {picture?.Address ?? "<gone>"}");
@@ -137,7 +137,7 @@ internal sealed class EmotePictures
         }
 
         MakeRoom();
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Tick", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmotePictures.Tick", RuleLog.DetailSeconds,
                 $"EmotePictures.Tick: loading={loading}, kept={_byNumber.Count}, version={Version}");
@@ -167,7 +167,7 @@ internal sealed class EmotePictures
     {
         string smiley = Emoticons.Address(word);
         string address = smiley.Length > 0 ? smiley : Emoji.Address(word);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Typed", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Typed", RuleLog.StatusSeconds, $"EmotePictures.Typed: '{word}', '{address}'");
         }
@@ -178,7 +178,7 @@ internal sealed class EmotePictures
     private static string Address(ChatEmote emote, bool animated)
     {
         string address = animated && emote.IsAnimated ? emote.MovingPicture : emote.StillPicture;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Address", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Address", RuleLog.StatusSeconds, $"EmotePictures.Address: {address}");
         }
@@ -196,7 +196,7 @@ internal sealed class EmotePictures
         }
 
         picture.UsedIn = _build;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.Get", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmotePictures.Get", RuleLog.StatusSeconds, $"EmotePictures.Get: {key}");
         }
@@ -226,7 +226,7 @@ internal sealed class EmotePictures
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePictures.MakeRoom", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmotePictures.MakeRoom", RuleLog.DetailSeconds,
                 $"EmotePictures.MakeRoom: too many={tooMany}, kept={_byNumber.Count}");

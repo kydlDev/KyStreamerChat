@@ -11,7 +11,7 @@ internal readonly struct LayoutPlan : IEquatable<LayoutPlan>
     {
         (ShowStream, HideGameChat, AboveGameChat, WithGameLines) =
             (showStream, hideGameChat, aboveGameChat, withGameLines);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("LayoutPlan", RuleLog.DetailSeconds))
         {
             RuleLog.Every("LayoutPlan", RuleLog.DetailSeconds,
                 $"LayoutPlan: showStream={showStream}, hideGameChat={hideGameChat}");

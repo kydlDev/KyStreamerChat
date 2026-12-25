@@ -72,7 +72,7 @@ internal sealed class PlatePool
         place.anchoredPosition = corner;
         place.sizeDelta = size;
         Count++;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"PlatePool.Put {_area.name}", RuleLog.StatusSeconds))
         {
             ModLog.Every($"PlatePool.Put {_area.name}", RuleLog.StatusSeconds,
                 $"PlatePool.Put: {_area.name} at {corner}, size {size}");

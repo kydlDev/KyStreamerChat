@@ -119,7 +119,7 @@ internal sealed class EmoteBook
     {
         _found ??= Merge();
         _found.TryGetValue(word, out ChatEmote emote);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteBook.Find", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteBook.Find", RuleLog.StatusSeconds, $"EmoteBook.Find: {word} is " +
                                                                    $"{emote?.Id ?? "<none>"}");

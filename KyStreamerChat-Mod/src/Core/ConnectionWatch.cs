@@ -36,7 +36,7 @@ internal sealed class ConnectionWatch
     {
         _heardAt = now;
         _opening = false;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ConnectionWatch.Heard", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ConnectionWatch.Heard", RuleLog.DetailSeconds, $"ConnectionWatch.Heard: at {now:0.0} s");
         }
@@ -51,7 +51,7 @@ internal sealed class ConnectionWatch
     internal bool IsSilent(double now)
     {
         bool silent = now - _heardAt > (_opening ? LongestOpening : _longestSilence);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ConnectionWatch.IsSilent", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ConnectionWatch.IsSilent", RuleLog.DetailSeconds,
                 $"ConnectionWatch.IsSilent: returns {silent}, opening={_opening}, heard {now - _heardAt:0.0} s ago");
@@ -72,7 +72,7 @@ internal sealed class ConnectionWatch
     internal bool MayOpen(double now)
     {
         bool may = now >= RetryAt;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ConnectionWatch.MayOpen", RuleLog.DetailSeconds))
         {
             RuleLog.Every("ConnectionWatch.MayOpen", RuleLog.DetailSeconds,
                 $"ConnectionWatch.MayOpen: returns {may}, in {RetryAt - now:0.0} s");

@@ -67,7 +67,7 @@ internal static class YouTubeChannel
     private static bool IsAllowed(char c)
     {
         bool allowed = char.IsLetterOrDigit(c) || c == '.' || c == '_' || c == '-';
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChannel.IsAllowed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("YouTubeChannel.IsAllowed", RuleLog.DetailSeconds, $"YouTubeChannel.IsAllowed: '{c}' " +
                                                                              $"{allowed}");

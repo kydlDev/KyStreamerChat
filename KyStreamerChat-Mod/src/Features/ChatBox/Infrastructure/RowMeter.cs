@@ -28,7 +28,7 @@ internal sealed class RowMeter
     internal int Fit(float height)
     {
         int rows = Mathf.CeilToInt(height / OneRow());
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("RowMeter.Fit", RuleLog.DetailSeconds))
         {
             ModLog.Every("RowMeter.Fit", RuleLog.DetailSeconds, $"RowMeter.Fit: {rows} rows in {height:0}");
         }
@@ -66,7 +66,7 @@ internal sealed class RowMeter
                       info.lineInfo[info.lineCount - 1].descender;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("RowMeter.Height", RuleLog.DetailSeconds))
         {
             ModLog.Every("RowMeter.Height", RuleLog.DetailSeconds,
                 $"RowMeter.Height: rows={rows}, written={written}, one row={row:0.0}, all={height:0}");
@@ -86,7 +86,7 @@ internal sealed class RowMeter
         }
 
         bool cut = rows > 0 && rows < lines;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("RowMeter.Whole", RuleLog.DetailSeconds))
         {
             ModLog.Every("RowMeter.Whole", RuleLog.DetailSeconds,
                 $"RowMeter.Whole: {rows} of {lines} rows in {height:0}");
@@ -99,7 +99,7 @@ internal sealed class RowMeter
     {
         FaceInfo face = _text.font.faceInfo;
         float height = face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("RowMeter.OneRow", RuleLog.DetailSeconds))
         {
             ModLog.Every("RowMeter.OneRow", RuleLog.DetailSeconds,
                 $"RowMeter.OneRow: {height:0.00} times the text size {_text.fontSize}");

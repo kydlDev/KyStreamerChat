@@ -24,7 +24,7 @@ internal static class Emoticons
         string address = Known.TryGetValue(word, out int number)
             ? $"https://static-cdn.jtvnw.net/emoticons/v2/{number}/default/dark/2.0"
             : "";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Emoticons.Address", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoticons.Address", RuleLog.StatusSeconds, $"Emoticons.Address: '{word}' is '{address}'");
         }

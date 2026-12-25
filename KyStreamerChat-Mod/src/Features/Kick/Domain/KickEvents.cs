@@ -63,7 +63,7 @@ internal static class KickEvents
         ChatEvent result = Readers.TryGetValue(kind, out Func<JsonValue, JsonValue, ChatEvent> reader)
             ? reader(line, data)
             : About(ChatEventKind.Other, name);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("KickEvents.From", RuleLog.StatusSeconds))
         {
             RuleLog.Every("KickEvents.From", RuleLog.StatusSeconds, $"KickEvents.From: {name} is {result.Kind}");
         }
@@ -73,7 +73,7 @@ internal static class KickEvents
 
     private static ChatEvent About(ChatEventKind kind, string subject)
     {
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("KickEvents.About", RuleLog.StatusSeconds))
         {
             RuleLog.Every("KickEvents.About", RuleLog.StatusSeconds, $"KickEvents.About: {kind}, {subject}");
         }
@@ -143,7 +143,7 @@ internal static class KickEvents
             message.Emotes[found["word"].Value] = $"https://files.kick.com/emotes/{found["id"].Value}/fullsize";
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("KickEvents.Message", RuleLog.StatusSeconds))
         {
             RuleLog.Every("KickEvents.Message", RuleLog.StatusSeconds,
                 $"KickEvents.Message: {message.Id}, length={message.Text.Length}, emotes={message.Emotes.Count}");

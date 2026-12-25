@@ -25,7 +25,7 @@ internal static class TextCleaner
     internal static string Clean(string text)
     {
         string clean = Escape(Tidy(text));
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.Clean", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.Clean", RuleLog.StatusSeconds, $"TextCleaner.Clean: length={clean.Length}");
         }
@@ -37,7 +37,7 @@ internal static class TextCleaner
     internal static string Escape(string text)
     {
         string plain = text.Replace("<", PlainBracket);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.Escape", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.Escape", RuleLog.StatusSeconds,
                 $"TextCleaner.Escape: length {text.Length} -> {plain.Length}");
@@ -63,7 +63,7 @@ internal static class TextCleaner
         }
 
         string result = clean.ToString().Trim();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.Tidy", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.Tidy", RuleLog.StatusSeconds,
                 $"TextCleaner.Tidy: length {source.Length} -> {result.Length}");
@@ -82,7 +82,7 @@ internal static class TextCleaner
         }
 
         string result = text.Substring(0, length);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.Shorten", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.Shorten", RuleLog.StatusSeconds,
                 $"TextCleaner.Shorten: {text.Length} -> {result.Length} characters");
@@ -102,7 +102,7 @@ internal static class TextCleaner
             clean.Append(c);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.Append", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.Append", RuleLog.StatusSeconds, $"TextCleaner.Append: length={clean.Length}");
         }
@@ -115,7 +115,7 @@ internal static class TextCleaner
             clean.Append(' ');
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.AppendSpace", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.AppendSpace", RuleLog.StatusSeconds,
                 $"TextCleaner.AppendSpace: length={clean.Length}");
@@ -125,7 +125,7 @@ internal static class TextCleaner
     private static bool IsUnseen(char c)
     {
         UnicodeCategory kind = CharUnicodeInfo.GetUnicodeCategory(c);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.IsUnseen", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.IsUnseen", RuleLog.StatusSeconds, $"TextCleaner.IsUnseen: {kind}");
         }
@@ -142,7 +142,7 @@ internal static class TextCleaner
         bool ends = char.IsLowSurrogate(before) || before == AsPicture || IsSign(before);
         bool starts = char.IsHighSurrogate(after) || IsSign(after);
         bool joins = ends && starts;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.JoinsEmoji", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.JoinsEmoji", RuleLog.StatusSeconds, $"TextCleaner.JoinsEmoji: {at} {joins}");
         }
@@ -153,7 +153,7 @@ internal static class TextCleaner
     private static bool IsSign(char c)
     {
         bool sign = c >= '\u2600' && c <= '\u27BF';
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.IsSign", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.IsSign", RuleLog.StatusSeconds, $"TextCleaner.IsSign: U+{(int)c:X4} {sign}");
         }
@@ -165,7 +165,7 @@ internal static class TextCleaner
     {
         UnicodeCategory kind = CharUnicodeInfo.GetUnicodeCategory(c);
         bool mark = kind == UnicodeCategory.NonSpacingMark || kind == UnicodeCategory.EnclosingMark;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TextCleaner.IsMark", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TextCleaner.IsMark", RuleLog.StatusSeconds, $"TextCleaner.IsMark: {kind} -> {mark}");
         }

@@ -22,7 +22,7 @@ internal sealed class IrcMessage
     internal string Tag(string name)
     {
         string found = Tags.TryGetValue(name, out string value) ? value : "";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IrcMessage.Tag", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IrcMessage.Tag", RuleLog.DetailSeconds,
                 $"IrcMessage.Tag: {name}={found}");

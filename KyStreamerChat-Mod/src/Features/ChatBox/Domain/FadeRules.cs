@@ -14,7 +14,7 @@ internal static class FadeRules
     {
         double left = 1d - (age - (int)delay) / FadeSeconds;
         double alpha = delay == FadeDelay.AlwaysVisible ? 1d : Math.Max(0d, Math.Min(1d, left));
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("FadeRules.Alpha", RuleLog.HotSeconds))
         {
             RuleLog.Every("FadeRules.Alpha", RuleLog.HotSeconds,
                 $"FadeRules.Alpha: returns {alpha:0.00} - delay={delay}, age={age:0.0} s");

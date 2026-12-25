@@ -45,7 +45,7 @@ internal sealed class WritableText
             i += length;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("WritableText.Keep", RuleLog.StatusSeconds))
         {
             RuleLog.Every("WritableText.Keep", RuleLog.StatusSeconds,
                 $"WritableText.Keep: length {text.Length} -> {kept.Length}, characters known={_known.Count}");
@@ -65,7 +65,7 @@ internal sealed class WritableText
             _known.Add(code, draws);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("WritableText.Draws", RuleLog.StatusSeconds))
         {
             RuleLog.Every("WritableText.Draws", RuleLog.StatusSeconds, $"WritableText.Draws: U+{code:X4} {draws}");
         }

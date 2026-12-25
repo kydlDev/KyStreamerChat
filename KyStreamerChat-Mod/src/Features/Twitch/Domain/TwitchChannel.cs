@@ -22,7 +22,7 @@ internal static class TwitchChannel
         name = site < 0 ? name : name.Substring(site + Site.Length);
         name = name.TrimStart('#', '@').Split('/', '?')[0];
         bool valid = name.Length > 0 && name.Length <= MostCharacters && name.All(IsAllowed);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchChannel.Name", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchChannel.Name", RuleLog.StatusSeconds,
                 $"TwitchChannel.Name: typed={typed}, name={name}, valid={valid}");
@@ -35,7 +35,7 @@ internal static class TwitchChannel
     {
         bool letter = c >= 'a' && c <= 'z', digit = c >= '0' && c <= '9';
         bool allowed = letter || digit || c == '_';
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchChannel.IsAllowed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("TwitchChannel.IsAllowed", RuleLog.DetailSeconds,
                 $"TwitchChannel.IsAllowed: '{c}' returns {allowed}");

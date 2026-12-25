@@ -79,7 +79,7 @@ internal static class KickChannel
     {
         bool letter = c >= 'a' && c <= 'z', digit = c >= '0' && c <= '9';
         bool allowed = letter || digit || c == '-';
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("KickChannel.IsAllowed", RuleLog.DetailSeconds))
         {
             RuleLog.Every("KickChannel.IsAllowed", RuleLog.DetailSeconds, $"KickChannel.IsAllowed: '{c}' is {allowed}");
         }

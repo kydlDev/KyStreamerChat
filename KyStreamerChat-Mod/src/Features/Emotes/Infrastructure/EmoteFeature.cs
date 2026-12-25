@@ -73,7 +73,7 @@ internal sealed class EmoteFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(ModSettings.EnableEmotes);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteFeature.IsEnabled", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmoteFeature.IsEnabled", RuleLog.DetailSeconds, $"EmoteFeature.IsEnabled: returns {enabled}");
         }
@@ -180,7 +180,7 @@ internal sealed class EmoteFeature : IFeature
             Hear(EmoteService.Bttv, message);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteFeature.Tick", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmoteFeature.Tick", RuleLog.DetailSeconds,
                 $"EmoteFeature.Tick: loading={_loads.Count}, {Status}");
@@ -215,7 +215,7 @@ internal sealed class EmoteFeature : IFeature
             Load(platform, room);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"EmoteFeature.Follow {platform}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"EmoteFeature.Follow {platform}", RuleLog.DetailSeconds,
                 $"EmoteFeature.Follow: {platform}, room '{room}', changed={before != room}");
@@ -262,7 +262,7 @@ internal sealed class EmoteFeature : IFeature
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteFeature.Collect", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmoteFeature.Collect", RuleLog.DetailSeconds, $"EmoteFeature.Collect: left={_loads.Count}");
         }
@@ -280,7 +280,7 @@ internal sealed class EmoteFeature : IFeature
                 now);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteFeature.Listen", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmoteFeature.Listen", RuleLog.DetailSeconds,
                 $"EmoteFeature.Listen: 7TV sets={_sets.Count}, changed={changed}");

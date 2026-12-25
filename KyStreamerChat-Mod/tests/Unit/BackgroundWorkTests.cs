@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using KyStreamerChat.Core;
 using NUnit.Framework;
@@ -59,6 +60,34 @@ internal sealed class BackgroundWorkTests
         source.SetException(new IOException());
         Assert.That(() => late.IsOver, Is.True.After(2000, 5));
         Assert.That(cleaned, Is.Empty);
+    }
+
+    // the game thread has a queue of its own; an answer that waited in it would come a frame late, or never on a quit
+    [Test]
+    public void TheAnswer_DoesNotWaitForTheThreadThatAsked()
+    {
+        SynchronizationContext usual = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new DeadContext());
+        try
+        {
+            var source = new TaskCompletionSource<int>();
+            var work = new BackgroundWork<int>(source.Task);
+            BackgroundWork<bool> end = BackgroundTasks.Follow(source.Task);
+            source.SetResult(1);
+            Assert.That(() => work.IsOver && end.IsOver, Is.True.After(2000, 5));
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(usual);
+        }
+    }
+
+    private sealed class DeadContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object state)
+        {
+            // nothing is ever done here
+        }
     }
 
     [Test]

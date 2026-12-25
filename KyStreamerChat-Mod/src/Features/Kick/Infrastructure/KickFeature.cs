@@ -62,7 +62,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
                 break;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("KickFeature.Handle", RuleLog.StatusSeconds))
         {
             ModLog.Every("KickFeature.Handle", RuleLog.StatusSeconds, $"KickFeature.Handle: {happened.Kind}");
         }
@@ -94,7 +94,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
             AskNext();
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("KickFeature.Work", RuleLog.DetailSeconds))
         {
             ModLog.Every("KickFeature.Work", RuleLog.DetailSeconds, $"KickFeature.Work: state={State}, {_chatRoom}");
         }
@@ -114,7 +114,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
             GiveUp(now, _line.Problem.Length > 0 ? _line.Problem : "nothing was heard for too long");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("KickFeature.Listen", RuleLog.DetailSeconds))
         {
             ModLog.Every("KickFeature.Listen", RuleLog.DetailSeconds, $"KickFeature.Listen: {_line.State}");
         }
@@ -145,7 +145,7 @@ internal sealed class KickFeature : PlatformFeature, IFeature
             happened = new ChatEvent { Subject = "not readable" };
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("KickFeature.Read", RuleLog.StatusSeconds))
         {
             ModLog.Every("KickFeature.Read", RuleLog.StatusSeconds, $"KickFeature.Read: returns {happened.Kind}");
         }

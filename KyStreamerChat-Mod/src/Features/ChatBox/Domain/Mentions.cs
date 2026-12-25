@@ -24,7 +24,7 @@ internal static class Mentions
                      IsMatch(message.ReplyTo.TrimStart(Tag), $"^{either}$");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Mentions.IsForStreamer", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Mentions.IsForStreamer", RuleLog.StatusSeconds,
                 $"Mentions.IsForStreamer: channel '{name}', returns {tagged}");
@@ -36,7 +36,7 @@ internal static class Mentions
     private static bool IsMatch(string text, string pattern)
     {
         bool found = Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("Mentions.IsMatch", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Mentions.IsMatch", RuleLog.StatusSeconds, $"Mentions.IsMatch: {pattern}, returns {found}");
         }

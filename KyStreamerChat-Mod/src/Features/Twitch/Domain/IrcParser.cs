@@ -41,7 +41,7 @@ internal static class IrcParser
             : rest.IndexOf(" :", StringComparison.Ordinal) + 1;
         bool hasText = rest.Length > text && rest[text] == ':';
         message.Text = hasText ? rest.Substring(text + 1) : "";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IrcParser.Parse", RuleLog.StatusSeconds))
         {
             RuleLog.Every("IrcParser.Parse", RuleLog.StatusSeconds,
                 $"IrcParser.Parse: command={message.Command}, tags={message.Tags.Count}, text={message.Text.Length}");
@@ -55,7 +55,7 @@ internal static class IrcParser
         int end = rest.IndexOf(Space);
         string word = end < 0 ? rest : rest.Substring(0, end);
         rest = end < 0 ? "" : rest.Substring(end + 1).TrimStart(Space);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IrcParser.TakeWord", RuleLog.StatusSeconds))
         {
             RuleLog.Every("IrcParser.TakeWord", RuleLog.StatusSeconds,
                 $"IrcParser.TakeWord: word={word.Length}, rest={rest.Length} characters");
@@ -75,7 +75,7 @@ internal static class IrcParser
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IrcParser.ReadTags", RuleLog.StatusSeconds))
         {
             RuleLog.Every("IrcParser.ReadTags", RuleLog.StatusSeconds, $"IrcParser.ReadTags: " +
                                                                        $"tags={message.Tags.Count}");
@@ -103,7 +103,7 @@ internal static class IrcParser
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IrcParser.Unescape", RuleLog.StatusSeconds))
         {
             RuleLog.Every("IrcParser.Unescape", RuleLog.StatusSeconds,
                 $"IrcParser.Unescape: {value.Length} -> {plain.Length} characters");

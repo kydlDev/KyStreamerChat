@@ -66,7 +66,7 @@ internal sealed class WebAsk<T> where T : class
         }
 
         bool over = _request == null && _reading == null;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("WebAsk.Tick", RuleLog.DetailSeconds))
         {
             ModLog.Every("WebAsk.Tick", RuleLog.DetailSeconds, $"WebAsk.Tick: {_address}, over={over}");
         }

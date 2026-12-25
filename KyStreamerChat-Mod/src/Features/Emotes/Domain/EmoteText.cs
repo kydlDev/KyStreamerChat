@@ -23,7 +23,7 @@ internal static class EmoteText
     internal static string Icon(EmotePlace place)
     {
         string room = place == null ? "" : Room(new List<int> { place.Number }, place.Height * place.Shape);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteText.Icon", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteText.Icon", RuleLog.StatusSeconds, $"EmoteText.Icon: length={room.Length}");
         }
@@ -65,7 +65,7 @@ internal static class EmoteText
         }
 
         string written = string.Join(" ", parts);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteText.Write", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteText.Write", RuleLog.StatusSeconds,
                 $"EmoteText.Write: length {text.Length} -> {written.Length}");
@@ -94,7 +94,7 @@ internal static class EmoteText
         }
 
         written.Append(TextCleaner.Escape(word.Substring(from)));
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteText.Plain", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteText.Plain", RuleLog.StatusSeconds,
                 $"EmoteText.Plain: length {word.Length} -> {written.Length}");
@@ -109,7 +109,7 @@ internal static class EmoteText
         string[] parts = (link ?? "").Split(Between);
         int[] numbers = parts.Where(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out _))
             .Select(p => int.Parse(p, CultureInfo.InvariantCulture)).ToArray();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteText.Numbers", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteText.Numbers", RuleLog.StatusSeconds,
                 $"EmoteText.Numbers: '{link}' has {numbers.Length}");
@@ -123,7 +123,7 @@ internal static class EmoteText
         string link = string.Join(Between.ToString(), numbers);
         string each = (width / Unseen.Length).ToString("0.###", CultureInfo.InvariantCulture);
         string room = $"<link=\"{link}\"><color=#00000000><mspace={each}em>{Unseen}</mspace></color></link>";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("EmoteText.Room", RuleLog.StatusSeconds))
         {
             RuleLog.Every("EmoteText.Room", RuleLog.StatusSeconds, $"EmoteText.Room: {link}, each {each} em");
         }

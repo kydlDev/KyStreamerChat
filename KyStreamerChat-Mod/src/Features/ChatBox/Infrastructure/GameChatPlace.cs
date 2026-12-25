@@ -43,7 +43,7 @@ internal sealed class GameChatPlace
         Rect rect = _text.rect;
         float x = frame.anchorMin.x * screen.Width + frame.anchoredPosition.x + _text.localPosition.x + rect.xMin;
         float y = frame.anchorMin.y * screen.Height + frame.anchoredPosition.y + _text.localPosition.y + rect.yMin;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("GameChatPlace.Rect", RuleLog.DetailSeconds))
         {
             ModLog.Every("GameChatPlace.Rect", RuleLog.DetailSeconds,
                 $"GameChatPlace.Rect: at {x:0}, {y:0}, size {rect.size}, frame at {frame.anchoredPosition}");
@@ -55,7 +55,7 @@ internal sealed class GameChatPlace
     /// The whole screen: pixels divided by the GUI scale.
     internal BoxRect Whole()
     {
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("GameChatPlace.Whole", RuleLog.DetailSeconds))
         {
             ModLog.Every("GameChatPlace.Whole", RuleLog.DetailSeconds,
                 $"GameChatPlace.Whole: {Screen.width} x {Screen.height}, scale={Scale}");

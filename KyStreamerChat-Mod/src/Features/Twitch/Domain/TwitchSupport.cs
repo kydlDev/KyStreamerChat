@@ -41,7 +41,7 @@ internal static class TwitchSupport
         message.IsSubscriber |= message.Support == SupportKind.Subscribed;
         message.SupportAmount = message.Support == SupportKind.Money ? Money(irc) : "";
         message.Text = message.Support == SupportKind.Bits ? Cheer.Replace(message.Text, "").Trim() : message.Text;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchSupport.Fill", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchSupport.Fill", RuleLog.StatusSeconds,
                 $"TwitchSupport.Fill: {irc.Tag("msg-id")}, returns {message.Support} {message.SupportCount}");
@@ -61,7 +61,7 @@ internal static class TwitchSupport
             read = (found.Kind, found.CountTag.Length > 0 ? Number(irc, Param + found.CountTag) : found.Count);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchSupport.Read", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchSupport.Read", RuleLog.StatusSeconds,
                 $"TwitchSupport.Read: '{notice}', of a bigger gift={ofGroup}, returns {read}");
@@ -84,7 +84,7 @@ internal static class TwitchSupport
     private static int Number(IrcMessage irc, string tag)
     {
         bool isNumber = int.TryParse(irc.Tag(tag), NumberStyles.None, CultureInfo.InvariantCulture, out int number);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchSupport.Number", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchSupport.Number", RuleLog.StatusSeconds,
                 $"TwitchSupport.Number: {tag}={number}, is one={isNumber}");

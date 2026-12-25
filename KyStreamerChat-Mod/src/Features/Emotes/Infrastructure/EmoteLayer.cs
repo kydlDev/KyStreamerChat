@@ -71,7 +71,7 @@ internal sealed class EmoteLayer
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteLayer.Animate", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmoteLayer.Animate", RuleLog.DetailSeconds, $"EmoteLayer.Animate: shown={_shown.Count}");
         }
@@ -93,7 +93,7 @@ internal sealed class EmoteLayer
         image.rectTransform.anchoredPosition =
             new Vector2(middle, first.baseLine + MiddleOfLine * _text.fontSize);
         _shown.Add(picture);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteLayer.Put", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmoteLayer.Put", RuleLog.StatusSeconds,
                 $"EmoteLayer.Put: {picture.Address} at {image.rectTransform.anchoredPosition}, {width:0} x {height:0}");
@@ -114,7 +114,7 @@ internal sealed class EmoteLayer
             _images.Add(made);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmoteLayer.Image", RuleLog.StatusSeconds))
         {
             ModLog.Every("EmoteLayer.Image", RuleLog.StatusSeconds, $"EmoteLayer.Image: {index} of {_images.Count}");
         }

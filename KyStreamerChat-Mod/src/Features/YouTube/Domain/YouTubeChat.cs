@@ -74,7 +74,7 @@ internal static class YouTubeChat
             result.Subject = "nothing for the box";
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChat.From", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeChat.From", RuleLog.StatusSeconds, $"YouTubeChat.From: returns {result.Kind}");
         }
@@ -108,7 +108,7 @@ internal static class YouTubeChat
         }
 
         message.Text = text.ToString().Trim();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChat.Message", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeChat.Message", RuleLog.StatusSeconds,
                 $"YouTubeChat.Message: {message.Id}, length={message.Text.Length}, emotes={message.Emotes.Count}");
@@ -120,7 +120,7 @@ internal static class YouTubeChat
     private static bool IsModerator(JsonValue badge)
     {
         string kind = badge["liveChatAuthorBadgeRenderer"]["icon"]["iconType"].Text;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChat.IsModerator", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeChat.IsModerator", RuleLog.StatusSeconds, $"YouTubeChat.IsModerator: badge {kind}");
         }
@@ -132,7 +132,7 @@ internal static class YouTubeChat
     private static bool IsMember(JsonValue badge)
     {
         JsonValue picture = badge["liveChatAuthorBadgeRenderer"]["customThumbnail"];
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChat.IsMember", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeChat.IsMember", RuleLog.StatusSeconds,
                 $"YouTubeChat.IsMember: own picture={picture.Members != null}");
@@ -148,7 +148,7 @@ internal static class YouTubeChat
         string name = emoji["shortcuts"].Items.FirstOrDefault()?.Text ?? "";
         bool plain = !emoji["isCustomEmoji"].IsTrue && own.Length > 0 &&
                      own.All(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeChat.Word", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeChat.Word", RuleLog.StatusSeconds, $"YouTubeChat.Word: {name}, plain={plain}");
         }

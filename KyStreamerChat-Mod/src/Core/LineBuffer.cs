@@ -39,7 +39,7 @@ internal sealed class LineBuffer
             _open.SetLength(0);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("LineBuffer.Add", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LineBuffer.Add", RuleLog.StatusSeconds,
                 $"LineBuffer.Add: bytes={count}, lines={lines.Count}, waiting={_open.Length}");
@@ -61,7 +61,7 @@ internal sealed class LineBuffer
     {
         string line = Encoding.UTF8.GetString(_open.GetBuffer(), 0, (int)_open.Length).TrimEnd(CarriageReturn);
         _open.SetLength(0);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("LineBuffer.TakeLine", RuleLog.StatusSeconds))
         {
             RuleLog.Every("LineBuffer.TakeLine", RuleLog.StatusSeconds, $"LineBuffer.TakeLine: length={line.Length}");
         }

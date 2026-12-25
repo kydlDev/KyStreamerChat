@@ -25,7 +25,7 @@ internal static class YouTubeSupport
     internal static JsonValue Body(JsonValue item)
     {
         string kind = Shown.FirstOrDefault(k => item[k].Members != null) ?? "";
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeSupport.Body", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeSupport.Body", RuleLog.StatusSeconds, $"YouTubeSupport.Body: '{kind}'");
         }
@@ -37,7 +37,7 @@ internal static class YouTubeSupport
     internal static JsonValue Author(JsonValue body)
     {
         JsonValue header = body["header"]["liveChatSponsorshipsHeaderRenderer"];
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeSupport.Author", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeSupport.Author", RuleLog.StatusSeconds,
                 $"YouTubeSupport.Author: in the header={header.Members != null}");
@@ -76,7 +76,7 @@ internal static class YouTubeSupport
             message.Support = SupportKind.None;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeSupport.Fill", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeSupport.Fill", RuleLog.StatusSeconds,
                 $"YouTubeSupport.Fill: {message.Support} {message.SupportCount} {message.SupportAmount}");
@@ -94,7 +94,7 @@ internal static class YouTubeSupport
         // last
         string name = (raid["bannerMessage"]["runs"].Items.FirstOrDefault() ?? JsonValue.None)["text"].Text.Trim();
         bool comes = name.Length > 1 && name[0] == '@';
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("YouTubeSupport.Raid", RuleLog.StatusSeconds))
         {
             RuleLog.Every("YouTubeSupport.Raid", RuleLog.StatusSeconds, $"YouTubeSupport.Raid: '{name}', " +
                                                                         $"comes={comes}");

@@ -13,7 +13,7 @@ internal static class GameChatUpdatePatch
     internal static void Postfix(Chat __instance)
     {
         bool shown = ChatBoxFeature.Instance != null && ChatBoxFeature.Instance.AfterGameChat(__instance);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("GameChatUpdatePatch.Postfix", RuleLog.DetailSeconds))
         {
             ModLog.Every("GameChatUpdatePatch.Postfix", RuleLog.DetailSeconds, $"GameChatUpdatePatch.Postfix: box " +
                                                                                $"shown={shown}");

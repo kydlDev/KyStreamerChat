@@ -22,7 +22,7 @@ internal sealed class GifBytes
     {
         Need(1);
         int value = _bytes[At++];
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifBytes.Next", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifBytes.Next", RuleLog.DetailSeconds, $"GifBytes.Next: returns {value}");
         }
@@ -35,7 +35,7 @@ internal sealed class GifBytes
     {
         int low = Next();
         int number = low | (Next() << BitsPerByte);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifBytes.NextNumber", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifBytes.NextNumber", RuleLog.DetailSeconds, $"GifBytes.NextNumber: returns {number}");
         }
@@ -49,7 +49,7 @@ internal sealed class GifBytes
         byte[] part = new byte[count];
         Array.Copy(_bytes, At, part, 0, count);
         At += count;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifBytes.Take", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifBytes.Take", RuleLog.DetailSeconds, $"GifBytes.Take: count={count}, now at {At}");
         }
@@ -79,7 +79,7 @@ internal sealed class GifBytes
             to += length;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifBytes.TakePieces", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifBytes.TakePieces", RuleLog.DetailSeconds, $"GifBytes.TakePieces: {total} bytes");
         }
@@ -94,7 +94,7 @@ internal sealed class GifBytes
             throw new FormatException($"broken GIF: it ends at {_bytes.Length}, {count} more wanted at {At}");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifBytes.Need", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifBytes.Need", RuleLog.DetailSeconds, $"GifBytes.Need: {count} at {At} are there");
         }

@@ -52,7 +52,7 @@ internal sealed class PinnedView
     {
         bool changed = !Mathf.Approximately(_group.alpha, alpha);
         _group.alpha = alpha;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("PinnedView.SetAlpha", RuleLog.DetailSeconds))
         {
             ModLog.Every("PinnedView.SetAlpha", RuleLog.DetailSeconds, $"PinnedView.SetAlpha: {alpha:0.00}");
         }
@@ -86,7 +86,7 @@ internal sealed class PinnedView
             _emotes.Animate(seconds);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("PinnedView.Show", RuleLog.DetailSeconds))
         {
             ModLog.Every("PinnedView.Show", RuleLog.DetailSeconds, $"PinnedView.Show: {Count} at " +
                                                                    $"{_box.anchoredPosition}");

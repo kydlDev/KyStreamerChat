@@ -16,6 +16,7 @@ internal sealed class GifReader
     // like the browsers: "no time" and one hundredth of a second mean a tenth of a second
     internal const double UsualSeconds = 0.1d;
     private const string Name = "GIF";
+    private const int BitsPerByte = 8;
     private const int UnusedBytes = 2; // background colour and pixel shape: no browser uses them
     private const int DelayHigh = 2, SeeThroughColour = 3, Blue = 2;
     private const int ShortestDelay = 2;
@@ -95,7 +96,7 @@ internal sealed class GifReader
     {
         bool has = (flags & HasColours) != 0;
         byte[] colours = has ? _bytes.Take(BytesPerColour << ((flags & ColourBits) + 1)) : null;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.ReadColours", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.ReadColours", RuleLog.DetailSeconds, $"GifReader.ReadColours: has={has}");
         }
@@ -133,11 +134,11 @@ internal sealed class GifReader
         if (kind == Control && data.Length >= BytesPerPixel)
         {
             _disposal = (data[0] >> DisposalShift) & DisposalBits;
-            _delay = data[1] | (data[DelayHigh] << 8);
+            _delay = data[1] | (data[DelayHigh] << BitsPerByte);
             _seeThrough = (data[0] & SeeThrough) != 0 ? data[SeeThroughColour] : -1;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.ReadExtension", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.ReadExtension", RuleLog.DetailSeconds,
                 $"GifReader.ReadExtension: kind={kind}, delay={_delay}, disposal={_disposal}");
@@ -166,7 +167,7 @@ internal sealed class GifReader
 
         _frames.Add(_canvas, _delay < ShortestDelay ? UsualSeconds : _delay / HundredthsPerSecond);
         CleanUp(before, left, top, width, height);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.ReadPicture", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.ReadPicture", RuleLog.DetailSeconds,
                 $"GifReader.ReadPicture: {width} x {height} at {left}, {top}, kept={_frames.Kept.Count}");
@@ -191,7 +192,7 @@ internal sealed class GifReader
             rows[at] = at;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.Rows", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.Rows", RuleLog.DetailSeconds,
                 $"GifReader.Rows: height={height}, interlaced={interlaced}");
@@ -214,7 +215,7 @@ internal sealed class GifReader
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.Draw", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.Draw", RuleLog.DetailSeconds, $"GifReader.Draw: {count} pixels to {to}");
         }
@@ -229,7 +230,7 @@ internal sealed class GifReader
             Array.Clear(_canvas, (y * _width + left) * BytesPerPixel, width * BytesPerPixel);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifReader.CleanUp", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifReader.CleanUp", RuleLog.DetailSeconds,
                 $"GifReader.CleanUp: disposal={_disposal}, restored={before != null}");

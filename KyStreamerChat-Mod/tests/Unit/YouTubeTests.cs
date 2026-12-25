@@ -137,6 +137,39 @@ public class YouTubeTests
     }
 
     [Test]
+    public void AnotherLinkToAVideo_IsNotTheLiveStream()
+    {
+        Assert.That(YouTubePages.Live(Bytes(@"<a href=""https://www.youtube.com/watch?v=abc-DEF_123"">")).Video,
+            Is.Empty);
+    }
+
+    [Test]
+    public void TheFirstDataOfAPage_IsTheChat()
+    {
+        const string page = @"ytInitialData = {""contents"":{""liveChatRenderer"":{""continuations"":[" +
+                            @"{""a"":{""continuation"":""ONE""}}]}}}; ytInitialData = {};";
+        Assert.That(YouTubePages.Chat(Bytes(page)).Token, Is.EqualTo("ONE"));
+    }
+
+    [TestCase(1, true)]
+    [TestCase(60, true)]
+    [TestCase(61, false)]
+    public void ANameOfAnyUsualLength_IsRead(int length, bool read)
+    {
+        string name = "@" + new string('a', length);
+        string page = $@"""channelId"":""{ChannelId}"" ""browseId"":""{ChannelId}"",""canonicalBaseUrl"":""/{name}""";
+        Assert.That(YouTubePages.Live(Bytes(page)).Handle, Is.EqualTo(read ? name : ""));
+    }
+
+    [TestCase(@"/@Name/streams"" ""x""", "")]
+    [TestCase(@"/@Name"" ""x""", "@Name")]
+    public void AName_EndsWhereTheAddressEnds(string address, string expected)
+    {
+        string page = $@"""channelId"":""{ChannelId}"" ""browseId"":""{ChannelId}"",""canonicalBaseUrl"":""{address}";
+        Assert.That(YouTubePages.Live(Bytes(page)).Handle, Is.EqualTo(expected));
+    }
+
+    [Test]
     public void LivePage_TellsTheNameViewersTag()
     {
         string page = $@"""channelId"":""{ChannelId}"" ""browseId"":""UCother"",""canonicalBaseUrl"":""/@Other"" " +

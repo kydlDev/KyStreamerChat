@@ -117,7 +117,7 @@ internal sealed class YouTubeFeature : PlatformFeature, IFeature
             // still on its way, or it is not time yet
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("YouTubeFeature.Work", RuleLog.DetailSeconds))
         {
             ModLog.Every("YouTubeFeature.Work", RuleLog.DetailSeconds,
                 $"YouTubeFeature.Work: state={State}, video={_video}, next in {_askAt - now:0.0} s");

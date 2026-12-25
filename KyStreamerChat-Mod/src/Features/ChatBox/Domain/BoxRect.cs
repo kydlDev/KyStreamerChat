@@ -10,7 +10,7 @@ internal readonly struct BoxRect : IEquatable<BoxRect>
     internal BoxRect(float x, float y, float width, float height)
     {
         (X, Y, Width, Height) = (x, y, width, height);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("BoxRect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("BoxRect", RuleLog.DetailSeconds,
                 $"BoxRect: {width:0} x {height:0} at {x:0}, {y:0}");

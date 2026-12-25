@@ -61,7 +61,7 @@ internal sealed class NameLayer
     internal int StartingAbove(float height)
     {
         int above = _lines.Count(l => l > height);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("NameLayer.StartingAbove", RuleLog.DetailSeconds))
         {
             ModLog.Every("NameLayer.StartingAbove", RuleLog.DetailSeconds,
                 $"NameLayer.StartingAbove: {above} of {_lines.Count} above {height:0}");
@@ -77,7 +77,7 @@ internal sealed class NameLayer
         changed |= _strips.SetAlpha(strips);
         changed |= _support.SetAlpha(support);
         changed |= _raids.SetAlpha(raids);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("NameLayer.SetAlpha", RuleLog.DetailSeconds))
         {
             ModLog.Every("NameLayer.SetAlpha", RuleLog.DetailSeconds, $"NameLayer.SetAlpha: changed={changed}");
         }
@@ -126,7 +126,7 @@ internal sealed class NameLayer
             ChatLines.RaidLink => _raids,
             _ => null
         };
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("NameLayer.StripOf", RuleLog.StatusSeconds))
         {
             ModLog.Every("NameLayer.StripOf", RuleLog.StatusSeconds, $"NameLayer.StripOf: {link}, {strip != null}");
         }
@@ -150,7 +150,7 @@ internal sealed class NameLayer
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("NameLayer.PutName", RuleLog.StatusSeconds))
         {
             ModLog.Every("NameLayer.PutName", RuleLog.StatusSeconds, $"NameLayer.PutName: {length} letters at {first}");
         }
@@ -171,7 +171,7 @@ internal sealed class NameLayer
         float bottom = info.characterInfo[last].baseLine - Below * size;
         strip.Put(new Vector2(area.xMin - Side * size, bottom),
             new Vector2(area.width + BothSides * size, top - bottom));
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("NameLayer.PutStrip", RuleLog.StatusSeconds))
         {
             ModLog.Every("NameLayer.PutStrip", RuleLog.StatusSeconds,
                 $"NameLayer.PutStrip: characters {first} to {last}, height {top - bottom:0}");

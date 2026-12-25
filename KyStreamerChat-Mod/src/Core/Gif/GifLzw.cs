@@ -61,7 +61,7 @@ internal sealed class GifLzw
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifLzw.Unpack", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifLzw.Unpack", RuleLog.DetailSeconds, $"GifLzw.Unpack: {_written} of {pixels} pixels");
         }
@@ -75,7 +75,7 @@ internal sealed class GifLzw
         _next = End + 1;
         _bits = _codeSize + 1;
         _previous = None;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifLzw.StartOver", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifLzw.StartOver", RuleLog.DetailSeconds, $"GifLzw.StartOver: at {_at}, {_bits} bits");
         }
@@ -103,7 +103,7 @@ internal sealed class GifLzw
             code = None;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifLzw.NextCode", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifLzw.NextCode", RuleLog.DetailSeconds, $"GifLzw.NextCode: {code}, {_heldBits} bits left");
         }
@@ -134,7 +134,7 @@ internal sealed class GifLzw
 
         Remember();
         _previous = code;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifLzw.Write", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifLzw.Write", RuleLog.DetailSeconds, $"GifLzw.Write: {code}, now {_written} pixels");
         }
@@ -147,10 +147,11 @@ internal sealed class GifLzw
         {
             _before[_next] = _previous;
             _last[_next++] = _first;
-            _bits += _next == 1 << _bits && _bits < MostBits ? 1 : 0;
         }
 
-        if (RuleLog.IsOn())
+        // with two colours the codes grow after the first pixel already, before there is a new code
+        _bits += _next == 1 << _bits && _bits < MostBits ? 1 : 0;
+        if (RuleLog.Due("GifLzw.Remember", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifLzw.Remember", RuleLog.DetailSeconds, $"GifLzw.Remember: next={_next}, {_bits} bits");
         }

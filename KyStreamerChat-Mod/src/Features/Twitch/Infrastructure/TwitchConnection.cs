@@ -100,7 +100,7 @@ internal sealed class TwitchConnection
             ModLog.Verbose($"TwitchConnection.Tick: the stream is closed - {ex.GetType().FullName}: {ex.Message}");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchConnection.Tick", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchConnection.Tick", RuleLog.DetailSeconds, $"TwitchConnection.Tick: state={State}, " +
                                                                          $"lines={_arrived.Count}");
@@ -128,7 +128,7 @@ internal sealed class TwitchConnection
             // it is open already, or still on its way
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchConnection.FinishOpening", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchConnection.FinishOpening", RuleLog.DetailSeconds,
                 $"TwitchConnection.FinishOpening: finished={finished}, state={State}");
@@ -153,7 +153,7 @@ internal sealed class TwitchConnection
             // the lines before are still on their way, or there are none
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchConnection.Write", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchConnection.Write", RuleLog.DetailSeconds,
                 $"TwitchConnection.Write: free={free}, waiting={_toSend.Length} characters");
@@ -182,7 +182,7 @@ internal sealed class TwitchConnection
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchConnection.Read", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchConnection.Read", RuleLog.DetailSeconds, $"TwitchConnection.Read: reads={reads}, " +
                                                                          $"lines={_arrived.Count}");
@@ -192,7 +192,7 @@ internal sealed class TwitchConnection
     private BackgroundWork<int> Receive()
     {
         var work = new BackgroundWork<int>(_line.Stream.ReadAsync(_buffer, 0, BufferBytes));
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("TwitchConnection.Receive", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwitchConnection.Receive", RuleLog.DetailSeconds,
                 $"TwitchConnection.Receive: there at once={work.IsOver}");

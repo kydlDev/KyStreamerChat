@@ -25,7 +25,7 @@ internal static class TwitchEmotes
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEmotes.Find", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEmotes.Find", RuleLog.StatusSeconds, $"TwitchEmotes.Find: '{places}', {emotes.Count}");
         }
@@ -38,9 +38,8 @@ internal static class TwitchEmotes
     {
         string[] ends = place.Split('-');
         var word = new StringBuilder();
-        bool known = int.TryParse(ends[0], NumberStyles.None, CultureInfo.InvariantCulture, out int first);
-        known &= int.TryParse(ends[ends.Length - 1], NumberStyles.None, CultureInfo.InvariantCulture, out int last);
-        last = known ? last : -1; // nothing is taken from a place that cannot be read
+        int first = Number(ends[0]);
+        int last = first < 0 ? first : Number(ends[ends.Length - 1]); // nothing is taken from a place without numbers
         for (int i = 0, at = 0; i < text.Length && at <= last; at++)
         {
             int length = char.IsSurrogatePair(text, i) ? 2 : 1;
@@ -48,11 +47,23 @@ internal static class TwitchEmotes
             i += length;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("TwitchEmotes.Word", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TwitchEmotes.Word", RuleLog.StatusSeconds, $"TwitchEmotes.Word: {place} is '{word}'");
         }
 
         return word.ToString();
+    }
+
+    // -1 when it is no number
+    private static int Number(string digits)
+    {
+        bool isNumber = int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int number);
+        if (RuleLog.Due("TwitchEmotes.Number", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TwitchEmotes.Number", RuleLog.StatusSeconds, $"TwitchEmotes.Number: '{digits}', {isNumber}");
+        }
+
+        return isNumber ? number : -1;
     }
 }

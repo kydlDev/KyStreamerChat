@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using System.Security.Cryptography;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
 
@@ -55,6 +56,19 @@ internal class EmoteAddressTests
                     .Distinct().Count(),
                 Is.GreaterThan(2), "badge and letter differ");
         }
+    }
+
+    // the look the user approved on 2026-12-25: a change here is a change of the icons in the chat
+    [TestCase(ChatIcon.Twitch, "nG89XN/1ELwkyrMLCddGTI6r+7iQb3KS6H4aKw7/1T4=")]
+    [TestCase(ChatIcon.YouTube, "xTwCQDDFbco8VNWJJU6aflG+ImN8Q2LD8xglTR1BGas=")]
+    [TestCase(ChatIcon.Kick, "F+ALRsu3pPw2LOL5g+EPp/hHQTyLIg1O/mgJxYuoQu4=")]
+    [TestCase(ChatIcon.Subscriber, "fwy8a2/67rqPb84YuUqtuab8QxEaEF3LkYI7yyfZmdo=")]
+    [TestCase(ChatIcon.Thanks, "z+uDA5ysV7VibC0e3f4jDm1hAA+LfpX6MeD3fu9UrRo=")]
+    [TestCase(ChatIcon.Raid, "n8JZcZAP+6X7jVbttOf8GgLiaeK5puLhlAEgnadm34I=")]
+    public void AnIcon_LooksAsApproved(ChatIcon icon, string expected)
+    {
+        using var hash = SHA256.Create();
+        Assert.That(Convert.ToBase64String(hash.ComputeHash(IconArt.Draw(icon))), Is.EqualTo(expected));
     }
 
     [Test]

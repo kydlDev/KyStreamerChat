@@ -39,7 +39,7 @@ internal static class ChatLines
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLines.Build", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLines.Build", RuleLog.StatusSeconds,
                 $"ChatLines.Build: lines={lines} of {messages.Count}, length={text.Length}");
@@ -60,7 +60,7 @@ internal static class ChatLines
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLines.NewestAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLines.NewestAt", RuleLog.StatusSeconds, $"ChatLines.NewestAt: returns {newest:0.0} s");
         }
@@ -83,7 +83,7 @@ internal static class ChatLines
             line = $"{icons}<link=\"{Link(message)}\">{name}</link> {words}";
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLines.Line", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLines.Line", RuleLog.StatusSeconds,
                 $"ChatLines.Line: platform={message.Platform}, length={line.Length}");
@@ -97,7 +97,7 @@ internal static class ChatLines
         string link = message.IsForStreamer ? ForStreamerLink : NameLink;
         link = message.Support == SupportKind.None ? link : SupportLink;
         link = message.Support == SupportKind.Raid ? RaidLink : link;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLines.Link", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLines.Link", RuleLog.StatusSeconds, $"ChatLines.Link: returns {link}");
         }

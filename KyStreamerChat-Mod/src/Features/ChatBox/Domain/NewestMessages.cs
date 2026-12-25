@@ -25,7 +25,7 @@ internal static class NewestMessages
         }
 
         newest.Reverse();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NewestMessages.Take", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NewestMessages.Take", RuleLog.StatusSeconds,
                 $"NewestMessages.Take: {newest.Count} of {messages.Count}, at most {most}");
@@ -39,7 +39,7 @@ internal static class NewestMessages
     {
         int left = messages.Count(m => m.Platform != ChatPlatform.Game) -
                    taken.Count(m => m.Platform != ChatPlatform.Game);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("NewestMessages.LeftOut", RuleLog.StatusSeconds))
         {
             RuleLog.Every("NewestMessages.LeftOut", RuleLog.StatusSeconds, $"NewestMessages.LeftOut: returns {left}");
         }

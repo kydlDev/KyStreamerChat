@@ -45,7 +45,7 @@ internal sealed class GifFrames
         }
 
         _seen++;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifFrames.Add", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifFrames.Add", RuleLog.DetailSeconds, $"GifFrames.Add: seen={_seen}, kept={_kept.Count}");
         }

@@ -81,7 +81,7 @@ internal sealed class JsonReader
             _ => ReadWord()
         };
         _depth--;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadValue", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadValue", RuleLog.DetailSeconds, $"JsonReader.ReadValue: until {_at}");
         }
@@ -103,7 +103,7 @@ internal sealed class JsonReader
         }
 
         _at++;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadObject", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadObject", RuleLog.DetailSeconds, $"JsonReader.ReadObject: {members.Count}");
         }
@@ -123,7 +123,7 @@ internal sealed class JsonReader
         }
 
         _at++;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadList", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadList", RuleLog.DetailSeconds, $"JsonReader.ReadList: {items.Count}");
         }
@@ -147,7 +147,7 @@ internal sealed class JsonReader
             throw Broken("no value");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadWord", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadWord", RuleLog.DetailSeconds, $"JsonReader.ReadWord: {word}");
         }
@@ -166,7 +166,7 @@ internal sealed class JsonReader
         }
 
         _at++;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadText", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadText", RuleLog.DetailSeconds, $"JsonReader.ReadText: length={_part.Length}");
         }
@@ -184,7 +184,7 @@ internal sealed class JsonReader
         }
 
         c = kind == 'u' ? ReadUnicode() : c;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadEscape", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadEscape", RuleLog.DetailSeconds, $"JsonReader.ReadEscape: {kind}");
         }
@@ -201,7 +201,7 @@ internal sealed class JsonReader
         }
 
         _at += UnicodeDigits;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.ReadUnicode", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.ReadUnicode", RuleLog.DetailSeconds, $"JsonReader.ReadUnicode: {digits}");
         }
@@ -225,7 +225,7 @@ internal sealed class JsonReader
             throw Broken("a comma or the end is missing");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.NextOrEnd", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.NextOrEnd", RuleLog.DetailSeconds, $"JsonReader.NextOrEnd: more={more}");
         }
@@ -240,7 +240,7 @@ internal sealed class JsonReader
         }
 
         _at++;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.Expect", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.Expect", RuleLog.DetailSeconds, $"JsonReader.Expect: {wanted} at {_at}");
         }
@@ -253,7 +253,7 @@ internal sealed class JsonReader
             throw Broken("it ends too early");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.Peek", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.Peek", RuleLog.DetailSeconds, $"JsonReader.Peek: {_text[_at]} at {_at}");
         }
@@ -268,7 +268,7 @@ internal sealed class JsonReader
             _at++;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("JsonReader.SkipSpace", RuleLog.DetailSeconds))
         {
             RuleLog.Every("JsonReader.SkipSpace", RuleLog.DetailSeconds, $"JsonReader.SkipSpace: at {_at}");
         }

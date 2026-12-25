@@ -81,7 +81,7 @@ public sealed class Plugin : BaseUnityPlugin
     private void Update()
     {
         int written = _backgroundLog.Flush();
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", RuleLog.DetailSeconds))
         {
             ModLog.Every("Plugin.Update", RuleLog.DetailSeconds, $"Plugin.Update: background lines={written}");
         }

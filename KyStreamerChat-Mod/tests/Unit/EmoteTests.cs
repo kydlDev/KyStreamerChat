@@ -244,6 +244,29 @@ public class EmoteTests
         Assert.That(Emoticons.Address(word), part.Length == 0 ? Is.Empty : Does.Contain(part));
     }
 
+    [TestCase(1, ":) :-)")]
+    [TestCase(2, ":( :-(")]
+    [TestCase(3, ":D :-D")]
+    [TestCase(4, ">(")]
+    [TestCase(5, ":| :-|")]
+    [TestCase(6, "O_o o_O O_O o_o")]
+    [TestCase(7, "B) B-)")]
+    [TestCase(8, ":O :o :-O")]
+    [TestCase(9, "<3")]
+    [TestCase(10, ":/ :-/")]
+    [TestCase(11, ";) ;-)")]
+    [TestCase(12, ":P :p :-P")]
+    [TestCase(13, ";P ;p")]
+    [TestCase(14, "R)")]
+    public void EverySmileyOfTwitch_HasItsOwnPicture(int number, string words)
+    {
+        foreach (string word in words.Split(' '))
+        {
+            Assert.That(Emoticons.Address(word),
+                Is.EqualTo($"https://static-cdn.jtvnw.net/emoticons/v2/{number}/default/dark/2.0"), word);
+        }
+    }
+
     private static EmoteChange Come(string id, string name)
     {
         ChatEmote emote = Make(EmoteService.SevenTv, id, name);

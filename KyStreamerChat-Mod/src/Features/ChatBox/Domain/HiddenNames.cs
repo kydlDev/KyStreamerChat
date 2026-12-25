@@ -27,7 +27,7 @@ internal static class HiddenNames
         string name = Plain(message.Author);
         bool bot = hideBots && (message.IsBot || Bots.Contains(name));
         bool unwanted = name.Length > 0 && typed.Split(Between).Any(t => Plain(t) == name);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("HiddenNames.Hides", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HiddenNames.Hides", RuleLog.StatusSeconds,
                 $"HiddenNames.Hides: '{name}', bot={bot}, unwanted={unwanted}");
@@ -39,7 +39,7 @@ internal static class HiddenNames
     private static string Plain(string name)
     {
         string plain = new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("HiddenNames.Plain", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HiddenNames.Plain", RuleLog.StatusSeconds, $"HiddenNames.Plain: '{name}' is '{plain}'");
         }

@@ -105,7 +105,7 @@ internal sealed class SocketLink
             ModLog.Verbose($"SocketLink.Tick: the line is closed - {ex.GetType().FullName}: {ex.Message}");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"SocketLink.Tick {_name}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"SocketLink.Tick {_name}", RuleLog.DetailSeconds,
                 $"SocketLink.Tick: {_name}, state={State}, messages={_arrived.Count}");
@@ -132,7 +132,7 @@ internal sealed class SocketLink
             // it is open already, or still on its way
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.FinishOpening", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.FinishOpening", RuleLog.DetailSeconds,
                 $"SocketLink.FinishOpening: {_name}, finished={finished}, state={State}");
@@ -157,7 +157,7 @@ internal sealed class SocketLink
             // the message before is still on its way, or there is none
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.Write", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.Write", RuleLog.DetailSeconds,
                 $"SocketLink.Write: {_name}, free={free}, waiting={_toSend.Count}");
@@ -180,7 +180,7 @@ internal sealed class SocketLink
             }
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.Read", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.Read", RuleLog.DetailSeconds, $"SocketLink.Read: {_name}, reads={reads}");
         }
@@ -199,7 +199,7 @@ internal sealed class SocketLink
             _reading = Receive();
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.Take", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.Take", RuleLog.DetailSeconds, $"SocketLink.Take: {_name}, {part.Count} bytes");
         }
@@ -209,7 +209,7 @@ internal sealed class SocketLink
     {
         var work = new BackgroundWork<WebSocketReceiveResult>(
             _socket.ReceiveAsync(_buffer, CancellationToken.None));
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.Receive", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.Receive", RuleLog.DetailSeconds,
                 $"SocketLink.Receive: {_name}, there at once={work.IsOver}");
@@ -226,7 +226,7 @@ internal sealed class SocketLink
             _message.SetLength(0);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("SocketLink.Finish", RuleLog.DetailSeconds))
         {
             ModLog.Every("SocketLink.Finish", RuleLog.DetailSeconds, $"SocketLink.Finish: complete={complete}");
         }

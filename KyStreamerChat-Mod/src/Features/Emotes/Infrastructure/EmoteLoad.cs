@@ -54,7 +54,7 @@ internal sealed class EmoteLoad
             // still on its way, or it is not time for the next try yet
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"EmoteLoad.Tick {_address}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"EmoteLoad.Tick {_address}", RuleLog.DetailSeconds,
                 $"EmoteLoad.Tick: {_address}, done={done}");

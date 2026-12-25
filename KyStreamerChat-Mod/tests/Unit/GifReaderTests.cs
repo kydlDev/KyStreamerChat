@@ -172,6 +172,71 @@ public class GifReaderTests
             Has.Count.EqualTo(1));
     }
 
+    // a picture of one pixel with two colours of its own: black and blue
+    private static byte[] OwnColours(int pixel)
+    {
+        byte[] head = { 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0x80, 0, 0, 0, 0, 0, 255, 2, 2 };
+        return head.Concat(Pack(new[] { 4, pixel, 5 }, 3)).Concat(new byte[] { 0 }).ToArray();
+    }
+
+    [TestCase(1, "3", Description = "not the red of the file")]
+    [TestCase(2, ".", Description = "a colour it does not have")]
+    public void ColoursOfThePicture_BeatTheOnesOfTheFile(int pixel, string shown)
+    {
+        Assert.That(Shown(GifReader.Read(File(Header(1, 1), OwnColours(pixel)), Many).Frames[0]), Is.EqualTo(shown));
+    }
+
+    [Test]
+    public void RowsThatAreNotInterlaced_StayAsTheyAre()
+    {
+        Assert.That(Shown(GifReader.Read(File(Header(1, 3), Picture(0, 0, 1, 3, "123")), Many).Frames[0]),
+            Is.EqualTo("123"));
+    }
+
+    [Test]
+    public void TheSeeThroughColour_CountsForOnePictureOnly()
+    {
+        GifImage gif = GifReader.Read(File(Header(1, 1), Control(0, 5, 1), Picture(0, 0, 1, 1, "2"),
+            Picture(0, 0, 1, 1, "1")), Many);
+        Assert.That(gif.Frames.Select(Shown), Is.EqualTo(new[] { "2", "1" }));
+    }
+
+    [Test]
+    public void OnlyAWholeControlBlock_SetsTheTime()
+    {
+        byte[] cut = { 0x21, 0xF9, 2, 4, 50, 0 };
+        byte[] comment = { 0x21, 0xFE, 4, 0, 50, 0, 0, 0 };
+        GifImage gif = GifReader.Read(File(Header(1, 1), cut, comment, Picture(0, 0, 1, 1, "1")), Many);
+        Assert.That(gif.Frames[0].Seconds, Is.EqualTo(GifReader.UsualSeconds));
+    }
+
+    [TestCase(GifReader.MostSide, 1)]
+    [TestCase(1, GifReader.MostSide)]
+    public void TheBiggestSize_IsRead(int width, int height)
+    {
+        Assert.That(GifReader.Read(File(Header(width, height), Picture(0, 0, 1, 1, "1")), Many).Width,
+            Is.EqualTo(width));
+    }
+
+    [Test]
+    public void WhatIsWrong_IsNamed()
+    {
+        (byte[] File, string Problem)[] broken =
+        {
+            (new byte[40], "this is not a GIF"), (File(Header(1, 1)), "broken GIF: no picture in it"),
+            (File(Header(0, 1)), "broken GIF: 0 x 1"), (File(Header(1, 0)), "broken GIF: 1 x 0"),
+            (File(Header(513, 1)), "broken GIF: 513 x 1"), (File(Header(1, 513)), "broken GIF: 1 x 513"),
+            (File(Header(1, 1), new byte[] { 0x99 }), "broken GIF: block 153"),
+            (File(Header(1, 1), Picture(1, 0, 1, 1, "1")), "broken GIF: picture 1 x 1 at 1, 0"),
+            (File(Header(1, 1), Picture(0, 1, 1, 1, "1")), "broken GIF: picture 1 x 1 at 0, 1")
+        };
+        foreach ((byte[] file, string problem) in broken)
+        {
+            Assert.That(() => GifReader.Read(file, Many),
+                Throws.InstanceOf<FormatException>().With.Message.EqualTo(problem));
+        }
+    }
+
     [Test]
     public void WhatIsNoGif_IsAFormatException()
     {

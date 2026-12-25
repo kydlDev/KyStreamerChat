@@ -42,7 +42,7 @@ internal sealed class EmoteNews
             _watch.StartOver(now);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"EmoteNews.Want {_address}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"EmoteNews.Want {_address}", RuleLog.DetailSeconds,
                 $"EmoteNews.Want: {_address}, channels={asks.Length}, changed={changed}");
@@ -75,7 +75,7 @@ internal sealed class EmoteNews
             Array.ForEach(_asks, ask => _line.Send(ask));
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue($"EmoteNews.Tick {_address}", RuleLog.DetailSeconds))
         {
             ModLog.Every($"EmoteNews.Tick {_address}", RuleLog.DetailSeconds,
                 $"EmoteNews.Tick: {_address}, state={State}, messages={messages.Count}");

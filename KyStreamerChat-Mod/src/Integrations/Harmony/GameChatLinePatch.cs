@@ -20,7 +20,7 @@ internal static class GameChatLinePatch
             ChatBoxFeature.Instance.AddGameLine(text ?? "");
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("GameChatLinePatch.Postfix", RuleLog.DetailSeconds))
         {
             ModLog.Every("GameChatLinePatch.Postfix", RuleLog.DetailSeconds,
                 $"GameChatLinePatch.Postfix: {__instance.GetType().Name}, length={text?.Length ?? 0}");

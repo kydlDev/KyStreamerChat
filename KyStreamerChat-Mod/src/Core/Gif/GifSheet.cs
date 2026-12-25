@@ -74,7 +74,7 @@ internal sealed class GifSheet
         double at = length > 0d ? seconds % length : 0d;
         int found = Array.BinarySearch(_ends, at);
         int picture = Math.Min(found >= 0 ? found + 1 : ~found, _ends.Length - 1);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifSheet.PictureAt", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifSheet.PictureAt", RuleLog.DetailSeconds, $"GifSheet.PictureAt: {at:0.00} s is {picture}");
         }
@@ -86,7 +86,7 @@ internal sealed class GifSheet
     internal int LeftOf(int picture)
     {
         int left = picture % Columns * PictureWidth;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifSheet.LeftOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifSheet.LeftOf", RuleLog.DetailSeconds, $"GifSheet.LeftOf: {picture} is at {left}");
         }
@@ -98,7 +98,7 @@ internal sealed class GifSheet
     internal int BottomOf(int picture)
     {
         int bottom = (Rows - 1 - picture / Columns) * PictureHeight;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifSheet.BottomOf", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifSheet.BottomOf", RuleLog.DetailSeconds, $"GifSheet.BottomOf: {picture} is at {bottom}");
         }
@@ -115,7 +115,7 @@ internal sealed class GifSheet
             Array.Copy(picture, y * bytes, Pixels, to, bytes);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("GifSheet.Copy", RuleLog.DetailSeconds))
         {
             RuleLog.Every("GifSheet.Copy", RuleLog.DetailSeconds, $"GifSheet.Copy: {number} to {left}, {bottom}");
         }

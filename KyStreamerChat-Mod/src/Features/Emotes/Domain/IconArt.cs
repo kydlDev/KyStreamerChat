@@ -102,7 +102,7 @@ internal static class IconArt
     private static float Cover(float distance)
     {
         float cover = Math.Max(0f, Math.Min(1f, Middle - distance * Side));
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IconArt.Cover", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IconArt.Cover", RuleLog.DetailSeconds, $"IconArt.Cover: {distance:0.000} is {cover:0.00}");
         }
@@ -115,7 +115,7 @@ internal static class IconArt
         float dx = Math.Abs(x - Middle) - (Half - Corner), dy = Math.Abs(y - Middle) - (Half - Corner);
         float outside = Length(Math.Max(dx, 0f), Math.Max(dy, 0f));
         float distance = outside + Math.Min(Math.Max(dx, dy), 0f) - Corner;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IconArt.ToBadge", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IconArt.ToBadge", RuleLog.DetailSeconds, $"IconArt.ToBadge: {x:0.00}, {y:0.00}: " +
                                                                     $"{distance:0.00}");
@@ -136,7 +136,7 @@ internal static class IconArt
         double edgeAlong = StarTip - notchAlong;
         double edge = Math.Sqrt(edgeAlong * edgeAlong + notchAcross * notchAcross);
         float distance = (float)((across * edgeAlong - (StarTip - along) * notchAcross) / edge);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IconArt.ToStar", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IconArt.ToStar", RuleLog.DetailSeconds, $"IconArt.ToStar: returns {distance:0.00}");
         }
@@ -150,7 +150,7 @@ internal static class IconArt
         float along = ((x - line[0]) * dx + (y - line[1]) * dy) / (dx * dx + dy * dy);
         along = Math.Max(0f, Math.Min(1f, along));
         float distance = Length(x - line[0] - along * dx, y - line[1] - along * dy);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IconArt.ToLine", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IconArt.ToLine", RuleLog.DetailSeconds, $"IconArt.ToLine: returns {distance:0.00}");
         }
@@ -161,7 +161,7 @@ internal static class IconArt
     private static float Length(float x, float y)
     {
         float length = (float)Math.Sqrt(x * x + y * y);
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("IconArt.Length", RuleLog.DetailSeconds))
         {
             RuleLog.Every("IconArt.Length", RuleLog.DetailSeconds, $"IconArt.Length: returns {length:0.00}");
         }

@@ -46,7 +46,7 @@ internal sealed class ChatLog
 
         Version++;
         int dropped = Trim();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLog.Add", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLog.Add", RuleLog.StatusSeconds,
                 $"ChatLog.Add: platform={message.Platform}, length={message.Text.Length}, kept={_messages.Count}, " +
@@ -69,7 +69,7 @@ internal sealed class ChatLog
     {
         _capacity = Math.Max(1, capacity);
         int dropped = Trim();
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLog.SetCapacity", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLog.SetCapacity", RuleLog.StatusSeconds,
                 $"ChatLog.SetCapacity: capacity={_capacity}, dropped={dropped}");
@@ -124,7 +124,7 @@ internal sealed class ChatLog
             Version++;
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("ChatLog.Trim", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChatLog.Trim", RuleLog.StatusSeconds, $"ChatLog.Trim: dropped={over}, limit={_capacity}");
         }

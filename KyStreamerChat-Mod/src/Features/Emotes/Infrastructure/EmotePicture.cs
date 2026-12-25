@@ -92,7 +92,7 @@ internal sealed class EmotePicture
             // still on its way
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePicture.Tick", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmotePicture.Tick", RuleLog.DetailSeconds, $"EmotePicture.Tick: {Address}, ready={Ready}");
         }
@@ -111,7 +111,7 @@ internal sealed class EmotePicture
                 _sheet.BottomOf(picture) / (float)_sheet.Height, 1f / _sheet.Columns, 1f / _sheet.Rows);
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("EmotePicture.PartAt", RuleLog.DetailSeconds))
         {
             ModLog.Every("EmotePicture.PartAt", RuleLog.DetailSeconds, $"EmotePicture.PartAt: {Address} shows {part}");
         }

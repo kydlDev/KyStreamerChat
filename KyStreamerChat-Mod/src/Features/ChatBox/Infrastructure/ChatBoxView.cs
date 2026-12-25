@@ -123,7 +123,7 @@ internal sealed class ChatBoxView
     internal string Writable(string text)
     {
         string writable = _writable.Keep(text);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.Writable", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxView.Writable", RuleLog.StatusSeconds,
                 $"ChatBoxView.Writable: length {text.Length} -> {writable.Length}");
@@ -137,7 +137,7 @@ internal sealed class ChatBoxView
     {
         _text.font.HasCharacters(text, out uint[] missing, true, true);
         int count = missing?.Length ?? 0;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.Missing", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxView.Missing", RuleLog.StatusSeconds,
                 $"ChatBoxView.Missing: {count} of {text.Length} characters");
@@ -149,7 +149,7 @@ internal sealed class ChatBoxView
     internal bool SetText(string text)
     {
         _text.text = text;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.SetText", RuleLog.StatusSeconds))
         {
             ModLog.Every("ChatBoxView.SetText", RuleLog.StatusSeconds, $"ChatBoxView.SetText: length={text.Length}");
         }
@@ -168,7 +168,7 @@ internal sealed class ChatBoxView
 
         _group.alpha = alpha;
         _pins.SetAlpha(alpha);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.SetAlpha", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxView.SetAlpha", RuleLog.DetailSeconds, $"ChatBoxView.SetAlpha: alpha={alpha:0.00}");
         }
@@ -181,7 +181,7 @@ internal sealed class ChatBoxView
     {
         bool changed = _rows != rows;
         _rows = rows;
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.SetRows", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxView.SetRows", RuleLog.DetailSeconds, $"ChatBoxView.SetRows: {rows}, new={changed}");
         }
@@ -204,7 +204,7 @@ internal sealed class ChatBoxView
         _background.color = new Color(Grey, Grey, Grey, percent.Background * PercentToAlpha);
         _names.SetAlpha(percent.Names * PercentToAlpha, percent.Mentions * PercentToAlpha,
             percent.Support * PercentToAlpha, percent.Raids * PercentToAlpha);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.Place", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxView.Place", RuleLog.DetailSeconds, $"ChatBoxView.Place: {place}, " +
                                                                      $"textSize={textSize}");
@@ -236,7 +236,7 @@ internal sealed class ChatBoxView
         float height = whole ? _box.sizeDelta.y : Mathf.Min(lines, _box.sizeDelta.y);
         _background.rectTransform.sizeDelta = new Vector2(0f, height);
         int shown = _emotes.Animate(seconds);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.Arrange", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxView.Arrange", RuleLog.DetailSeconds,
                 $"ChatBoxView.Arrange: emotes={shown}, background height={height:0}");
@@ -252,7 +252,7 @@ internal sealed class ChatBoxView
         float top = _box.anchoredPosition.y + _background.rectTransform.sizeDelta.y;
         var over = new Rect(_box.anchoredPosition.x, top, _box.sizeDelta.x, _game.Whole().Height);
         bool shown = _pins.Show(text, over, (_text.fontSize, emoteSize), seconds, percent);
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("ChatBoxView.Pin", RuleLog.DetailSeconds))
         {
             ModLog.Every("ChatBoxView.Pin", RuleLog.DetailSeconds, $"ChatBoxView.Pin: shown={shown}, over {over}");
         }

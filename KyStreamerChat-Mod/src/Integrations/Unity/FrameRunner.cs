@@ -13,7 +13,7 @@ internal sealed class FrameRunner : MonoBehaviour
 
     private void Update()
     {
-        if (RuleLog.IsOn())
+        if (RuleLog.IsOn() && ModLog.IsDue("FrameRunner.Update", RuleLog.DetailSeconds))
         {
             ModLog.Every("FrameRunner.Update", RuleLog.DetailSeconds, $"FrameRunner.Update: " +
                                                                       $"running={_onFrame != null}");

@@ -27,7 +27,7 @@ internal static class PinRules
             pins = gone.Skip(gone.Count - Most).ToList();
         }
 
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("PinRules.Choose", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PinRules.Choose", RuleLog.DetailSeconds, $"PinRules.Choose: raids={raids}, " +
                                                                     $"hidden={hidden}, pins={pins.Count}");
@@ -39,7 +39,7 @@ internal static class PinRules
     private static bool IsPinned(ChatMessage message, bool raids, double now, double seconds)
     {
         bool pinned = message.Support == SupportKind.Raid == raids && now - message.At < seconds;
-        if (RuleLog.IsOn())
+        if (RuleLog.Due("PinRules.IsPinned", RuleLog.DetailSeconds))
         {
             RuleLog.Every("PinRules.IsPinned", RuleLog.DetailSeconds,
                 $"PinRules.IsPinned: {message.Support}, age={now - message.At:0}, returns {pinned}");
