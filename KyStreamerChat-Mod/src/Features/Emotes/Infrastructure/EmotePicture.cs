@@ -155,6 +155,7 @@ internal sealed class EmotePicture
             texture = new Texture2D(_sheet.Width, _sheet.Height, TextureFormat.RGBA32, false);
             texture.LoadRawTextureData(_sheet.Pixels);
             texture.Apply(false, true);
+            _sheet.Forget();
         }
         else
         {

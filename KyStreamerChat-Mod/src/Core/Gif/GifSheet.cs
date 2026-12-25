@@ -42,8 +42,8 @@ internal sealed class GifSheet
     internal int Height => Rows * PictureHeight;
     internal int Count => _ends.Length;
 
-    /// Four bytes per pixel, row by row from the bottom, the way Unity wants a texture.
-    internal byte[] Pixels { get; }
+    /// Four bytes per pixel, row by row from the bottom, the way Unity wants a texture. Null after Forget.
+    internal byte[] Pixels { get; private set; }
 
     internal static GifSheet Of(GifImage gif)
     {
@@ -55,6 +55,16 @@ internal sealed class GifSheet
         var sheet = new GifSheet(gif);
         RuleLog.Verbose($"GifSheet.Of: returns {sheet.Width} x {sheet.Height}");
         return sheet;
+    }
+
+    /// Once a texture has the pixels nobody needs them here any more: some MB for every emote. Returns how many bytes
+    /// are free again.
+    internal int Forget()
+    {
+        int bytes = Pixels?.Length ?? 0;
+        Pixels = null;
+        RuleLog.Verbose($"GifSheet.Forget: {bytes} bytes of {Count} pictures");
+        return bytes;
     }
 
     /// Which picture is shown at this time; the animation starts again after the last one.
