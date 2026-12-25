@@ -10,8 +10,9 @@ using KyStreamerChat.Features.YouTube.Domain;
 
 namespace KyStreamerChat.Tests.Unit;
 
-/// <summary>The small data classes start empty; the names of the log lines and the marker of the lab are
-/// fixed.</summary>
+/// <summary>
+///     The small data classes start empty; the names of the log lines and the marker of the lab are fixed.
+/// </summary>
 [TestFixture]
 internal sealed class DefaultTests
 {

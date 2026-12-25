@@ -21,7 +21,7 @@ internal static class KickEvents
 
     // Kick writes its own emotes into the text: [emote:37226:KEKW]
     private static readonly Regex Emote = new(@"\[emote:(?<id>\d{1,12}):(?<word>[^\]\s]{1,60})\" +
-        @"]", RegexOptions.CultureInvariant);
+                                              @"]", RegexOptions.CultureInvariant);
 
     // by name: what is made of the line and the contents in it
     private static readonly Dictionary<string, Func<JsonValue, JsonValue, ChatEvent>> Readers = new()

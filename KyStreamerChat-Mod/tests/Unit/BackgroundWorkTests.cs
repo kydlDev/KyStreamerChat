@@ -6,7 +6,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using KyStreamerChat.Core;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

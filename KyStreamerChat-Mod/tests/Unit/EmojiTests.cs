@@ -3,7 +3,6 @@
 using System;
 using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 

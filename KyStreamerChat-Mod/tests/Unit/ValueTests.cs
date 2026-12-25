@@ -1,7 +1,6 @@
 // ValueTests.cs - two rectangles or plans are the same only when every part is.
 
 using KyStreamerChat.Features.ChatBox.Domain;
-using NUnit.Framework;
 
 namespace KyStreamerChat.Tests.Unit;
 
