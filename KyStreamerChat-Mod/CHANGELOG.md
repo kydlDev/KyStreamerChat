@@ -8,3 +8,9 @@
 - Raids are announced with the platform and the number of viewers.
 - Gifts, donations and raids stay pinned in a busy chat; messages of chat bots are left out.
 - Three layouts, number of rows, fading, size, place and backgrounds in the F6 menu, and a Status page.
+
+Tests of this version:
+- Unit tests: 640
+- Integration tests: 100
+- TestLab tests: 16, three full runs in the game
+- Visual tests: 3

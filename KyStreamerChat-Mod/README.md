@@ -2,8 +2,6 @@
 
 Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through chat box in the game, with BTTV, 7TV and FFZ emotes.
 
-**In development: not released yet.**
-
 ## Features
 - The Twitch, YouTube and Kick chat of a channel together in one box. Type the channel names, no login needed
 - BTTV, 7TV and FFZ emotes, still and animated, and the platforms' own emotes. The lists are kept up to date while you play
