@@ -157,14 +157,27 @@ internal static class Emoji
         return size;
     }
 
+    // a plain letter is answered without a search: nearly every character of a chat is one, and each search is garbage
     private static bool IsIn(int code, (int First, int Last)[] ranges)
     {
-        bool found = ranges.Any(r => code >= r.First && code <= r.Last);
+        bool found = code >= FirstSign && IsWithin(code, ranges);
         if (RuleLog.Due("Emoji.IsIn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Emoji.IsIn", RuleLog.StatusSeconds, $"Emoji.IsIn: U+{code:X4} {found}");
         }
 
         return found;
+    }
+
+    // a method of its own: the search keeps the code in an object, which is made when a method starts
+    private static bool IsWithin(int code, (int First, int Last)[] ranges)
+    {
+        bool within = ranges.Any(r => code >= r.First && code <= r.Last);
+        if (RuleLog.Due("Emoji.IsWithin", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("Emoji.IsWithin", RuleLog.StatusSeconds, $"Emoji.IsWithin: U+{code:X4} {within}");
+        }
+
+        return within;
     }
 }
