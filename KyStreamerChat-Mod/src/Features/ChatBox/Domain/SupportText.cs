@@ -9,7 +9,7 @@ internal static class SupportText
 {
     private const string Start = "kystreamerchat_support_";
 
-    /// The key of the text; empty for an ordinary message. Put Value in the place of {0}.
+    /// The key of the text; empty for an ordinary message. Put Value in the place of {0}, the platform in that of {1}.
     internal static string Key(ChatMessage message)
     {
         bool member = message.Platform == ChatPlatform.YouTube, several = message.SupportCount > 1;
@@ -23,6 +23,7 @@ internal static class SupportText
             SupportKind.Bits => "bits",
             SupportKind.Kicks => "kicks",
             SupportKind.Item => "item",
+            SupportKind.Raid => several ? "raid_viewers" : "raid",
             _ => ""
         };
         string full = key.Length > 0 ? Start + key : "";

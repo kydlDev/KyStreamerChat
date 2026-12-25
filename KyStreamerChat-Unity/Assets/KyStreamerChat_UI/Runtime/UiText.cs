@@ -28,6 +28,8 @@ internal static class UiText
         { "kystreamerchat_support_bits", "donated {0} bits" },
         { "kystreamerchat_support_kicks", "donated {0} Kicks" },
         { "kystreamerchat_support_item", "{0}" },
+        { "kystreamerchat_support_raid", "is raiding you on {1}" },
+        { "kystreamerchat_support_raid_viewers", "is raiding you on {1} with {0} viewers" },
         { "kystreamerchat_tab_status", "Status" },
         { "kystreamerchat_status_chats", "Chats" },
         { "kystreamerchat_status_open", "Connected to {0}" },

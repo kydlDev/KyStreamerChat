@@ -88,14 +88,32 @@
       "label": "a paid message and gifted memberships"
     },
     {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@display-name=Ragnar;login=ragnar;color=#DAA520;msg-id=raid;msg-param-viewerCount=120 :tmi.twitch.tv USERNOTICE #lab"
+      },
+      "expect": "Message",
+      "label": "a raid on Twitch"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.kick.line",
+      "args": {
+        "line": "{\"event\": \"App\\\\Events\\\\StreamHostEvent\", \"channel\": \"chatrooms.1.v2\", \"data\": \"{\\\"host_username\\\": \\\"Lagertha\\\", \\\"number_viewers\\\": 45}\"}"
+      },
+      "expect": "Message",
+      "label": "a raid on Kick"
+    },
+    {
       "do": "wait",
       "until": {
         "check": "hook",
         "name": "KyStreamerChat.box.support",
-        "expect": 7
+        "expect": 9
       },
       "timeout": 15,
-      "label": "seven lines, nobody who got a gift"
+      "label": "nine lines, nobody who got a gift"
     },
     {
       "do": "picture"
@@ -171,7 +189,7 @@
     {
       "do": "hook",
       "name": "KyStreamerChat.box.support",
-      "expect": 7,
+      "expect": 9,
       "label": "switched off: nothing new"
     },
     {

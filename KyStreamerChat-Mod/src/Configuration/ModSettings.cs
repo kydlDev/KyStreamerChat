@@ -47,6 +47,7 @@ internal static class ModSettings
     internal static ConfigEntry<int> NameBackground { get; private set; }
     internal static ConfigEntry<int> MentionHighlight { get; private set; }
     internal static ConfigEntry<bool> ShowSupport { get; private set; }
+    internal static ConfigEntry<bool> ShowRaids { get; private set; }
     internal static ConfigEntry<int> SupportHighlight { get; private set; }
     internal static ConfigEntry<int> Rows { get; private set; }
     internal static ConfigEntry<bool> PinDonations { get; private set; }
@@ -174,21 +175,25 @@ internal static class ModSettings
         ShowSupport = c.Bind(section, "Subscriptions And Donations", true,
             "Shows when somebody subscribes, gifts subscriptions or donates: money, bits, Kicks and gifts. For " +
             "gifted subscriptions only the number is shown, not everybody who got one.");
+        ShowRaids = c.Bind(section, "Raids", true,
+            "Shows when another streamer raids the channel: who, on which platform and with how many viewers.");
         SupportHighlight = c.Bind(section, "Support Highlight", DefaultSupport,
-            Range("How strong the purple strip behind a subscription, gift or donation is, in percent. 0: no strip.", 0,
+            Range("How strong the purple strip behind a subscription, gift, donation or raid is, in percent. 0: no " +
+                "strip.", 0,
                 Opaque));
         PinDonations = c.Bind(section, "Pin Donations", true,
-            "Gifts and donations that a busy chat pushes out of the box stay above it for a while, so nobody is " +
-                "missed.");
+            "Gifts, donations and raids that a busy chat pushes out of the box stay above it for a while, so nobody " +
+                "is missed.");
         PinSeconds = c.Bind(section, "Pin Seconds", DefaultPin,
-            Range("How long after it arrived a gift or donation stays pinned, in seconds.", ShortestPin, LongestPin));
+            Range("How long after it arrived a gift, donation or raid stays pinned, in " +
+                "seconds.", ShortestPin, LongestPin));
         HideBots = c.Bind(section, "Hide Bots", true,
             "Leaves out the messages of chat bots, such as Nightbot and StreamElements.");
         HiddenNames = c.Bind(section, "Hidden Names", "",
             "More names whose messages are not shown, separated by commas, for example your own bot.");
         Icons = c.Bind(section, "Icons", true,
             "Shows before every name which platform it is, a green sword for a moderator of the channel, a golden " +
-            "star for a subscriber or member and a heart for a gift or donation.");
+            "star for a subscriber or member a heart for a gift or donation and arrows for a raid.");
         MostMessages = c.Bind(section, "Messages", ChatLog.DefaultCapacity,
             Range("How many messages the box keeps.", LeastMessages, MostKept));
         ModLog.Verbose($"ModSettings.BindChatBox: layout={Layout.Value}, view={TabView.Value}, fade={FadeOut.Value}, " +

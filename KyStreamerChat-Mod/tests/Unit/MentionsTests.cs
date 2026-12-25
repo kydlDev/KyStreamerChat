@@ -69,6 +69,16 @@ internal class MentionsTests
         Assert.That(UiText.En[SupportText.Key(gift)].Replace("{0}", SupportText.Value(gift)), Is.EqualTo(expected));
     }
 
+    [TestCase(0, "kystreamerchat_support_raid")]
+    [TestCase(1, "kystreamerchat_support_raid")]
+    [TestCase(120, "kystreamerchat_support_raid_viewers")]
+    public void ARaid_SaysThePlatform_AndTheViewers(int viewers, string expected)
+    {
+        string key = SupportText.Key(new ChatMessage { Support = SupportKind.Raid, SupportCount = viewers });
+        Assert.That(key, Is.EqualTo(expected));
+        Assert.That(UiText.En[key], Does.Contain("{1}"));
+    }
+
     [Test]
     public void AnAmount_CannotCarryFormatting()
     {

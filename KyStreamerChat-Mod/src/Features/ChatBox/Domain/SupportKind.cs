@@ -22,6 +22,9 @@ internal enum SupportKind
     /// Kick's paid currency.
     Kicks,
 
+    /// Another streamer sends the own viewers over; the count is how many, 0 when the platform does not tell.
+    Raid,
+
     /// One of YouTube's small gifts; the amount is YouTube's own text, such as "sent Treat".
     Item
 }

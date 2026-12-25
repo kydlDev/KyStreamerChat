@@ -115,6 +115,14 @@ internal class KickTests
     }
 
     [Test]
+    public void ARaid_SaysWhoComes_AndWithHowMany()
+    {
+        ChatMessage raid = Read(@"App\\Events\\StreamHostEvent",
+            @"{""chatroom_id"":1,""optional_message"":"""",""number_viewers"":120,""host_username"":""Ann""}").Message;
+        Assert.That($"{raid.Author} {raid.Support} {raid.SupportCount}", Is.EqualTo("Ann Raid 120"));
+    }
+
+    [Test]
     public void Topics_AreTheChat_TheGifts_AndTheKicks()
     {
         Assert.That(KickChannel.Topics("1", "2"), Is.EqualTo(new[] { "chatrooms.1.v2", "chatroom_1", "channel_2" }));

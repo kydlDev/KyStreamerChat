@@ -98,12 +98,14 @@ internal class TwitchTests
         Assert.That(said.Kind, Is.EqualTo(ChatEventKind.Message));
         Assert.That(new[] { said.Message.Author, said.Message.Text }, Is.EqualTo(new[] { "Ann", "a year!" }));
         Assert.That(Read("@login=ann :tmi.twitch.tv USERNOTICE #c :hi").Message.Author, Is.EqualTo("ann"));
-        Assert.That(Read("@login=ann;msg-id=raid :tmi.twitch.tv USERNOTICE #c").Kind, Is.EqualTo(ChatEventKind.Other));
+        Assert.That(Read("@login=ann;msg-id=unraid :tmi.twitch.tv USERNOTICE " +
+            "#c").Kind, Is.EqualTo(ChatEventKind.Other));
     }
 
     [TestCase("msg-id=sub;msg-param-cumulative-months=1", "Subscribed 1")]
     [TestCase("msg-id=resub;msg-param-cumulative-months=25", "Subscribed 25")]
     [TestCase("msg-id=giftpaidupgrade", "Subscribed 1")]
+    [TestCase("msg-id=raid;msg-param-viewerCount=1500", "Raid 1,500")]
     [TestCase("msg-id=submysterygift;msg-param-mass-gift-count=20;msg-param-community-gift-id=7", "Gifted 20")]
     [TestCase("msg-id=subgift;msg-param-gift-months=1", "Gifted 1")]
     [TestCase("msg-id=charitydonation;msg-param-donation-amount=1234;msg-param-exponent=2;msg-param-donation-currency" +

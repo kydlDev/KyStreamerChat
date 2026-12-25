@@ -10,7 +10,8 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 - Typed smileys such as `<3` and `:)` are shown as pictures on every platform
 - An icon before every name shows where the viewer writes, a green sword marks the moderators, and a golden star marks subscribers (members on YouTube)
 - Subscriptions, gifted subscriptions and donations (paid messages, bits, Kicks) stand out with a purple strip, so nobody is missed. A gift is one line with the number
-- In a busy chat, gifts and donations stay pinned above the box for a while
+- A raid is announced: who is coming, on which platform and with how many viewers
+- In a busy chat, gifts, donations and raids stay pinned above the box for a while
 - Messages of chat bots such as Nightbot are left out, and you can hide more names
 - Long messages are always shown whole
 - A message that tags the streamer (`@name`) or answers the streamer gets a golden strip, so it stands out
@@ -47,8 +48,9 @@ YouTube has a chat only while the channel is live. The emotes of a channel come 
 | Chat Box | Name Background | 60 | How strong the dark plate behind a name is, in percent; 0 is none |
 | Chat Box | Mention Highlight | 45 | How strong the golden strip is behind a message for the streamer, in percent; 0 is none |
 | Chat Box | Subscriptions And Donations | true | Shows when somebody subscribes, gifts subscriptions or donates |
+| Chat Box | Raids | true | Shows who is raiding the channel, on which platform and with how many viewers |
 | Chat Box | Support Highlight | 60 | How strong the purple strip behind such a line is, in percent; 0 is none |
-| Chat Box | Pin Donations | true | Gifts and donations that a busy chat pushes out of the box stay above it for a while |
+| Chat Box | Pin Donations | true | Gifts, donations and raids that a busy chat pushes out of the box stay above it for a while |
 | Chat Box | Pin Seconds | 30 | How long they stay, counted from when they arrived (5 to 300) |
 | Chat Box | Hide Bots | true | Leaves out the messages of chat bots |
 | Chat Box | Hidden Names | empty | More names whose messages are not shown, separated by commas |

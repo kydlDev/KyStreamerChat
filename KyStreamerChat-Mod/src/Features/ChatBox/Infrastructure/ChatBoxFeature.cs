@@ -219,7 +219,8 @@ internal sealed class ChatBoxFeature : IFeature
         icons += badge.Length > 0 ? badge + " " : "";
         icons += message.IsSubscriber ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Subscriber)) + " " : "";
         bool gave = message.Support != SupportKind.None && message.Support != SupportKind.Subscribed;
-        icons += gave ? EmoteText.Icon(_emotes.Pictures.Icon(ChatIcon.Thanks)) + " " : "";
+        ChatIcon sign = message.Support == SupportKind.Raid ? ChatIcon.Raid : ChatIcon.Thanks;
+        icons += gave ? EmoteText.Icon(_emotes.Pictures.Icon(sign)) + " " : "";
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Icons", RuleLog.StatusSeconds,
@@ -232,7 +233,8 @@ internal sealed class ChatBoxFeature : IFeature
 
     private static string Support(ChatMessage message)
     {
-        string text = Loc.T(SupportText.Key(message)).Replace("{0}", SupportText.Value(message));
+        string text = Loc.T(SupportText.Key(message)).Replace("{1}", message.Platform.ToString())
+            .Replace("{0}", SupportText.Value(message));
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxFeature.Support", RuleLog.StatusSeconds, $"ChatBoxFeature.Support: {text}");

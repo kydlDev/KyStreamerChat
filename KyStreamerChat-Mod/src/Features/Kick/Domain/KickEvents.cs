@@ -34,6 +34,8 @@ internal static class KickEvents
             "GiftedSubscriptionsEvent" => Support(SupportKind.Gifted, data["gifter_username"], data["gifted_total"],
                 data["correlation_id"]),
             "KicksGifted" => Kicks(data),
+            "StreamHostEvent" => Support(SupportKind.Raid, data["host_username"], data["number_viewer" +
+                "s"], JsonValue.None),
             "MessageDeletedEvent" => About(ChatEventKind.MessageDeleted, data["message"]["id"].Text),
             "UserBannedEvent" => About(ChatEventKind.UserCleared, data["user"]["id"].Text),
             "ChatroomClearEvent" => About(ChatEventKind.ChatCleared, ""),

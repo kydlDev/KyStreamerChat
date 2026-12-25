@@ -85,6 +85,32 @@ internal static class YouTubeSupport
         return message.Support;
     }
 
+    /// Another channel sends its viewers over when its stream ends; null when the banner says something else.
+    internal static ChatMessage Raid(JsonValue banner)
+    {
+        JsonValue raid = banner["contents"]["liveChatBannerRedirectRenderer"];
+
+        // "@Name", " and their viewers just joined." - when this channel sends its own viewers away, the name comes
+        // last
+        string name = (raid["bannerMessage"]["runs"].Items.FirstOrDefault() ?? JsonValue.None)["text"].Text.Trim();
+        bool comes = name.Length > 1 && name[0] == '@';
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("YouTubeSupport.Raid", RuleLog.StatusSeconds, $"YouTubeSupport.Raid: '{name}', " +
+                $"comes={comes}");
+        }
+
+        return comes
+            ? new ChatMessage
+            {
+                Platform = ChatPlatform.YouTube,
+                Id = "raid " + banner["actionId"].Text + name,
+                Author = name.TrimStart('@'),
+                Support = SupportKind.Raid
+            }
+            : null;
+    }
+
     // "Sent ", "20", " ", "Channel", " gift memberships": the number is a part of its own in every language
     private static int Number(JsonValue text)
     {

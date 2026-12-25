@@ -150,8 +150,9 @@ internal abstract class PlatformFeature
     private void Take(ChatMessage message)
     {
         bool support = message.Support != SupportKind.None;
-        bool wanted = !support || (ModSettings.ShowSupport.Value && !_log.Has(Platform, message.Id));
-        if (support && !ModSettings.ShowSupport.Value && message.Text.Length > 0)
+        bool shown = message.Support == SupportKind.Raid ? ModSettings.ShowRaids.Value : ModSettings.ShowSupport.Value;
+        bool wanted = !support || (shown && !_log.Has(Platform, message.Id));
+        if (support && !shown && message.Text.Length > 0)
         {
             message.Support = SupportKind.None; // what the viewer wrote is still a message
             wanted = true;

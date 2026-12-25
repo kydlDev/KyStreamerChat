@@ -7,8 +7,8 @@ namespace KyStreamerChat.Features.Emotes.Domain;
 
 /// <summary>
 ///     Draws the icons before a name, made for this mod: a rounded badge in the colour of the platform with its first
-///     letter, a golden star for a subscriber, and a heart for a gift or a donation. Drawn from lines, so every size is
-///     sharp.
+///     letter, a golden star for a subscriber, a heart for a gift or a donation, arrows for a raid. Drawn from lines,
+///     so every size is sharp.
 /// </summary>
 internal static class IconArt
 {
@@ -50,6 +50,15 @@ internal static class IconArt
                 })
         },
         { ChatIcon.Subscriber, (new byte[] { 30, 42, 84 }, new byte[] { 255, 205, 60 }, new float[0][]) },
+        {
+            ChatIcon.Raid,
+            (new byte[] { 214, 84, 24 }, White,
+                new[]
+                {
+                    new[] { 0.27f, 0.3f, 0.46f, 0.5f }, new[] { 0.46f, 0.5f, 0.27f, 0.7f },
+                    new[] { 0.52f, 0.3f, 0.71f, 0.5f }, new[] { 0.71f, 0.5f, 0.52f, 0.7f }
+                })
+        },
         {
             ChatIcon.Thanks,
             (new byte[] { 116, 58, 176 }, White,

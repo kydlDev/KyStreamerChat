@@ -99,6 +99,12 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
+      "key": "Raids",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
       "key": "Pin Donations",
       "value": "true"
     },

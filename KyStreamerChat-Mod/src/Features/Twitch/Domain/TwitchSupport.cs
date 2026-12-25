@@ -31,6 +31,7 @@ internal static class TwitchSupport
             "submysterygift" => (SupportKind.Gifted, Number(irc, Param + "mass-gift-count")),
             "subgift" when !ofGroup => (SupportKind.Gifted, 1),
             "charitydonation" => (SupportKind.Money, 0),
+            "raid" => (SupportKind.Raid, Number(irc, Param + "viewerCount")),
             _ => (bits > 0 ? SupportKind.Bits : SupportKind.None, bits)
         };
         message.IsSubscriber |= message.Support == SupportKind.Subscribed;

@@ -49,8 +49,14 @@ internal static class YouTubeChat
                         action["markChatItemsByAuthorAsDeletedAction"]["externalChannelId"].Text;
         JsonValue item = action["addChatItemAction"]["item"];
         JsonValue said = YouTubeSupport.Body(item);
+        JsonValue banner = action["addBannerToLiveChatCommand"]["bannerRenderer"]["liveChatBannerRenderer"];
+        ChatMessage raid = YouTubeSupport.Raid(banner);
         var result = new ChatEvent();
-        if (said.Members != null)
+        if (raid != null)
+        {
+            result = new ChatEvent { Kind = ChatEventKind.Message, Message = raid };
+        }
+        else if (said.Members != null)
         {
             result = new ChatEvent { Kind = ChatEventKind.Message, Message = Message(said) };
             YouTubeSupport.Fill(item, result.Message);

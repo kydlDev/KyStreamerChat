@@ -176,6 +176,24 @@ public class YouTubeTests
         Assert.That(message.Text, Is.Empty);
     }
 
+    private static YouTubeAnswer Banner(string runs)
+    {
+        return Chat(@"{""addBannerToLiveChatCommand"":{""bannerRenderer"":{""liveChatBannerRenderer"":{""actionI" +
+            @"d"":""b1"",""contents"":{
+            ""liveChatBannerRedirectRenderer"":{""bannerMessage"":{""runs"":[" + runs + "]}}}}}}}");
+    }
+
+    [Test]
+    public void ARaid_SaysWhoComes()
+    {
+        ChatMessage raid = Banner(@"{""text"":""@Ann""},{""text"":"" and their viewers just joined. Say hello!""}")
+            .Events.Single().Message;
+        Assert.That($"{raid.Author} {raid.Support} {raid.Id}", Is.EqualTo("Ann Raid raid b1@Ann"));
+        Assert.That(Banner(@"{""text"":""People are going to watch something from " +
+            @"""},{""text"":""@Ann""}").Events, Is.Empty,
+            "this channel sends its own viewers away");
+    }
+
     [Test]
     public void EverybodyWhoGotAMembership_IsNotShown()
     {
