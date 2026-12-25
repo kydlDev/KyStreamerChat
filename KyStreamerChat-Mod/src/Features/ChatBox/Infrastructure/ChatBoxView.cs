@@ -19,14 +19,12 @@ namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 /// </summary>
 internal sealed class ChatBoxView
 {
-    private const float Grey = 0.12f;
+    private const float Grey = PanelParts.Grey;
     private const float LeastSide = 40f;
-    private const float Padding = 6f;
-    private const float PercentToAlpha = 0.01f;
-
-    // an emote up to this height (in text sizes) fits on a line without more space between the lines
-    private const float RoomyLine = 1.2f;
+    private const float Padding = PanelParts.Padding;
+    private const float PercentToAlpha = PanelParts.PercentToAlpha;
     private const float HundredthsOfText = 100f;
+    private const char NewLine = '\n';
 
     // read by name: its own type lives in a game DLL the mods do not reference
     private static readonly FieldInfo InputField = typeof(Terminal).GetField("m_input",
@@ -41,8 +39,10 @@ internal sealed class ChatBoxView
     private readonly CanvasGroup _group;
     private readonly TMP_InputField _input;
     private readonly NameLayer _names;
+    private readonly PinnedView _pins;
     private readonly TextMeshProUGUI _text;
     private (float, float, float, int, string) _arranged;
+    private float _newestHeight;
     private int _rows;
     private float _rowsHeight;
 
@@ -64,10 +64,11 @@ internal sealed class ChatBoxView
         _group = root.GetComponent<CanvasGroup>();
         _group.blocksRaycasts = false;
         _group.interactable = false;
-        _background = AddBackground(_box);
-        _text = AddText(_box, chat.m_output);
+        _background = PanelParts.AddBackground(_box);
+        _text = PanelParts.AddText(_box, chat.m_output);
         _names = new NameLayer(_text);
         _emotes = new EmoteLayer(_text, pictures);
+        _pins = new PinnedView(_canvas, chat.m_output, pictures);
         ModLog.Verbose($"ChatBoxView: made, order={_canvas.sortingOrder}, scale={_gameScale.scaleFactor}, " +
                        $"input={(_input == null ? "<none>" : _input.name)}, font={_text.font.name}, game chat " +
                        $"{GameRect()}, screen {ScreenRect()}");
@@ -78,7 +79,8 @@ internal sealed class ChatBoxView
 
     /// Nothing in the box can be hit by the mouse (a test checks it in the game).
     internal bool ClickThrough => !_group.blocksRaycasts && !_group.interactable && !_background.raycastTarget &&
-                                  !_text.raycastTarget && _canvas.GetComponent<GraphicRaycaster>() == null;
+                                  !_text.raycastTarget && _pins.ClickThrough &&
+                                  _canvas.GetComponent<GraphicRaycaster>() == null;
 
     /// The player has the line of the game's chat open. The game opens it a frame before it takes the keyboard.
     internal bool Typing => _input != null && _input.gameObject.activeSelf;
@@ -89,6 +91,10 @@ internal sealed class ChatBoxView
     internal int ForStreamer => _names.Strips;
     internal int Support => _names.Support;
     internal float Height => _box.sizeDelta.y;
+    internal int Pins => _pins.Count;
+
+    /// How many of the oldest messages of the streams are above the upper edge of the box.
+    internal int Hidden => _names.StartingAbove(_box.sizeDelta.y - Padding);
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
@@ -117,6 +123,7 @@ internal sealed class ChatBoxView
         }
 
         _group.alpha = alpha;
+        _pins.SetAlpha(alpha);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChatBoxView.SetAlpha", RuleLog.DetailSeconds, $"ChatBoxView.SetAlpha: alpha={alpha:0.00}");
@@ -143,6 +150,7 @@ internal sealed class ChatBoxView
     {
         _canvas.scaleFactor = _gameScale.scaleFactor; // follows the GUI scale of the game's settings
         wishes.RowsHeight = _rows > 0 ? _rowsHeight : 0f;
+        wishes.LeastHeight = _newestHeight;
         BoxRect place = BoxRules.Place(GameRect(), ScreenRect(), above, wishes);
         _box.sizeDelta = new Vector2(place.Width, place.Height);
         _box.anchoredPosition = new Vector2(place.X, place.Y);
@@ -167,12 +175,14 @@ internal sealed class ChatBoxView
         if (_arranged != arranged)
         {
             _arranged = arranged;
-            _text.lineSpacing = Mathf.Max(0f, size - RoomyLine) * HundredthsOfText;
+            _text.lineSpacing = PanelParts.LineSpacing(size);
             _text.ForceMeshUpdate(true);
             _emotes.Arrange(size);
             _names.Arrange();
-            _rowsHeight = RowsHeight();
-            _box.sizeDelta = new Vector2(_box.sizeDelta.x, _rows > 0 ? _rowsHeight : _box.sizeDelta.y);
+            _rowsHeight = RowsHeight(_rows);
+            _newestHeight = RowsHeight(NewestRows());
+            float chosen = _rows > 0 ? _rowsHeight : _box.sizeDelta.y;
+            _box.sizeDelta = new Vector2(_box.sizeDelta.x, Mathf.Max(chosen, _newestHeight));
         }
 
         float lines = _text.textInfo.characterCount > 0 ? _text.renderedHeight + Padding * 2f : 0f;
@@ -183,6 +193,20 @@ internal sealed class ChatBoxView
         {
             ModLog.Every("ChatBoxView.Arrange", RuleLog.DetailSeconds,
                 $"ChatBoxView.Arrange: emotes={shown}, background height={height:0}");
+        }
+
+        return shown;
+    }
+
+    /// Shows the gifts and donations that left the box, right above its lines; an empty text shows nothing.
+    internal bool Pin(string text, float emoteSize, double seconds, (int Background, int Names, int Support) percent)
+    {
+        float top = _box.anchoredPosition.y + _background.rectTransform.sizeDelta.y;
+        var over = new Rect(_box.anchoredPosition.x, top, _box.sizeDelta.x, ScreenRect().Height);
+        bool shown = _pins.Show(text, over, (_text.fontSize, emoteSize), seconds, percent);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.Pin", RuleLog.DetailSeconds, $"ChatBoxView.Pin: shown={shown}, over {over}");
         }
 
         return shown;
@@ -200,56 +224,37 @@ internal sealed class ChatBoxView
         return alive;
     }
 
+    // a long message takes several rows; the box always has room for the whole newest one
+    private int NewestRows()
+    {
+        TMP_TextInfo info = _text.textInfo;
+        int first = info.characterCount - 1;
+        while (first > 0 && info.characterInfo[first - 1].character != NewLine)
+        {
+            first--;
+        }
+
+        int rows = first < 0 ? 0 : info.lineCount - info.characterInfo[first].lineNumber;
+        ModLog.Verbose($"ChatBoxView.NewestRows: {rows} of {info.lineCount}");
+        return rows;
+    }
+
     // exactly as high as the newest rows, so no row is cut in half; empty rows count with the height of the font
-    private float RowsHeight()
+    private float RowsHeight(int rows)
     {
         TMP_TextInfo info = _text.textInfo;
         FaceInfo face = _text.font.faceInfo;
         float size = _text.fontSize;
         float row = size * (face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText);
-        int written = info.characterCount > 0 ? Mathf.Min(_rows, info.lineCount) : 0;
-        float height = (_rows - written) * row + Padding * 2f;
+        int written = info.characterCount > 0 ? Mathf.Min(rows, info.lineCount) : 0;
+        float height = (rows - written) * row + Padding * 2f;
         if (written > 0)
         {
             height += info.lineInfo[info.lineCount - written].ascender - info.lineInfo[info.lineCount - 1].descender;
         }
 
-        ModLog.Verbose($"ChatBoxView.RowsHeight: rows={_rows}, written={written}, one row={row:0.0}, all={height:0}");
+        ModLog.Verbose($"ChatBoxView.RowsHeight: rows={rows}, written={written}, one row={row:0.0}, all={height:0}");
         return height;
-    }
-
-    private static Image AddBackground(RectTransform box)
-    {
-        Image image = new GameObject("Background", typeof(RectTransform)).AddComponent<Image>();
-        RectTransform area = image.rectTransform;
-        area.SetParent(box, false);
-        area.anchorMin = Vector2.zero; // as wide as the box, and it grows up from the newest line
-        area.anchorMax = Vector2.right;
-        area.pivot = Vector2.zero;
-        area.sizeDelta = Vector2.zero;
-        image.raycastTarget = false;
-        ModLog.Verbose($"ChatBoxView.AddBackground: under {box.name}");
-        return image;
-    }
-
-    private static TextMeshProUGUI AddText(RectTransform box, TextMeshProUGUI gameText)
-    {
-        TextMeshProUGUI text = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-        RectTransform area = text.rectTransform;
-        area.SetParent(box, false);
-        area.anchorMin = Vector2.zero;
-        area.anchorMax = Vector2.one;
-        area.pivot = new Vector2(0.5f, 0f); // everything is measured from the lower edge, where the newest line is
-        area.offsetMin = new Vector2(Padding, Padding);
-        area.offsetMax = new Vector2(-Padding, -Padding);
-        text.font = gameText.font;
-        text.fontSharedMaterial = gameText.fontSharedMaterial;
-        text.color = Color.white;
-        text.alignment = TextAlignmentOptions.BottomLeft; // the newest line is at the bottom, old ones leave at the top
-        text.overflowMode = TextOverflowModes.Overflow;
-        text.raycastTarget = false;
-        ModLog.Verbose($"ChatBoxView.AddText: material={text.fontSharedMaterial.name}, size={gameText.fontSize}");
-        return text;
     }
 
     // where the game writes its chat: its text sits in a frame that hangs on an edge of the screen

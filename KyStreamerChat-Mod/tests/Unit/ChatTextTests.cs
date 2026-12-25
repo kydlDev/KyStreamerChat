@@ -41,6 +41,7 @@ public class ChatTextTests
     {
         Assert.That(TextCleaner.Clean("a\u0301\u0302\u0303\u0304b\u0301"), Is.EqualTo("a\u0301\u0302b\u0301"));
         Assert.That(TextCleaner.Clean("a\u20dd\u20dd\u20dd"), Is.EqualTo("a\u20dd\u20dd"));
+        Assert.That(TextCleaner.Clean("a\u0301\u0302\u202e\u0303\u200b\u0304"), Is.EqualTo("a\u0301\u0302"));
     }
 
     [Test]

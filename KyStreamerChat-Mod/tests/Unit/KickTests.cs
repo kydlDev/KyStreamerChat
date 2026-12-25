@@ -76,6 +76,7 @@ internal class KickTests
     [TestCase("subscriber", true)]
     [TestCase("founder", true)]
     [TestCase("sub_gifter", false)]
+    [TestCase("bot", false)]
     [TestCase("verified", false)]
     public void AMessage_KnowsASubscriber(string badge, bool expected)
     {
@@ -83,6 +84,7 @@ internal class KickTests
             $@"{{""id"":""m"",""content"":""hi"",""sender"":{{""identity"":{{""badges"":[{{""type"":""{badge}""}}]" +
                 $@"}}}}}}");
         Assert.That(said.Message.IsSubscriber, Is.EqualTo(expected));
+        Assert.That(said.Message.IsBot, Is.EqualTo(badge == "bot"));
     }
 
     [TestCase(@"App\\Events\\SubscriptionEvent", @"{""chatroom_id"":1,""username"":""Ann"",""months"":2}", "Ann " +

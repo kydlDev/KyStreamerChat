@@ -1,6 +1,6 @@
 {
   "name": "visual-support",
-  "timeout": 120,
+  "timeout": 180,
   "description": "Subscriptions, gifts and donations of all platforms: one line for a gift, never one for everybody who got something; and the number of rows the player chose",
   "steps": [
     {
@@ -8,6 +8,12 @@
       "name": "KyStreamerChat.arena",
       "contains": "arena at",
       "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Pin Seconds": 120
+      }
     },
     {
       "do": "hook",
@@ -114,6 +120,25 @@
       "do": "picture"
     },
     {
+      "do": "viewerWrites",
+      "who": "Longwriter",
+      "colour": "#1E90FF",
+      "text": "a long message is always shown whole, however few rows the player chose, because nobody wants to guess how a sentence ends; a long message is always shown whole, however few rows the player chose, because nobody wants to guess how a sentence ends; a long message is always shown whole, however few rows the player chose, because nobody wants to guess how a sentence ends;"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.height",
+        "min": 180
+      },
+      "timeout": 5,
+      "label": "the box grows for a long message"
+    },
+    {
+      "do": "picture"
+    },
+    {
       "do": "setConfig",
       "values": {
         "Chat Box/Rows": 0,
@@ -148,6 +173,137 @@
       "name": "KyStreamerChat.box.support",
       "expect": 7,
       "label": "switched off: nothing new"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Nightbot",
+      "colour": "",
+      "text": "follow us everywhere"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.text",
+      "notContains": "follow us everywhere",
+      "label": "a bot writes"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer1",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer2",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer3",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer4",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer5",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer6",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer7",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer8",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer9",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer10",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer11",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer12",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer13",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "viewerWrites",
+      "who": "Viewer14",
+      "colour": "#9ACD32",
+      "text": "the chat is very busy now"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.pins",
+        "expect": 5
+      },
+      "timeout": 5,
+      "label": "the gifts and donations that left the box are pinned above it"
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.clickThrough",
+      "expect": true,
+      "label": "no click is taken, not by the pinned ones either"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Chat Box/Pin Donations": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.pins",
+        "expect": 0
+      },
+      "timeout": 5,
+      "label": "switched off: nothing is pinned"
     },
     {
       "do": "cleanArena"

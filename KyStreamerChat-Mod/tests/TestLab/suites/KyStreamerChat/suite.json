@@ -99,6 +99,30 @@
     {
       "guid": "com.kydldev.KyStreamerChat",
       "section": "Chat Box",
+      "key": "Pin Donations",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Pin Seconds",
+      "value": "30"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Hide Bots",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
+      "key": "Hidden Names",
+      "value": ""
+    },
+    {
+      "guid": "com.kydldev.KyStreamerChat",
+      "section": "Chat Box",
       "key": "Subscriptions And Donations",
       "value": "true"
     },

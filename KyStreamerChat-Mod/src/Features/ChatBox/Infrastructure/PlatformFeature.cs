@@ -157,6 +157,7 @@ internal abstract class PlatformFeature
             wanted = true;
         }
 
+        wanted &= !HiddenNames.Hides(message, ModSettings.HideBots.Value, ModSettings.HiddenNames.Value);
         if (wanted)
         {
             message.At = Clock.Now;

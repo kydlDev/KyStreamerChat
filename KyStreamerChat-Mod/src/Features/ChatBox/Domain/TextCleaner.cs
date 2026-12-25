@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace KyStreamerChat.Features.ChatBox.Domain;
@@ -12,7 +13,9 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 /// </summary>
 internal static class TextCleaner
 {
-    internal const int MostCharacters = 500;
+    // far more than a platform allows (500 on Twitch and Kick, an emoji counts for more): a message is never cut, this
+    // only stops what cannot be a chat message
+    internal const int MostCharacters = 3000;
     private const int MostMarks = 2;
     private const string PlainBracket = "<noparse><</noparse>";
 
@@ -47,7 +50,7 @@ internal static class TextCleaner
         string source = Shorten(text ?? "");
         var clean = new StringBuilder(source.Length);
         int marks = 0;
-        foreach (char c in source)
+        foreach (char c in source.Where(c => !IsUnseen(c))) // left out first: they could hide a stack of accents
         {
             marks = IsMark(c) ? marks + 1 : 0;
             if (marks <= MostMarks)
@@ -89,7 +92,7 @@ internal static class TextCleaner
         {
             AppendSpace(clean);
         }
-        else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format)
+        else
         {
             clean.Append(c);
         }
@@ -112,6 +115,17 @@ internal static class TextCleaner
             RuleLog.Every("TextCleaner.AppendSpace", RuleLog.StatusSeconds,
                 $"TextCleaner.AppendSpace: length={clean.Length}");
         }
+    }
+
+    private static bool IsUnseen(char c)
+    {
+        UnicodeCategory kind = CharUnicodeInfo.GetUnicodeCategory(c);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.IsUnseen", RuleLog.StatusSeconds, $"TextCleaner.IsUnseen: {kind}");
+        }
+
+        return kind == UnicodeCategory.Format;
     }
 
     private static bool IsMark(char c)

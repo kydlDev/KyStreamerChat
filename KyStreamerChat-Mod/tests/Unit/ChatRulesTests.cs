@@ -16,6 +16,8 @@ internal class ChatRulesTests
     {
         Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes { RowsHeight = 90f }).Height, Is.EqualTo(90f));
         Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes()).Height, Is.EqualTo(Game.Height));
+        BoxWishes longMessage = new() { RowsHeight = 90f, LeastHeight = 240f };
+        Assert.That(BoxRules.Place(Game, Screen, true, longMessage).Height, Is.EqualTo(240f), "shown whole");
         Assert.That(BoxRules.Place(Game, Screen, true, new BoxWishes { RowsHeight = 5000f }).Height, Is.EqualTo(
             Screen.Height));
     }

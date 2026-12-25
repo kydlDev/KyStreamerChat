@@ -153,10 +153,10 @@ public class ChatLogTests
     }
 
     [Test]
-    public void Has_FindsAMessageByItsId()
+    public void Has_FindsAGiftByItsId()
     {
         ChatLog log = new();
-        log.Add(new ChatMessage { Platform = ChatPlatform.Kick, Id = "g1" });
+        log.Add(new ChatMessage { Platform = ChatPlatform.Kick, Id = "g1", Support = SupportKind.Gifted });
         log.Add(new ChatMessage { Platform = ChatPlatform.Kick });
         Assert.That(log.Has(ChatPlatform.Kick, "g1"), Is.True);
         Assert.That(log.Has(ChatPlatform.Twitch, "g1"), Is.False);

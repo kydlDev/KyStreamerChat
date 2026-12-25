@@ -1,5 +1,7 @@
 // NameLayer.cs - draws the plates behind the names and the strips behind the messages for the streamer.
 
+using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using KyStreamerChat.Features.ChatBox.Domain;
 using TMPro;
@@ -29,6 +31,7 @@ internal sealed class NameLayer
     private readonly PlatePool _strips;
     private readonly PlatePool _support;
     private readonly TextMeshProUGUI _text;
+    private readonly List<float> _lines = new();
 
     internal NameLayer(TextMeshProUGUI text)
     {
@@ -47,6 +50,19 @@ internal sealed class NameLayer
 
     /// How many subscriptions, gifts and donations are shown now.
     internal int Support => _support.Count;
+
+    /// How many messages start above this height, measured from the lower edge of the text.
+    internal int StartingAbove(float height)
+    {
+        int above = _lines.Count(l => l > height);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NameLayer.StartingAbove", RuleLog.DetailSeconds,
+                $"NameLayer.StartingAbove: {above} of {_lines.Count} above {height:0}");
+        }
+
+        return above;
+    }
 
     /// How strong the plates and the strips are, 0 to 1.
     internal bool SetAlpha(float names, float strips, float support)
@@ -68,6 +84,7 @@ internal sealed class NameLayer
         _names.Begin();
         _strips.Begin();
         _support.Begin();
+        _lines.Clear();
         TMP_TextInfo info = _text.textInfo;
         for (int i = 0; i < info.linkCount; i++)
         {
@@ -77,6 +94,7 @@ internal sealed class NameLayer
             if (link.linkTextLength > 0 && (strip != null || id == ChatLines.NameLink))
             {
                 PutName(info.characterInfo, link.linkTextfirstCharacterIndex, link.linkTextLength);
+                _lines.Add(info.characterInfo[link.linkTextfirstCharacterIndex].baseLine);
             }
 
             if (link.linkTextLength > 0 && strip != null)

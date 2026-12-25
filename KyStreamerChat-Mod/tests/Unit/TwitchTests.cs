@@ -137,6 +137,13 @@ internal class TwitchTests
         Assert.That(Read(Said).Message.Support, Is.EqualTo(SupportKind.None));
     }
 
+    [TestCase("moderator/1,bot-badge/1", true)]
+    [TestCase("moderator/1", false)]
+    public void Message_KnowsABot(string badges, bool expected)
+    {
+        Assert.That(Read($"@badges={badges} :a!a@a PRIVMSG #c :hi").Message.IsBot, Is.EqualTo(expected));
+    }
+
     [Test]
     public void Message_KnowsWhomItAnswers()
     {

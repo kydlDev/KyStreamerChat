@@ -1,5 +1,8 @@
 // ChatBoxFeature.cs - shows the messages of all platforms in the chat box, next to Valheim's own chat.
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
@@ -22,6 +25,8 @@ internal sealed class ChatBoxFeature : IFeature
     private readonly IClock _clock;
     private readonly EmoteFeature _emotes;
     private readonly ChatLog _log;
+    private string _pinned = "";
+    private IReadOnlyList<ChatMessage> _pins = Array.Empty<ChatMessage>();
     private bool _running;
     private string _shown = "";
     private (int, int, int, bool, bool, bool, float) _shownState;
@@ -134,13 +139,14 @@ internal sealed class ChatBoxFeature : IFeature
         bool visible = Plan.ShowStream && !hudHidden && alpha > 0f;
         if (visible)
         {
-            Refresh(choosing);
+            bool changed = Refresh(choosing);
             // in the layout Tabs both chats share the box: there its height decides
             _view.SetRows(ModSettings.Layout.Value == ChatLayout.Tabs ? 0 : ModSettings.Rows.Value);
             _view.Place(Plan.AboveGameChat, Wishes(), ModSettings.TextSize.Value,
                 (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.MentionHighlight.Value,
                     ModSettings.SupportHighlight.Value));
             _view.Arrange(EmoteSize(), _clock.Now, choosing);
+            Pin(changed);
         }
 
         bool set = _view.SetAlpha(visible ? alpha : 0f);
@@ -178,6 +184,26 @@ internal sealed class ChatBoxFeature : IFeature
                 $"ChatBoxFeature.Refresh: changed={changed}, state={_shownState}, length={text.Length}");
         }
         return changed;
+    }
+
+    // after Arrange, which knows what left the box
+    private void Pin(bool changed)
+    {
+        IReadOnlyList<ChatMessage> pins = ModSettings.PinDonations.Value
+            ? PinRules.Choose(_log, _view.Hidden, _clock.Now, ModSettings.PinSeconds.Value)
+            : Array.Empty<ChatMessage>();
+        if (changed || !pins.SequenceEqual(_pins))
+        {
+            _pins = pins;
+            _pinned = ChatLines.Build(pins, false, ModSettings.Icons.Value ? Icons : null, Said, Support);
+        }
+
+        _view.Pin(_pinned, EmoteSize(), _clock.Now,
+            (ModSettings.Background.Value, ModSettings.NameBackground.Value, ModSettings.SupportHighlight.Value));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxFeature.Pin", RuleLog.DetailSeconds, $"ChatBoxFeature.Pin: pins={pins.Count}");
+        }
     }
 
     private string Icons(ChatMessage message)

@@ -15,6 +15,7 @@ internal static class TwitchEvents
 
     // one of the first subscribers of a channel wears this badge in place of the subscriber's
     private const string FounderBadge = "founder/";
+    private const string BotBadge = "bot-badge/";
 
     internal static ChatEvent From(IrcMessage irc)
     {
@@ -98,6 +99,7 @@ internal static class TwitchEvents
             Text = Plain(irc.Text),
             IsModerator = irc.Tag("mod") == "1",
             IsSubscriber = irc.Tag("subscriber") == "1" || irc.Tag("badges").Contains(FounderBadge),
+            IsBot = irc.Tag("badges").Contains(BotBadge),
             ReplyTo = irc.Tag("reply-parent-user-login")
         };
         TwitchEmotes.Find(irc.Tag("emotes"), message.Text, message.Emotes);

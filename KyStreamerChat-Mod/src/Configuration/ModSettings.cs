@@ -22,6 +22,7 @@ internal static class ModSettings
     private const int MostAcross = 1920, MostUp = 1080;
     private const int Opaque = 100, DefaultBackground = 40, DefaultNameBackground = 60, DefaultHighlight = 45;
     private const int DefaultSupport = 60, MostRows = 50;
+    private const int DefaultPin = 30, ShortestPin = 5, LongestPin = 300;
     private const int DefaultEmoteSize = 140, LeastEmoteSize = 50, MostEmoteSize = 300;
     private const int LeastMessages = 5, MostKept = 200;
 
@@ -48,6 +49,10 @@ internal static class ModSettings
     internal static ConfigEntry<bool> ShowSupport { get; private set; }
     internal static ConfigEntry<int> SupportHighlight { get; private set; }
     internal static ConfigEntry<int> Rows { get; private set; }
+    internal static ConfigEntry<bool> PinDonations { get; private set; }
+    internal static ConfigEntry<int> PinSeconds { get; private set; }
+    internal static ConfigEntry<bool> HideBots { get; private set; }
+    internal static ConfigEntry<string> HiddenNames { get; private set; }
     internal static ConfigEntry<int> MostMessages { get; private set; }
     internal static ConfigEntry<bool> Icons { get; private set; }
 
@@ -172,6 +177,15 @@ internal static class ModSettings
         SupportHighlight = c.Bind(section, "Support Highlight", DefaultSupport,
             Range("How strong the purple strip behind a subscription, gift or donation is, in percent. 0: no strip.", 0,
                 Opaque));
+        PinDonations = c.Bind(section, "Pin Donations", true,
+            "Gifts and donations that a busy chat pushes out of the box stay above it for a while, so nobody is " +
+                "missed.");
+        PinSeconds = c.Bind(section, "Pin Seconds", DefaultPin,
+            Range("How long after it arrived a gift or donation stays pinned, in seconds.", ShortestPin, LongestPin));
+        HideBots = c.Bind(section, "Hide Bots", true,
+            "Leaves out the messages of chat bots, such as Nightbot and StreamElements.");
+        HiddenNames = c.Bind(section, "Hidden Names", "",
+            "More names whose messages are not shown, separated by commas, for example your own bot.");
         Icons = c.Bind(section, "Icons", true,
             "Shows before every name which platform it is, a green sword for a moderator of the channel, a golden " +
             "star for a subscriber or member and a heart for a gift or donation.");

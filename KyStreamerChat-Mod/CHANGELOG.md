@@ -5,4 +5,5 @@
 - BTTV, 7TV and FFZ emotes, still and animated, and typed smileys as pictures.
 - Icons for the platform, moderators and subscribers, and a golden strip behind messages for the streamer.
 - Subscriptions, gifted subscriptions and donations stand out, a gift is one line with the number.
+- Gifts and donations stay pinned in a busy chat; messages of chat bots are left out.
 - Three layouts, number of rows, fading, size, place and backgrounds in the F6 menu, and a Status page.

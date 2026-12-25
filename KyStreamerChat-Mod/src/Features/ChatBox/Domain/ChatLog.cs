@@ -12,10 +12,16 @@ namespace KyStreamerChat.Features.ChatBox.Domain;
 internal sealed class ChatLog
 {
     internal const int DefaultCapacity = 50;
+    private const int MostSupport = 20;
     private readonly List<ChatMessage> _messages = new();
+    private readonly List<ChatMessage> _support = new();
     private int _capacity = DefaultCapacity;
 
     internal IReadOnlyList<ChatMessage> Messages => _messages;
+
+    /// The newest subscriptions, gifts and donations. They stay here when a busy chat already pushed them out.
+    internal IReadOnlyList<ChatMessage> Support => _support;
+
     internal int Version { get; private set; }
 
     /// Adds a message and drops the oldest ones over the limit. Returns how many messages are kept.
@@ -27,6 +33,12 @@ internal sealed class ChatLog
         }
 
         _messages.Add(message);
+        if (message.Support != SupportKind.None)
+        {
+            _support.Add(message);
+            _support.RemoveRange(0, Math.Max(0, _support.Count - MostSupport));
+        }
+
         Version++;
         int dropped = Trim();
         if (RuleLog.IsOn())
@@ -38,10 +50,10 @@ internal sealed class ChatLog
         return _messages.Count;
     }
 
-    /// Is this message kept already? Kick tells a big gift in several parts with the same id.
+    /// Is this gift kept already? Kick tells a big gift in several parts with the same id.
     internal bool Has(ChatPlatform platform, string id)
     {
-        bool has = id.Length > 0 && _messages.Exists(m => m.Platform == platform && m.Id == id);
+        bool has = id.Length > 0 && _support.Exists(m => m.Platform == platform && m.Id == id);
         RuleLog.Verbose($"ChatLog.Has: platform={platform}, id={id}, returns {has}");
         return has;
     }
@@ -86,7 +98,8 @@ internal sealed class ChatLog
     private int Remove(Predicate<ChatMessage> gone)
     {
         int removed = _messages.RemoveAll(gone);
-        if (removed > 0)
+        int support = _support.RemoveAll(gone);
+        if (removed + support > 0)
         {
             Version++;
         }

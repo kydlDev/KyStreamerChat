@@ -26,6 +26,9 @@ internal sealed class ChatMessage
     /// The author pays for the channel: a subscriber on Twitch and Kick, a member on YouTube.
     internal bool IsSubscriber { get; set; }
 
+    /// The platform marks the author as a chat bot.
+    internal bool IsBot { get; set; }
+
     /// Whom the message answers, when the platform tells it; empty for a message of its own.
     internal string ReplyTo { get; set; } = "";
 

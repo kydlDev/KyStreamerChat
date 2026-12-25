@@ -25,7 +25,7 @@ internal static class BoxRules
         }
 
         width = Math.Min(screen.Width, width);
-        height = Math.Min(screen.Height, height);
+        height = Math.Min(screen.Height, Math.Max(wishes.LeastHeight, height));
         float start = above ? game.Y + game.Height + Gap : game.Y;
         float x = Inside(game.X + wishes.MoveRight, screen.X, screen.X + screen.Width - width);
         float y = Inside(start + wishes.MoveUp, screen.Y, screen.Y + screen.Height - height);

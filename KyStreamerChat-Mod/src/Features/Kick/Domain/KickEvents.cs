@@ -108,6 +108,7 @@ internal static class KickEvents
             Text = Emote.Replace(content, " $2 ").Trim(),
             IsModerator = badges.Contains("moderator"),
             IsSubscriber = badges.Contains("subscriber") || badges.Contains("founder"),
+            IsBot = badges.Contains("bot"),
             ReplyTo = data["metadata"]["original_sender"]["username"].Text
         };
         if (data["type"].Text == "celebration") // what a viewer writes when the subscription is renewed

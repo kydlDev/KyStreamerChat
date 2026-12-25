@@ -137,6 +137,13 @@ internal static class ModTestHooks
         return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Support;
     }
 
+    /// How many gifts and donations are pinned above the box now.
+    [TestHook("KyStreamerChat.box.pins")]
+    private static int PinsShown()
+    {
+        return ChatBoxFeature.Instance.View == null ? 0 : ChatBoxFeature.Instance.View.Pins;
+    }
+
     /// The height of the box, in the units of the game's menus.
     [TestHook("KyStreamerChat.box.height")]
     private static int BoxHeight()
