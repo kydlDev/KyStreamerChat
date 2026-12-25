@@ -26,6 +26,7 @@ internal sealed class GifReader
 
     private readonly GifBytes _bytes;
     private readonly GifFrames _frames;
+    private readonly GifLzw _unpacker = new();
     private byte[] _canvas;
     private byte[] _colours;
     private int _delay;
@@ -151,7 +152,7 @@ internal sealed class GifReader
             throw new FormatException($"broken GIF: picture {width} x {height} at {left}, {top}");
         }
 
-        byte[] pixels = GifLzw.Unpack(_bytes.TakePieces(), codeSize, width * height);
+        byte[] pixels = _unpacker.Unpack(_bytes.TakePieces(), codeSize, width * height);
         byte[] before = _disposal == RestoreAfter ? (byte[])_canvas.Clone() : null;
         int[] rows = Rows(height, (flags & Interlaced) != 0);
         for (int y = 0; y < height; y++)

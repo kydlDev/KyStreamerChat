@@ -26,6 +26,7 @@ internal sealed class ChatBoxView
     private const float Padding = PanelParts.Padding;
     private const float PercentToAlpha = PanelParts.PercentToAlpha;
     private const float HundredthsOfText = 100f;
+    private const int RowsBeforePlaced = 50;
     private const char NewLine = '\n';
 
     // read by name: its own type lives in a game DLL the mods do not reference
@@ -101,6 +102,17 @@ internal sealed class ChatBoxView
 
     /// How many of the oldest messages of the streams are above the upper edge of the box.
     internal int Hidden => _names.StartingAbove(_box.sizeDelta.y - Padding);
+
+    /// How many rows the box has room for; before it has a place nobody knows yet.
+    internal int RowsThatFit
+    {
+        get
+        {
+            int fit = _height > 0f ? Mathf.CeilToInt(_height / OneRow()) : RowsBeforePlaced;
+            return _rows > 0 ? _rows : fit;
+        }
+    }
+
     internal float Alpha => _box.gameObject.activeSelf ? _group.alpha : 0f;
 
     /// Really to be seen: drawn by a canvas, big enough for a line, with text in it, and inside the screen.
@@ -278,9 +290,8 @@ internal sealed class ChatBoxView
     private float RowsHeight(int rows)
     {
         TMP_TextInfo info = _text.textInfo;
-        FaceInfo face = _text.font.faceInfo;
         float size = _text.fontSize;
-        float row = size * (face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText);
+        float row = OneRow();
         int written = info.characterCount > 0 ? Mathf.Min(rows, info.lineCount) : 0;
         float height = (rows - written) * row + Padding + Edge;
         if (written > 0)
@@ -296,6 +307,19 @@ internal sealed class ChatBoxView
         }
 
         return height;
+    }
+
+    private float OneRow()
+    {
+        FaceInfo face = _text.font.faceInfo;
+        float height = face.lineHeight / face.pointSize * face.scale + _text.lineSpacing / HundredthsOfText;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatBoxView.OneRow", RuleLog.DetailSeconds,
+                $"ChatBoxView.OneRow: {height:0.00} times the text size {_text.fontSize}");
+        }
+
+        return _text.fontSize * height;
     }
 
     // a height the player chose in percent rarely fits the rows: the one that would be cut in half is left out

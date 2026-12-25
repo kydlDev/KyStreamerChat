@@ -1,7 +1,6 @@
 // GifBytes.cs - walks through the bytes of a GIF file.
 
 using System;
-using System.IO;
 
 namespace KyStreamerChat.Core.Gif;
 
@@ -21,7 +20,8 @@ internal sealed class GifBytes
 
     internal int Next()
     {
-        int value = Take(1)[0];
+        Need(1);
+        int value = _bytes[At++];
         if (RuleLog.IsOn())
         {
             RuleLog.Every("GifBytes.Next", RuleLog.DetailSeconds, $"GifBytes.Next: returns {value}");
@@ -45,11 +45,7 @@ internal sealed class GifBytes
 
     internal byte[] Take(int count)
     {
-        if (At + count > _bytes.Length)
-        {
-            throw new FormatException($"broken GIF: it ends at {_bytes.Length}, {count} more wanted at {At}");
-        }
-
+        Need(count);
         byte[] part = new byte[count];
         Array.Copy(_bytes, At, part, 0, count);
         At += count;
@@ -64,17 +60,40 @@ internal sealed class GifBytes
     /// The data of a block: pieces of up to 255 bytes, each after its length, until a length of zero.
     internal byte[] TakePieces()
     {
-        using var all = new MemoryStream();
+        int start = At, total = 0;
         for (int length = Next(); length > 0; length = Next())
         {
-            all.Write(Take(length), 0, length);
+            Need(length);
+            At += length;
+            total += length;
+        }
+
+        // the pieces are put together in one go: an emote has a hundred pictures, and each has dozens of pieces
+        byte[] all = new byte[total];
+        for (int from = start, to = 0; to < total; from += _bytes[from] + 1)
+        {
+            Array.Copy(_bytes, from + 1, all, to, _bytes[from]);
+            to += _bytes[from];
         }
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GifBytes.TakePieces", RuleLog.DetailSeconds, $"GifBytes.TakePieces: {all.Length} bytes");
+            RuleLog.Every("GifBytes.TakePieces", RuleLog.DetailSeconds, $"GifBytes.TakePieces: {total} bytes");
         }
 
-        return all.ToArray();
+        return all;
+    }
+
+    private void Need(int count)
+    {
+        if (At + count > _bytes.Length)
+        {
+            throw new FormatException($"broken GIF: it ends at {_bytes.Length}, {count} more wanted at {At}");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GifBytes.Need", RuleLog.DetailSeconds, $"GifBytes.Need: {count} at {At} are there");
+        }
     }
 }

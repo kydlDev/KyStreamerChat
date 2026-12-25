@@ -11,6 +11,7 @@ using KyStreamerChat.Features.ChatBox.Domain;
 using KyStreamerChat.Features.Emotes.Domain;
 using KyStreamerChat.Features.Emotes.Infrastructure;
 using KyStreamerChat.Presentation.Hub;
+using UnityEngine;
 
 namespace KyStreamerChat.Features.ChatBox.Infrastructure;
 
@@ -22,14 +23,20 @@ internal sealed class ChatBoxFeature : IFeature
 {
     internal const string FeatureId = "chat-box";
     private const float Percent = 100f;
+
+    // a busy chat brings many messages a second; nobody can read a text that changes more often than this
+    private const double SecondsBetweenTexts = 0.25d;
     private readonly IClock _clock;
     private readonly EmoteFeature _emotes;
     private readonly ChatLog _log;
+    private bool _behind;
+    private int _leftOut;
+    private double _nextTextAt;
     private string _pinned = "";
     private IReadOnlyList<ChatMessage> _pins = Array.Empty<ChatMessage>();
     private bool _running;
     private string _shown = "";
-    private (int, int, int, bool, bool, bool, float) _shownState;
+    private (int, int, int, int, bool, bool, bool, float) _shownState;
     private ChatBoxView _view;
 
     /// The clock is the one of KyModInstaller: it stands still while the game is paused, and so does the fading.
@@ -161,14 +168,22 @@ internal sealed class ChatBoxFeature : IFeature
 
     private bool Refresh(bool choosing)
     {
-        (int, int, int, bool, bool, bool, float) state = (_log.Version, _emotes.Book.Version, _emotes.Pictures.Version,
-            Plan.WithGameLines, ModSettings.AnimatedEmotes.Value, ModSettings.Icons.Value, EmoteSize());
-        bool changed = _shownState != state;
+        int most = _view.RowsThatFit + 1; // the one above the edge shows that there is more
+        // not the game's clock: it stands still while the game is paused
+        double now = Time.realtimeSinceStartupAsDouble;
+        (int, int, int, int, bool, bool, bool, float) state = (most, _log.Version, _emotes.Book.Version,
+            _emotes.Pictures.Version, Plan.WithGameLines, ModSettings.AnimatedEmotes.Value, ModSettings.Icons.Value,
+            EmoteSize());
+        bool changed = _shownState != state && now >= _nextTextAt;
+        _behind = _shownState != state && !changed;
         if (changed)
         {
             _shownState = state;
+            _nextTextAt = now + SecondsBetweenTexts;
             _emotes.Pictures.BeginText();
-            _shown = _view.Writable(ChatLines.Build(_log.Messages, Plan.WithGameLines,
+            IReadOnlyList<ChatMessage> newest = NewestMessages.Take(_log.Messages, Plan.WithGameLines, most);
+            _leftOut = NewestMessages.LeftOut(_log.Messages, newest);
+            _shown = _view.Writable(ChatLines.Build(newest, Plan.WithGameLines,
                 ModSettings.Icons.Value ? Icons : null, Said, Support));
         }
 
@@ -186,13 +201,15 @@ internal sealed class ChatBoxFeature : IFeature
         return changed;
     }
 
-    // after Arrange, which knows what left the box
+    // after Arrange, which knows what left the box; not while the box is behind: a new gift is on its way into it
     private void Pin(bool changed)
     {
         double now = _clock.Now;
-        int hidden = _view.Hidden;
-        List<ChatMessage> pins = PinRules.Choose(_log, true, hidden, now, ModSettings.Raids.PinnedFor)
-            .Concat(PinRules.Choose(_log, false, hidden, now, ModSettings.Donations.PinnedFor)).ToList();
+        int hidden = _leftOut + _view.Hidden;
+        IReadOnlyList<ChatMessage> pins = _behind
+            ? _pins
+            : PinRules.Choose(_log, true, hidden, now, ModSettings.Raids.PinnedFor)
+                .Concat(PinRules.Choose(_log, false, hidden, now, ModSettings.Donations.PinnedFor)).ToList();
         if (changed || !pins.SequenceEqual(_pins))
         {
             _pins = pins;
