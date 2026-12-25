@@ -1,0 +1,617 @@
+{
+  "name": "bench",
+  "timeout": 900,
+  "description": "What the mod costs per frame, without the frame cap: off, a usual chat (1 message a second), a busy one (10) and three live chats, in turns",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off 1: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off 1: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off 1"
+      },
+      "contains": "fps=",
+      "label": "off 1: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 1
+      },
+      "expect": 1,
+      "label": "usual chat 1: 1 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 12
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "usual chat 1: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "usual chat 1"
+      },
+      "contains": "fps=",
+      "label": "usual chat 1: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off again 1: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off again 1: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off again 1"
+      },
+      "contains": "fps=",
+      "label": "off again 1: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 10
+      },
+      "expect": 10,
+      "label": "busy chat 1: 10 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "busy chat 1: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "busy chat 1"
+      },
+      "contains": "fps=",
+      "label": "busy chat 1: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off 2: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off 2: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off 2"
+      },
+      "contains": "fps=",
+      "label": "off 2: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 1
+      },
+      "expect": 1,
+      "label": "usual chat 2: 1 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "usual chat 2: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "usual chat 2"
+      },
+      "contains": "fps=",
+      "label": "usual chat 2: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off again 2: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off again 2: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off again 2"
+      },
+      "contains": "fps=",
+      "label": "off again 2: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 10
+      },
+      "expect": 10,
+      "label": "busy chat 2: 10 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "busy chat 2: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "busy chat 2"
+      },
+      "contains": "fps=",
+      "label": "busy chat 2: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off 3: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off 3: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off 3"
+      },
+      "contains": "fps=",
+      "label": "off 3: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 1
+      },
+      "expect": 1,
+      "label": "usual chat 3: 1 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "usual chat 3: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "usual chat 3"
+      },
+      "contains": "fps=",
+      "label": "usual chat 3: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off again 3: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off again 3: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off again 3"
+      },
+      "contains": "fps=",
+      "label": "off again 3: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 10
+      },
+      "expect": 10,
+      "label": "busy chat 3: 10 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "busy chat 3: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "busy chat 3"
+      },
+      "contains": "fps=",
+      "label": "busy chat 3: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false,
+        "Twitch/Channel": "",
+        "Kick/Channel": "",
+        "YouTube/Channel": ""
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "off 4: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "off 4: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "off 4"
+      },
+      "contains": "fps=",
+      "label": "off 4: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true,
+        "Twitch/Channel": "xqc",
+        "Kick/Channel": "xqc",
+        "YouTube/Channel": "@LofiGirl"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.chat",
+      "args": {
+        "perSecond": 0
+      },
+      "expect": 0,
+      "label": "three live chats: 0 messages a second"
+    },
+    {
+      "do": "wait",
+      "seconds": 30
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.start",
+      "expect": true,
+      "label": "three live chats: record"
+    },
+    {
+      "do": "wait",
+      "seconds": 25
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.bench.stop",
+      "args": {
+        "label": "three live chats"
+      },
+      "contains": "fps=",
+      "label": "three live chats: result"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": true
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyStreamerChat"
+    }
+  ]
+}

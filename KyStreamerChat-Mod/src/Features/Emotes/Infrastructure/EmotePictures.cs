@@ -55,7 +55,7 @@ internal sealed class EmotePictures
         if (!message.Emotes.TryGetValue(word, out string address))
         {
             emote = _book.Find(word);
-            address = emote == null ? Emoticons.Address(word) : Address(emote, animated);
+            address = emote == null ? Typed(word) : Address(emote, animated);
         }
 
         EmotePicture picture = address.Length == 0 ? null : Get(address, animated, emote != null && emote.OnTop);
@@ -156,6 +156,19 @@ internal sealed class EmotePictures
         Version++;
         ModLog.Verbose($"EmotePictures.Clear: removed={count}");
         return count;
+    }
+
+    // a smiley such as :) or an emoji
+    private static string Typed(string word)
+    {
+        string smiley = Emoticons.Address(word);
+        string address = smiley.Length > 0 ? smiley : Emoji.Address(word);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EmotePictures.Typed", RuleLog.StatusSeconds, $"EmotePictures.Typed: '{word}', '{address}'");
+        }
+
+        return address;
     }
 
     private static string Address(ChatEmote emote, bool animated)

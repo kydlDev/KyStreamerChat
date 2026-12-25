@@ -89,6 +89,48 @@
     },
     {
       "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
+        "line": "@color=#FF0000;display-name=Smiler;id=m10;user-id=10 :v9!v@v PRIVMSG #lab :lol\ud83e\udd23\ud83e\udd23 \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 \ud83c\uddf7\ud83c\uddf4 \u2764\ufe0f ok"
+      },
+      "expect": "Message",
+      "label": "a viewer sends emoji"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "lol<link="
+      },
+      "timeout": 15,
+      "label": "the laughing face is a picture"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "notContains": "\u2764"
+      },
+      "timeout": 15,
+      "label": "the heart too"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.box.text",
+      "notContains": "\ud83d\udc68",
+      "label": "the family is one picture"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "picture"
+    },
+    {
+      "do": "hook",
       "name": "KyStreamerChat.box.clickThrough",
       "expect": true,
       "label": "no click is taken"

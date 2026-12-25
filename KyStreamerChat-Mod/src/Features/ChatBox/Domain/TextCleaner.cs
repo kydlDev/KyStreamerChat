@@ -17,6 +17,8 @@ internal static class TextCleaner
     // only stops what cannot be a chat message
     internal const int MostCharacters = 3000;
     private const int MostMarks = 2;
+    private const char Joiner = '\u200D';
+    private const char AsPicture = '\uFE0F';
     private const string PlainBracket = "<noparse><</noparse>";
 
     /// The text as it can go into the box: one line, no formatting, at most MostCharacters of the viewer's characters.
@@ -50,7 +52,8 @@ internal static class TextCleaner
         string source = Shorten(text ?? "");
         var clean = new StringBuilder(source.Length);
         int marks = 0;
-        foreach (char c in source.Where(c => !IsUnseen(c))) // left out first: they could hide a stack of accents
+        // unseen characters are left out first: they could hide a stack of accents
+        foreach (char c in source.Where((c, i) => !IsUnseen(c) || JoinsEmoji(source, i)))
         {
             marks = IsMark(c) ? marks + 1 : 0;
             if (marks <= MostMarks)
@@ -128,6 +131,33 @@ internal static class TextCleaner
         }
 
         return kind == UnicodeCategory.Format;
+    }
+
+    // a family is several emoji with an unseen character between them; without it they would be separate pictures
+    private static bool JoinsEmoji(string text, int at)
+    {
+        bool between = text[at] == Joiner && at > 0 && at + 1 < text.Length;
+        char before = between ? text[at - 1] : ' ';
+        char after = between ? text[at + 1] : ' ';
+        bool joins = (char.IsLowSurrogate(before) || before == AsPicture || IsSign(before)) &&
+                     (char.IsHighSurrogate(after) || IsSign(after));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.JoinsEmoji", RuleLog.StatusSeconds, $"TextCleaner.JoinsEmoji: {at} {joins}");
+        }
+
+        return joins;
+    }
+
+    private static bool IsSign(char c)
+    {
+        bool sign = c >= '\u2600' && c <= '\u27BF';
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("TextCleaner.IsSign", RuleLog.StatusSeconds, $"TextCleaner.IsSign: U+{(int)c:X4} {sign}");
+        }
+
+        return sign;
     }
 
     private static bool IsMark(char c)

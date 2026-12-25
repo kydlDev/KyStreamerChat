@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using KyStreamerChat.Features.ChatBox.Domain;
 
 namespace KyStreamerChat.Features.Emotes.Domain;
@@ -49,7 +50,7 @@ internal static class EmoteText
 
             if (place == null)
             {
-                parts.Add(TextCleaner.Escape(word));
+                parts.Add(Plain(word, size, find));
             }
             else
             {
@@ -71,6 +72,35 @@ internal static class EmoteText
         }
 
         return written;
+    }
+
+    // a word without a picture; emoji stand in it without a space before them ("lol" and two laughing faces)
+    private static string Plain(string word, float size, Func<string, EmotePlace> find)
+    {
+        var written = new StringBuilder();
+        int from = 0, at = 0;
+        while (at < word.Length)
+        {
+            int length = Emoji.LengthAt(word, at);
+            EmotePlace place = length > 0 ? find(word.Substring(at, length)) : null;
+            if (place != null)
+            {
+                written.Append(TextCleaner.Escape(word.Substring(from, at - from)));
+                written.Append(Room(new List<int> { place.Number }, size * place.Shape));
+                from = at + length;
+            }
+
+            at += Math.Max(1, length);
+        }
+
+        written.Append(TextCleaner.Escape(word.Substring(from)));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("EmoteText.Plain", RuleLog.StatusSeconds,
+                $"EmoteText.Plain: length {word.Length} -> {written.Length}");
+        }
+
+        return written.ToString();
     }
 
     /// The numbers a link carries, the lowest picture first. Empty for a link that is not from here.

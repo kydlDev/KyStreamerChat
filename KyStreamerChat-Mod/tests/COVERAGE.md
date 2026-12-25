@@ -29,6 +29,8 @@ Update this file with every feature and every new test.
 | Gifts and donations stay pinned | PinTests | - | visual-support | look (user) | Automated |
 | A long message is shown whole | ChatRulesTests (place) | - | visual-support | look (user) | Automated |
 | Characters the game's font cannot draw are left out | WritableTextTests | - | twitch-lines | - | Automated |
+| Emoji of Twitch and Kick are the pictures of YouTube | EmojiTests | - | twitch-lines | - | Automated |
+| What the mod costs per frame | - | - | bench | - | Automated |
 | Raids: who, platform, viewers | TwitchTests, KickTests, YouTubeTests, MentionsTests | - | visual-support | look (user) | Automated |
 | Number of rows | ChatRulesTests (place) | - | visual-support | look (user) | Automated |
 | Status page: what every chat does, Reload emotes | MentionsTests | - | hub-page, feature-toggle, platforms-live | press the button | Automated |
