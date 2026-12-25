@@ -12,7 +12,7 @@ Shows a streamer's Twitch, YouTube and Kick chat in a transparent, click-through
 - Subscriptions, gifted subscriptions and donations (paid messages, bits, Kicks) stand out with a purple strip, so nobody is missed. A gift is one line with the number
 - A raid is announced: who is coming, on which platform and with how many viewers
 - In a busy chat, gifts, donations and raids stay pinned above the box for a while
-- Messages of chat bots such as Nightbot are left out, and you can hide more names
+- Messages of chat bots such as Nightbot, and of moderators whose name ends with bot, are left out, and you can hide more names
 - Long messages are always shown whole
 - A message that tags the streamer (`@name`) or answers the streamer gets a golden strip, so it stands out
 - A Status page in the F6 menu shows whether every chat is connected, and has a button to load the emotes again
@@ -47,7 +47,7 @@ YouTube has a chat only while the channel is live. The emotes of a channel come 
 | Chat Box | Background | 40 | How strong the grey behind the text is, in percent; 0 is none |
 | Chat Box | Name Background | 60 | How strong the dark plate behind a name is, in percent; 0 is none |
 | Chat Box | Mention Highlight | 45 | How strong the golden strip is behind a message for the streamer, in percent; 0 is none |
-| Chat Box | Hide Bots | true | Leaves out the messages of chat bots |
+| Chat Box | Hide Bots | true | Leaves out the messages of chat bots, and of moderators whose name ends with bot |
 | Chat Box | Hidden Names | empty | More names whose messages are not shown, separated by commas |
 | Chat Box | Icons | true | The platform before every name, a green sword for moderators, a golden star for subscribers, a heart for gifts and donations |
 | Chat Box | Messages | 50 | How many messages the box keeps (5 to 200) |

@@ -34,6 +34,17 @@ internal class PinTests
         Assert.That(HiddenNames.Hides(new ChatMessage { Author = "MyHelper", IsBot = true }, true, ""), Is.True);
     }
 
+    [TestCase("SchnozeBot", true, true, true)]
+    [TestCase("schnoze_bot", true, true, true)]
+    [TestCase("SchnozeBot", true, false, false, Description = "the player wants to see bots")]
+    [TestCase("Abbot", false, true, false, Description = "a viewer, not a moderator")]
+    [TestCase("BotLover", true, true, false)]
+    public void ABotOfTheChannel_IsAModeratorCalledBot(string author, bool moderator, bool hideBots, bool expected)
+    {
+        ChatMessage message = new() { Author = author, IsModerator = moderator };
+        Assert.That(HiddenNames.Hides(message, hideBots, ""), Is.EqualTo(expected));
+    }
+
     [TestCase("myhelper", true)]
     [TestCase(" Other , @My_Helper;", true)]
     [TestCase("helper", false)]

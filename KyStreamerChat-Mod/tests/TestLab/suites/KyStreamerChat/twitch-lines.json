@@ -91,6 +91,25 @@
       "do": "hook",
       "name": "KyStreamerChat.twitch.line",
       "args": {
+        "line": "@color=#FF0000;display-name=Twice;id=m11;user-id=11 :v11!v@v PRIVMSG #lab :twice \u034f\udb40\udc00\u3164\ufe0f."
+      },
+      "expect": "Message",
+      "label": "an add-on hides characters in a message that is sent twice"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyStreamerChat.box.text",
+        "contains": "twice ."
+      },
+      "timeout": 5,
+      "label": "nothing of them is drawn"
+    },
+    {
+      "do": "hook",
+      "name": "KyStreamerChat.twitch.line",
+      "args": {
         "line": "@color=#FF0000;display-name=Smiler;id=m10;user-id=10 :v9!v@v PRIVMSG #lab :lol\ud83e\udd23\ud83e\udd23 \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 \ud83c\uddf7\ud83c\uddf4 \u2764\ufe0f ok"
       },
       "expect": "Message",

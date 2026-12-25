@@ -29,6 +29,31 @@ internal sealed class WritableTextTests
         Assert.That(new WritableText(NoDots).Keep(text), Is.EqualTo(expected));
     }
 
+    // from the first to the last of each group, and the neighbours that are real characters
+    [TestCase("\u00AC\u00AD\u00AE", "\u00AC\u00AE")]
+    [TestCase("100 \u034F", "100 ", Description = "BTTV, for a message that is sent twice")]
+    [TestCase("100 \U000E0000", "100 ", Description = "7TV and Chatterino")]
+    [TestCase("\u034E\u034F\u0350", "\u034E\u0350")]
+    [TestCase("\u061B\u061C\u061D", "\u061B\u061D")]
+    [TestCase("\u115E\u115F\u1160\u1161", "\u115E\u1161")]
+    [TestCase("\u17B3\u17B4\u17B5\u17B6", "\u17B3\u17B6")]
+    [TestCase("\u180A\u180B\u180F\u1810", "\u180A\u1810")]
+    [TestCase("\u200A\u200B\u200F\u2010", "\u200A\u2010")]
+    [TestCase("\u2029\u202A\u202E\u202F", "\u2029\u202F")]
+    [TestCase("\u205F\u2060\u206F\u2070", "\u205F\u2070")]
+    [TestCase("\u3163\u3164\u3165", "\u3163\u3165")]
+    [TestCase("\uFDFF\uFE00\uFE0F\uFE10", "\uFDFF\uFE10")]
+    [TestCase("\uFEFE\uFEFF\uFF00", "\uFEFE\uFF00")]
+    [TestCase("\uFF9F\uFFA0\uFFA1", "\uFF9F\uFFA1")]
+    [TestCase("\uFFEF\uFFF0\uFFF8\uFFF9", "\uFFEF\uFFF9")]
+    [TestCase("\U0001BC9F\U0001BCA0\U0001BCA3\U0001BCA4", "\U0001BC9F\U0001BCA4")]
+    [TestCase("\U0001D172\U0001D173\U0001D17A\U0001D17B", "\U0001D172\U0001D17B")]
+    [TestCase("\U000DFFFF\U000E0000\U000E0FFF\U000E1000", "\U000DFFFF\U000E1000")]
+    public void Keep_LeavesOutWhatNobodyIsMeantToSee(string text, string expected)
+    {
+        Assert.That(new WritableText(_ => true).Keep(text), Is.EqualTo(expected));
+    }
+
     [Test]
     public void Keep_HalfOfAnEmoji_IsLeftOut()
     {

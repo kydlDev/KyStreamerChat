@@ -195,7 +195,7 @@ internal static class ModSettings
             Range("How strong the golden strip is behind a message that tags the streamer (@name) or answers the " +
                   "streamer, in percent. 0: such a message looks like every other.", 0, Opaque));
         HideBots = c.Bind(section, "Hide Bots", true,
-            "Leaves out the messages of chat bots, such as Nightbot and StreamElements.");
+            "Leaves out the messages of chat bots, such as Nightbot, and of moderators whose name ends with bot.");
         HiddenNames = c.Bind(section, "Hidden Names", "",
             "More names whose messages are not shown, separated by commas, for example your own bot.");
         Icons = c.Bind(section, "Icons", true,
